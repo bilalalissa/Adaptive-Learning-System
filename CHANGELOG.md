@@ -8,6 +8,15 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 No unreleased changes.
 
+## Phase 01 — 2026-07-19
+
+- Added the native iPadOS SwiftUI application target.
+- Added a launch overview with app name, version/build number, and offline-ready status.
+- Added navigation shells for Today, Session, Library, Progress, and Settings.
+- Added unit and UI smoke tests for launch metadata and navigation.
+- Verified all six unit and UI tests on a matching iPad simulator.
+- Built, signed, installed, launched, and manually accepted the application on a real iPad.
+
 ## Phase 00 — 2026-07-18
 
 ### Added

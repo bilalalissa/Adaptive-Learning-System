@@ -2,10 +2,17 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
+## Current Phase 01 build
+
+The current development build is a navigation shell only. On launch it shows the app name, version/build number, and an offline-ready status. The tab bar opens Today, Session, Library, Progress, and Settings. Those areas intentionally contain placeholders until their approved implementation phases; no learning content or personal data is stored yet.
+
 ## Installing the development build
 
 The development path uses a free Apple Account and an Xcode Personal Team.
 
+- Generate or refresh `AdaptiveLearningSystem.xcodeproj` with `xcodegen generate --spec project.yml`.
+- Open the generated project, select the `AdaptiveLearning` target, and choose the developer's Personal Team under Signing & Capabilities.
+- Select the paired real iPad as the run destination; never commit the selected team, device identifier, or provisioning files.
 - The developer builds and signs the app on a Mac.
 - The build is installed on a real iPad.
 - A free Personal Team development profile normally requires periodic renewal.

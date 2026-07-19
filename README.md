@@ -4,6 +4,10 @@
 
 Adaptive Learning System is a local-first, native iPadOS learning coach designed to improve active recall, delayed retention, confidence calibration, and practical application of knowledge. It imports structured `LearningPack` files produced manually or by Learning Boost, then turns them into short, guided learning sessions.
 
+## Current implementation status
+
+Phases 00 and 01 are approved and published. The current installable build contains the native iPadOS shell: app identity, version/build metadata, an offline-ready indicator, and navigation placeholders for Today, Session, Library, Progress, and Settings. Learning content and personal data are not implemented yet.
+
 ## Core principles
 
 - Attempt before assistance.
