@@ -1,0 +1,106 @@
+{
+  "package": "Adaptive-Learning-System-Planning-Package",
+  "generated": "2026-07-19",
+  "files": [
+    {
+      "path": ".gitignore",
+      "bytes": 914,
+      "sha256": "a8886e33ae02f4b0c5220d24b8c15db1cecc7fe3153249af368587e4d52a1173"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 2489,
+      "sha256": "4f11c17c4b3034630ec94c68c291ff5fa85392bb6821586054082aad91509353"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "bytes": 655,
+      "sha256": "8e39ab0e5ed4e066bfa02125d4a4268d45d16463ba3b8b8ba36c927af87a41e8"
+    },
+    {
+      "path": "HELP.ar.md",
+      "bytes": 5450,
+      "sha256": "f1d85e32d7f29fe7638588cd8a8c1e7b6568c61e8b789238fec426a70d6476a7"
+    },
+    {
+      "path": "HELP.md",
+      "bytes": 3740,
+      "sha256": "0a53ab49fb703793a0fe94b4248a91b38b19b88507493721ee46e4302f48852d"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1069,
+      "sha256": "f68cf78334ed0965cb065ea9901261fe91bd3d26a36ee0c23eb85bd99bca49cd"
+    },
+    {
+      "path": "NOTICE.md",
+      "bytes": 546,
+      "sha256": "1549b48f5c911b52223c59d5c98aa12989c31d92871c347c8afda3e00570bf1d"
+    },
+    {
+      "path": "PRIVACY.md",
+      "bytes": 1861,
+      "sha256": "6713219a12f2c1e3c19674da0577ca6c8c58ec76f0f2b286adf4ee9df0738e7a"
+    },
+    {
+      "path": "README.ar.md",
+      "bytes": 4508,
+      "sha256": "125974ca0d0e8e59a1fb35023b6d0b6d3d1eaadc4b51b0ef2945e91780ba7d83"
+    },
+    {
+      "path": "README.md",
+      "bytes": 3300,
+      "sha256": "932fcaa0c42d4ae30164cc289bc3f86a53d7976552eb1702e424748e6a61276c"
+    },
+    {
+      "path": "SECURITY.md",
+      "bytes": 2780,
+      "sha256": "fc96aa5c220b73ae9d5c8b1af1f828895992eebb1771ac91da0349d7f7f44a41"
+    },
+    {
+      "path": "docs/CODEX_MASTER_INSTRUCTION_AR.md",
+      "bytes": 22223,
+      "sha256": "9bfd7f9afbc5f4b6001c105ff66ef88475b86bf1f2b31298fbb011cf85d8db01"
+    },
+    {
+      "path": "docs/CODEX_MASTER_INSTRUCTION_EN.md",
+      "bytes": 12098,
+      "sha256": "302816773ff08756e815ed5283db9a3238f4055f44ecc11ec5b8bb9a4db74c27"
+    },
+    {
+      "path": "docs/LEARNING_BOOST_INTEGRATION_SAFETY.md",
+      "bytes": 4982,
+      "sha256": "6831cab357e7f73edaa784ec425f3cc1eac7c5b3fda10390bec171e63c05ad4a"
+    },
+    {
+      "path": "docs/PHASE_GATES.md",
+      "bytes": 2786,
+      "sha256": "321e8e394d7d364529ef50ba2f1272fab63b40a64176aeeaba555bb8326980cf"
+    },
+    {
+      "path": "docs/PRODUCT_PLAN_AR.md",
+      "bytes": 17886,
+      "sha256": "fe2a3e29c022527fae72ecd6cbb3f41a03af89e3906f77d0bf04022718ed0927"
+    },
+    {
+      "path": "docs/PRODUCT_PLAN_EN.md",
+      "bytes": 12223,
+      "sha256": "cc6144fc0f2e1ea5562b80e39831d12f7ff08c3bf77527b6b9dd939d70e301e2"
+    },
+    {
+      "path": "docs/REPOSITORY_STRUCTURE.md",
+      "bytes": 1578,
+      "sha256": "6e13a30e5a9b147d10eb43432da01c4e03c404f04ffa9e3700b769d3dda0143a"
+    },
+    {
+      "path": "docs/START_CODEX_HERE_AR.md",
+      "bytes": 1148,
+      "sha256": "f59b558dba2d9fe5a05c0b643216343c4cd75744d2df7562948bbd8f15e39e56"
+    },
+    {
+      "path": "docs/START_CODEX_HERE_EN.md",
+      "bytes": 852,
+      "sha256": "3867d35c771ba4a929a492154b34bc20441bd6e925e2e9c83d3a5f3b89fd85e0"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+# Xcode / Swift
+.DS_Store
+DerivedData/
+.build/
+.swiftpm/
+Packages/
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+*.xcresult
+*.xcarchive
+*.ipa
+
+# Signing and Apple credentials
+*.mobileprovision
+*.p12
+*.cer
+*.key
+*.pem
+AuthKey_*.p8
+ExportOptions.private.plist
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+Secrets/
+LocalConfig/
+*.secret
+*.token
+
+# Personal data and runtime stores
+UserData/
+LocalData/
+RuntimeData/
+Backups/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.drawing
+*.ink
+*.m4a
+*.wav
+
+# Learning content: keep only explicit synthetic test fixtures
+PersonalLearningPacks/
+PrivateVaults/
+ResourceInbox/
+
+# Learning Boost local backups/working copies must never be committed
+LLM-Agent-Learning-Boost-Backup-*/
+LLM-Agent-Learning-Boost-Working-*/
+Integrations/LearningBoost/.local-backup/
+Integrations/LearningBoost/.local-work/
+
+# Logs
+*.log
+logs/
