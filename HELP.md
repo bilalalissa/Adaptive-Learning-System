@@ -2,9 +2,9 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
-## Current Phase 01 build
+## Current Phase 02 build
 
-The current development build is a navigation shell only. On launch it shows the app name, version/build number, and an offline-ready status. The tab bar opens Today, Session, Library, Progress, and Settings. Those areas intentionally contain placeholders until their approved implementation phases; no learning content or personal data is stored yet.
+The current approved development build retains the five-area native iPadOS shell and adds complete Arabic/English interface localization. In Settings, the interface, content, answer, and feedback languages can be selected independently. Changing the interface language updates text and RTL/LTR layout immediately without changing the language or direction of displayed learning content. Language preferences persist locally after the app is closed and reopened. Feature areas still contain placeholders; no learning content or personal data is stored yet.
 
 ## Installing the development build
 
@@ -56,7 +56,7 @@ Controls interface language, answer and feedback languages, secure access, auto-
 
 ## Languages
 
-Arabic and English are supported as interface languages. The interface language is separate from the imported content language. Switching the interface must not translate, rewrite, or lose the learning content or current session state.
+Arabic and English are supported as interface languages. Open Settings to select the interface language and separate content, answer, and feedback languages. Switching the interface takes effect immediately and persists after relaunch. English content remains left-to-right and Arabic content remains right-to-left; the switch does not translate, rewrite, or lose learning content.
 
 ## Handwriting
 

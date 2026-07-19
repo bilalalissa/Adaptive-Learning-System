@@ -1,11 +1,87 @@
 import SwiftUI
 
 struct SettingsView: View {
+  @EnvironmentObject private var languageSettings: LanguageSettings
+
   var body: some View {
-    FeaturePlaceholderView(
-      title: AppSection.settings.title,
-      systemImage: AppSection.settings.systemImage,
-      message: "Language, privacy, and study preferences arrive in later approved phases."
-    )
+    NavigationStack {
+      Form {
+        Section {
+          languagePicker(
+            title: .uiLanguage,
+            selection: $languageSettings.uiLocale,
+            identifier: "settings.uiLocale"
+          )
+        } header: {
+          Text(L10n.string(.interfaceSection, language: languageSettings.uiLocale))
+        } footer: {
+          Text(L10n.string(.interfaceFooter, language: languageSettings.uiLocale))
+        }
+
+        Section {
+          languagePicker(
+            title: .contentLanguage,
+            selection: $languageSettings.contentLanguage,
+            identifier: "settings.contentLanguage"
+          )
+          languagePicker(
+            title: .answerLanguage,
+            selection: $languageSettings.answerLanguage,
+            identifier: "settings.answerLanguage"
+          )
+          languagePicker(
+            title: .feedbackLanguage,
+            selection: $languageSettings.feedbackLanguage,
+            identifier: "settings.feedbackLanguage"
+          )
+        } header: {
+          Text(L10n.string(.learningLanguagesSection, language: languageSettings.uiLocale))
+        } footer: {
+          Text(L10n.string(.learningLanguagesFooter, language: languageSettings.uiLocale))
+        }
+
+        Section {
+          VStack(spacing: 12) {
+            DirectionalText(
+              text: L10n.string(.sampleEnglishContent, language: .english),
+              language: .english,
+              identifier: "preview.english"
+            )
+
+            Divider()
+
+            DirectionalText(
+              text: L10n.string(.sampleArabicContent, language: .arabic),
+              language: .arabic,
+              identifier: "preview.arabic"
+            )
+          }
+          .accessibilityElement(children: .contain)
+        } header: {
+          Text(L10n.string(.mixedContentPreview, language: languageSettings.uiLocale))
+        } footer: {
+          Text(L10n.string(.mixedContentFooter, language: languageSettings.uiLocale))
+        }
+      }
+      .navigationTitle(AppSection.settings.title(language: languageSettings.uiLocale))
+      .accessibilityIdentifier(AppSection.settings.screenIdentifier)
+    }
+  }
+
+  private func languagePicker(
+    title: LocalizedCopy,
+    selection: Binding<AppLanguage>,
+    identifier: String
+  ) -> some View {
+    Picker(
+      L10n.string(title, language: languageSettings.uiLocale),
+      selection: selection
+    ) {
+      ForEach(AppLanguage.allCases) { language in
+        Text(language.displayName(uiLanguage: languageSettings.uiLocale))
+          .tag(language)
+      }
+    }
+    .accessibilityIdentifier(identifier)
   }
 }

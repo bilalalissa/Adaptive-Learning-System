@@ -1,0 +1,164 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "app.build_information" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإصدار %1$@ • البنية %2$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Version %1$@ • Build %2$@" } }
+      }
+    },
+    "app.name" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نظام التعلّم التكيفي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Adaptive Learning System" } }
+      }
+    },
+    "app.offline_status" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حالة عدم الاتصال: لا حاجة إلى شبكة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Offline status: no network required" } }
+      }
+    },
+    "language.arabic" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "العربية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Arabic" } }
+      }
+    },
+    "language.english" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإنجليزية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "English" } }
+      }
+    },
+    "placeholder.library" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سيصل استيراد حزم التعلّم وتصفحها في مرحلة لاحقة معتمدة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "LearningPack import and browsing arrive in a later approved phase." } }
+      }
+    },
+    "placeholder.progress" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ستصل مؤشرات التعلّم في مرحلة لاحقة معتمدة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning indicators arrive in a later approved phase." } }
+      }
+    },
+    "placeholder.session" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ستصل جلسات التعلّم الموجّه في مرحلة لاحقة معتمدة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Guided learning sessions arrive in a later approved phase." } }
+      }
+    },
+    "placeholder.today" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ستظهر خطة تعلّمك اليومية هنا في مرحلة لاحقة معتمدة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your daily learning plan will appear here in a later approved phase." } }
+      }
+    },
+    "sample.content.arabic" : {
+      "comment" : "Synthetic Arabic learning content that must remain Arabic when the UI language changes.",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هذا مثال لمحتوى تعليمي باللغة العربية." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "هذا مثال لمحتوى تعليمي باللغة العربية." } }
+      }
+    },
+    "sample.content.english" : {
+      "comment" : "Synthetic English learning content that must remain English when the UI language changes.",
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "This is sample learning content in English." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This is sample learning content in English." } }
+      }
+    },
+    "settings.answer_language" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لغة الإجابة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Answer language" } }
+      }
+    },
+    "settings.content_language" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لغة المحتوى" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Content language" } }
+      }
+    },
+    "settings.feedback_language" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لغة الملاحظات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Feedback language" } }
+      }
+    },
+    "settings.interface.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يتغيّر اتجاه الواجهة ونصوصها فورًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Interface text and direction update immediately." } }
+      }
+    },
+    "settings.interface.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الواجهة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Interface" } }
+      }
+    },
+    "settings.learning_languages.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تُحفظ هذه الخيارات بصورة مستقلة على الجهاز." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "These preferences are stored independently on this device." } }
+      }
+    },
+    "settings.learning_languages.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لغات التعلّم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning languages" } }
+      }
+    },
+    "settings.mixed_content_footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يحافظ كل محتوى على لغته واتجاهه عند تغيير لغة الواجهة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Each content block keeps its language and direction when the interface changes." } }
+      }
+    },
+    "settings.mixed_content_preview" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "معاينة المحتوى المختلط" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mixed-content preview" } }
+      }
+    },
+    "settings.ui_language" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لغة الواجهة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Interface language" } }
+      }
+    },
+    "tab.library" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المكتبة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Library" } }
+      }
+    },
+    "tab.progress" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التقدّم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Progress" } }
+      }
+    },
+    "tab.session" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session" } }
+      }
+    },
+    "tab.settings" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإعدادات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } }
+      }
+    },
+    "tab.today" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Today" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

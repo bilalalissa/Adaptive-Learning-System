@@ -3,9 +3,9 @@ import SwiftUI
 struct SessionView: View {
   var body: some View {
     FeaturePlaceholderView(
-      title: AppSection.session.title,
+      section: .session,
       systemImage: AppSection.session.systemImage,
-      message: "Guided learning sessions arrive in a later approved phase."
+      messageKey: .sessionPlaceholder
     )
   }
 }

@@ -12,9 +12,16 @@ struct BuildInfo: Equatable {
     )
   }
 
-  var displayText: String {
-    "Version \(version) • Build \(build)"
+  func displayText(language: AppLanguage) -> String {
+    String(
+      format: L10n.string(.buildInformation, language: language),
+      locale: language.locale,
+      version,
+      build
+    )
   }
 
-  static let offlineStatus = "Offline status: no network required"
+  static func offlineStatus(language: AppLanguage) -> String {
+    L10n.string(.offlineStatus, language: language)
+  }
 }

@@ -16,6 +16,8 @@ The app may store:
 - progress aggregates;
 - optional AI request metadata and user overrides.
 
+The current Phase 02 build stores only four non-content language preferences on the device: interface, content, answer, and feedback language. It does not collect or transmit them, and it does not yet store learning or personal data.
+
 ## Authentication
 
 Initial releases use local secure access through Face ID, Touch ID, or device passcode. They do not require a remote email/password account. If synchronization or multi-device accounts are introduced later, that system requires a separate privacy and security review.

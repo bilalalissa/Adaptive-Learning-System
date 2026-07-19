@@ -1,0 +1,12 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التعلّم التكيفي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Adaptive Learning" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

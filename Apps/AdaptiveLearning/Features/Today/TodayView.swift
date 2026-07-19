@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct TodayView: View {
+  @EnvironmentObject private var languageSettings: LanguageSettings
   let buildInfo: BuildInfo
 
   var body: some View {
@@ -13,29 +14,32 @@ struct TodayView: View {
             .accessibilityHidden(true)
 
           VStack(spacing: 8) {
-            Text("Adaptive Learning System")
+            Text(L10n.string(.appName, language: languageSettings.uiLocale))
               .font(.largeTitle.bold())
               .multilineTextAlignment(.center)
               .accessibilityIdentifier("app.name")
 
-            Text(buildInfo.displayText)
+            Text(buildInfo.displayText(language: languageSettings.uiLocale))
               .font(.subheadline.monospacedDigit())
               .foregroundStyle(.secondary)
               .accessibilityIdentifier("app.build")
           }
 
-          Label(BuildInfo.offlineStatus, systemImage: "wifi.slash")
-            .font(.headline)
-            .foregroundStyle(.green)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
-            .background(.green.opacity(0.12), in: Capsule())
-            .accessibilityIdentifier("app.offlineStatus")
+          Label(
+            BuildInfo.offlineStatus(language: languageSettings.uiLocale),
+            systemImage: "wifi.slash"
+          )
+          .font(.headline)
+          .foregroundStyle(.green)
+          .padding(.horizontal, 18)
+          .padding(.vertical, 12)
+          .background(.green.opacity(0.12), in: Capsule())
+          .accessibilityIdentifier("app.offlineStatus")
 
           VStack(spacing: 8) {
-            Text("Today")
+            Text(AppSection.today.title(language: languageSettings.uiLocale))
               .font(.title2.bold())
-            Text("Your daily learning plan will appear here in a later approved phase.")
+            Text(L10n.string(.todayPlaceholder, language: languageSettings.uiLocale))
               .foregroundStyle(.secondary)
               .multilineTextAlignment(.center)
           }
@@ -46,7 +50,7 @@ struct TodayView: View {
         .padding(32)
         .frame(maxWidth: .infinity)
       }
-      .navigationTitle("Today")
+      .navigationTitle(AppSection.today.title(language: languageSettings.uiLocale))
     }
   }
 }

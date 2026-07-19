@@ -9,14 +9,18 @@ enum AppSection: String, CaseIterable, Identifiable {
 
   var id: Self { self }
 
-  var title: String {
+  var titleKey: LocalizedCopy {
     switch self {
-    case .today: "Today"
-    case .session: "Session"
-    case .library: "Library"
-    case .progress: "Progress"
-    case .settings: "Settings"
+    case .today: .tabToday
+    case .session: .tabSession
+    case .library: .tabLibrary
+    case .progress: .tabProgress
+    case .settings: .tabSettings
     }
+  }
+
+  func title(language: AppLanguage) -> String {
+    L10n.string(titleKey, language: language)
   }
 
   var systemImage: String {
@@ -31,5 +35,9 @@ enum AppSection: String, CaseIterable, Identifiable {
 
   var tabIdentifier: String {
     "tab.\(rawValue)"
+  }
+
+  var screenIdentifier: String {
+    "screen.\(rawValue)"
   }
 }
