@@ -24,12 +24,16 @@ enum AppSection: String, CaseIterable, Identifiable {
   }
 
   var systemImage: String {
+    semanticIcon.systemName
+  }
+
+  var semanticIcon: SemanticIcon {
     switch self {
-    case .today: "sun.max"
-    case .session: "square.and.pencil"
-    case .library: "books.vertical"
-    case .progress: "chart.line.uptrend.xyaxis"
-    case .settings: "gearshape"
+    case .today: .today
+    case .session: .session
+    case .library: .library
+    case .progress: .progress
+    case .settings: .settings
     }
   }
 

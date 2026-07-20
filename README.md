@@ -6,7 +6,7 @@ Adaptive Learning System is a local-first, native iPadOS learning coach designed
 
 ## Current implementation status
 
-Phases 00 through 03 are approved and published. Phase 03 adds Apple device-owner authentication, launch/manual/background/inactivity locking, an app-switcher privacy shield, device-only Keychain protection material, and a protected local data directory. Learning content and personal data are not implemented yet.
+Phases 00 through 04 are approved and published. Phase 04 adds the original Memory Mosaic app icon selected after comparing seven directions. Its light, dark, and tinted appearances, matching lock mark, accent color, and accessible semantic-icon registry were built, validated, signed, installed, launched, and visually accepted on a real iPad. Learning content and personal data are not implemented yet.
 
 ## Core principles
 

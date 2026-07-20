@@ -59,7 +59,7 @@ struct SettingsView: View {
           } label: {
             Label(
               L10n.string(.lockNowAction, language: languageSettings.uiLocale),
-              systemImage: "lock.fill"
+              systemImage: SemanticIcon.lock.systemName
             )
           }
           .accessibilityIdentifier("settings.lockNow")

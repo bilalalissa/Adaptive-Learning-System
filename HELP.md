@@ -2,9 +2,16 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
-## Current Phase 03
+## Current Phase 04
 
-Phase 03 retains the approved bilingual shell and adds secure local access. The app starts locked and uses Apple's device-owner authentication, which supports Face ID or Touch ID with the system device-passcode fallback. It locks immediately after entering the background, can be locked manually, and auto-locks after a bounded inactivity interval. Personal content is replaced by a privacy shield whenever the app is inactive. The phase passed real-iPad testing and is published. Feature areas still contain placeholders; no learning content or personal data is stored yet.
+Phase 04 retains the approved secure bilingual shell and introduces the original Memory Mosaic identity selected after a seven-direction comparison. The app icon supplies light, dark, and tinted iPadOS appearances; the lock screen uses a matching circular mosaic mark and the app uses a related jade/mint accent. Navigation and future Lock, Handwriting, Import, and Export actions use a stable SF Symbols registry with localized accessibility copy. The phase passed the developer's real-iPad Home Screen, Spotlight, Settings, appearance-mode, and lock-screen review and is published. Feature areas still contain placeholders; no learning content or personal data is stored yet.
+
+## Brand and icons
+
+- The app icon is text-free and represents five learning tiles arranged around open space, with a saffron recall tile providing focus.
+- iPadOS chooses the committed Light, Dark, or Tinted icon input based on the Home Screen appearance.
+- Apple applies the icon mask; the source artwork intentionally has square corners.
+- In-app semantic symbols appear with text labels. Any future icon-only control must use the localized label provided by the semantic-icon registry.
 
 ## Installing the development build
 
