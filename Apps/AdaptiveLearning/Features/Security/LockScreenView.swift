@@ -6,9 +6,10 @@ struct LockScreenView: View {
 
   var body: some View {
     VStack(spacing: 22) {
-      Image(systemName: "lock.shield")
-        .font(.system(size: 64, weight: .medium))
-        .foregroundStyle(.tint)
+      Image("BrandLock")
+        .resizable()
+        .scaledToFit()
+        .frame(width: 112, height: 112)
         .accessibilityHidden(true)
 
       VStack(spacing: 8) {

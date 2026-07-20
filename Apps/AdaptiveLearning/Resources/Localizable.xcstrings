@@ -13,6 +13,24 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Adaptive Learning System" } }
       }
     },
+    "icon.export" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تصدير" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export" } }
+      }
+    },
+    "icon.handwriting" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الكتابة بخط اليد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Handwriting" } }
+      }
+    },
+    "icon.import" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استيراد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import" } }
+      }
+    },
     "app.offline_status" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "حالة عدم الاتصال: لا حاجة إلى شبكة" } },

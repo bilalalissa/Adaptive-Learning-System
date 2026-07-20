@@ -6,6 +6,15 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 04 — 2026-07-19
+
+- Selected the original Memory Mosaic identity after comparing seven design directions, and added iPadOS Light, Dark, and Tinted appearances with a matching accent color.
+- Added complete default, dark-review, and tinted-review macOS AppIcon catalogs for future companion-target use.
+- Added a matching circular Memory Mosaic lock mark to the secure launch experience.
+- Centralized stable SF Symbols for Today, Session, Library, Progress, Settings, Lock, Handwriting, Import, and Export with English and Arabic accessibility copy.
+- Added deterministic SVG production masters, generated-concept provenance, asset licensing notices, and asset-compiler validation coverage.
+- Regenerated and asset-compiler validated the selected production artwork, then built, signed, installed, launched, and manually accepted it on the real iPad across Home Screen, Spotlight, Settings, light/dark/tinted, and lock-screen appearance.
+
 ## Phase 03 — 2026-07-19
 
 - Added Apple device-owner authentication with biometric and system-passcode support, safe retryable errors, and no cloud account.
