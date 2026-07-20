@@ -34,6 +34,10 @@ Never commit:
 - local databases, handwritten responses, audio answers, personal LearningPacks, or private vault content;
 - production API keys, `.env` secrets, access tokens, or private URLs.
 
+## Approved Phase 06 import boundary
+
+The approved importer accepts JSON documents up to 5 MB and validates strict v1 keys, types, bounds, identifiers, source/evidence references, and a canonical SHA-256 checksum before preview or persistence. Import is a single encrypted database transaction. The importer never fetches evidence URLs, executes imported content, or treats local file paths as evidence links. Exact duplicates perform no write; changed content cannot reuse an existing pack revision. Public tests and sample buttons contain fixed synthetic content only.
+
 ## Development Renewal Bridge
 
 The renewal bridge must:

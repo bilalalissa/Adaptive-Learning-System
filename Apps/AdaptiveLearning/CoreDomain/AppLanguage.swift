@@ -27,4 +27,22 @@ enum AppLanguage: String, CaseIterable, Codable, Identifiable, Sendable {
     case .arabic: L10n.string(.languageArabic, language: uiLanguage)
     }
   }
+
+  static func inferredContentLanguage(
+    for text: String,
+    fallback: AppLanguage
+  ) -> AppLanguage {
+    for scalar in text.unicodeScalars {
+      switch scalar.value {
+      case 0x0600...0x06FF, 0x0750...0x077F, 0x08A0...0x08FF,
+        0xFB50...0xFDFF, 0xFE70...0xFEFF:
+        return .arabic
+      default:
+        if CharacterSet.letters.contains(scalar) {
+          return .english
+        }
+      }
+    }
+    return fallback
+  }
 }

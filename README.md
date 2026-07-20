@@ -6,7 +6,7 @@ Adaptive Learning System is a local-first, native iPadOS learning coach designed
 
 ## Current implementation status
 
-Phases 00 through 05 are approved and published. Phase 05 adds the versioned domain model and an offline SQLite repository whose record payloads are authenticated and encrypted with a device-only Keychain key. Transactional writes, resumable session checkpoints, migration rollback, protected synthetic snapshots, and interruption/recovery tests are included. The in-app verification controls use synthetic data only; import and the full learning workflow remain later phases.
+Phases 00 through 06 are approved and published. Phase 06 adds a strict `LearningPack` v1 contract, Files/Share and manual-paste import, validation and preview, idempotent encrypted storage, immutable revision history, Library states, and evidence links. It passed automated coverage and real-iPad acceptance. The full guided learning workflow remains a later phase.
 
 ## Core principles
 

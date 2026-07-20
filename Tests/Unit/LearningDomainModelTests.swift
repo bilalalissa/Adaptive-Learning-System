@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 
 @testable import AdaptiveLearning
@@ -56,5 +57,23 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertThrowsError(try settings.validate()) { error in
       XCTAssertEqual(error as? DomainValidationError, .invalidStudyLimit)
     }
+  }
+
+  func testPhaseFiveLearningPackPayloadDecodesWithoutPhaseSixOptionalFields() throws {
+    let original = Phase05SyntheticFixtures.make().pack
+    let encoded = try JSONEncoder().encode(original)
+    var object = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: encoded) as? [String: Any]
+    )
+    object.removeValue(forKey: "importedDocument")
+    object.removeValue(forKey: "libraryState")
+    let legacyData = try JSONSerialization.data(withJSONObject: object)
+
+    let decoded = try JSONDecoder().decode(LearningPack.self, from: legacyData)
+
+    XCTAssertEqual(decoded.packID, original.packID)
+    XCTAssertEqual(decoded.revision, original.revision)
+    XCTAssertNil(decoded.importedDocument)
+    XCTAssertNil(decoded.libraryState)
   }
 }

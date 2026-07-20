@@ -3,6 +3,7 @@ import Foundation
 enum LearningRepositoryError: Error, Equatable {
   case invalidRelationship
   case checkpointEventBelongsToAnotherSession
+  case learningPackRevisionConflict(packID: String, revision: Int)
 }
 
 actor SQLiteLearningRepository: LearningRepository {
@@ -114,27 +115,8 @@ actor SQLiteLearningRepository: LearningRepository {
 
   func saveLearningPack(_ pack: LearningPack) async throws {
     try pack.validate()
-    let key = pack.id.persistenceKey
     try write(operation: "save_learning_pack") {
-      let payload = try codec.seal(pack, table: Table.learningPacks.rawValue, recordKey: key)
-      try connection.execute(
-        """
-        INSERT INTO learning_packs(record_key, pack_id, revision, updated_at, payload)
-        VALUES(?, ?, ?, ?, ?)
-        ON CONFLICT(record_key) DO UPDATE SET
-          pack_id = excluded.pack_id,
-          revision = excluded.revision,
-          updated_at = excluded.updated_at,
-          payload = excluded.payload
-        """,
-        bindings: [
-          .text(key),
-          .text(pack.packID),
-          .integer(Int64(pack.revision)),
-          .real(pack.updatedAt.timeIntervalSince1970),
-          .blob(payload),
-        ]
-      )
+      try upsertLearningPack(pack)
     }
   }
 
@@ -148,6 +130,14 @@ actor SQLiteLearningRepository: LearningRepository {
     )
   }
 
+  func allLearningPacks() async throws -> [LearningPack] {
+    try fetchMany(
+      LearningPack.self,
+      table: .learningPacks,
+      sql: "SELECT record_key, payload FROM learning_packs ORDER BY pack_id, revision DESC"
+    )
+  }
+
   func learningPackRevisions(packID: String) async throws -> [LearningPack] {
     try fetchMany(
       LearningPack.self,
@@ -155,6 +145,52 @@ actor SQLiteLearningRepository: LearningRepository {
       sql: "SELECT record_key, payload FROM learning_packs WHERE pack_id = ? ORDER BY revision",
       bindings: [.text(packID)]
     )
+  }
+
+  func importLearningPackRevision(
+    _ aggregate: LearningPackImportAggregate
+  ) async throws -> LearningPackStoredImportOutcome {
+    try aggregate.pack.validate()
+    let unitIDs = Set(aggregate.units.map(\.id))
+    guard
+      aggregate.units.allSatisfy({
+        $0.packID == aggregate.pack.packID && $0.packRevision == aggregate.pack.revision
+      }), aggregate.items.allSatisfy({ unitIDs.contains($0.unitID) })
+    else {
+      throw LearningRepositoryError.invalidRelationship
+    }
+    for unit in aggregate.units {
+      try unit.validate()
+    }
+    for item in aggregate.items {
+      try item.validate()
+    }
+
+    if let existing = try fetchOne(
+      LearningPack.self,
+      table: .learningPacks,
+      sql: "SELECT record_key, payload FROM learning_packs WHERE record_key = ?",
+      bindings: [.text(aggregate.pack.id.persistenceKey)]
+    ) {
+      if existing.importedDocument?.checksum == aggregate.pack.importedDocument?.checksum {
+        return .duplicate
+      }
+      throw LearningRepositoryError.learningPackRevisionConflict(
+        packID: aggregate.pack.packID,
+        revision: aggregate.pack.revision
+      )
+    }
+
+    return try write(operation: "import_learning_pack") {
+      try upsertLearningPack(aggregate.pack)
+      for unit in aggregate.units {
+        try upsertLearningUnit(unit)
+      }
+      for item in aggregate.items {
+        try upsertMemoryItem(item)
+      }
+      return .imported
+    }
   }
 
   func deleteLearningPack(packID: String, revision: Int) async throws {
@@ -166,27 +202,8 @@ actor SQLiteLearningRepository: LearningRepository {
 
   func saveLearningUnit(_ unit: LearningUnit) async throws {
     try unit.validate()
-    let key = unit.id.uuidString
     try write(operation: "save_learning_unit") {
-      let payload = try codec.seal(unit, table: Table.learningUnits.rawValue, recordKey: key)
-      try connection.execute(
-        """
-        INSERT INTO learning_units(record_key, pack_key, sort_order, updated_at, payload)
-        VALUES(?, ?, ?, ?, ?)
-        ON CONFLICT(record_key) DO UPDATE SET
-          pack_key = excluded.pack_key,
-          sort_order = excluded.sort_order,
-          updated_at = excluded.updated_at,
-          payload = excluded.payload
-        """,
-        bindings: [
-          .text(key),
-          .text(unit.packPersistenceKey),
-          .integer(Int64(unit.order)),
-          .real(unit.updatedAt.timeIntervalSince1970),
-          .blob(payload),
-        ]
-      )
+      try upsertLearningUnit(unit)
     }
   }
 
@@ -217,25 +234,8 @@ actor SQLiteLearningRepository: LearningRepository {
 
   func saveMemoryItem(_ item: MemoryItem) async throws {
     try item.validate()
-    let key = item.id.uuidString
     try write(operation: "save_memory_item") {
-      let payload = try codec.seal(item, table: Table.memoryItems.rawValue, recordKey: key)
-      try connection.execute(
-        """
-        INSERT INTO memory_items(record_key, unit_key, updated_at, payload)
-        VALUES(?, ?, ?, ?)
-        ON CONFLICT(record_key) DO UPDATE SET
-          unit_key = excluded.unit_key,
-          updated_at = excluded.updated_at,
-          payload = excluded.payload
-        """,
-        bindings: [
-          .text(key),
-          .text(item.unitID.uuidString),
-          .real(item.updatedAt.timeIntervalSince1970),
-          .blob(payload),
-        ]
-      )
+      try upsertMemoryItem(item)
     }
   }
 
@@ -518,6 +518,73 @@ actor SQLiteLearningRepository: LearningRepository {
 
   // MARK: - Private helpers
 
+  private func upsertLearningPack(_ pack: LearningPack) throws {
+    let key = pack.id.persistenceKey
+    let payload = try codec.seal(pack, table: Table.learningPacks.rawValue, recordKey: key)
+    try connection.execute(
+      """
+      INSERT INTO learning_packs(record_key, pack_id, revision, updated_at, payload)
+      VALUES(?, ?, ?, ?, ?)
+      ON CONFLICT(record_key) DO UPDATE SET
+        pack_id = excluded.pack_id,
+        revision = excluded.revision,
+        updated_at = excluded.updated_at,
+        payload = excluded.payload
+      """,
+      bindings: [
+        .text(key),
+        .text(pack.packID),
+        .integer(Int64(pack.revision)),
+        .real(pack.updatedAt.timeIntervalSince1970),
+        .blob(payload),
+      ]
+    )
+  }
+
+  private func upsertLearningUnit(_ unit: LearningUnit) throws {
+    let key = unit.id.uuidString
+    let payload = try codec.seal(unit, table: Table.learningUnits.rawValue, recordKey: key)
+    try connection.execute(
+      """
+      INSERT INTO learning_units(record_key, pack_key, sort_order, updated_at, payload)
+      VALUES(?, ?, ?, ?, ?)
+      ON CONFLICT(record_key) DO UPDATE SET
+        pack_key = excluded.pack_key,
+        sort_order = excluded.sort_order,
+        updated_at = excluded.updated_at,
+        payload = excluded.payload
+      """,
+      bindings: [
+        .text(key),
+        .text(unit.packPersistenceKey),
+        .integer(Int64(unit.order)),
+        .real(unit.updatedAt.timeIntervalSince1970),
+        .blob(payload),
+      ]
+    )
+  }
+
+  private func upsertMemoryItem(_ item: MemoryItem) throws {
+    let key = item.id.uuidString
+    let payload = try codec.seal(item, table: Table.memoryItems.rawValue, recordKey: key)
+    try connection.execute(
+      """
+      INSERT INTO memory_items(record_key, unit_key, updated_at, payload)
+      VALUES(?, ?, ?, ?)
+      ON CONFLICT(record_key) DO UPDATE SET
+        unit_key = excluded.unit_key,
+        updated_at = excluded.updated_at,
+        payload = excluded.payload
+      """,
+      bindings: [
+        .text(key),
+        .text(item.unitID.uuidString),
+        .real(item.updatedAt.timeIntervalSince1970),
+        .blob(payload),
+      ]
+    )
+  }
+
   private func saveSessionCheckpoint(
     _ session: SessionRecord,
     events: [PracticeEvent],
@@ -681,15 +748,16 @@ actor SQLiteLearningRepository: LearningRepository {
     }
   }
 
-  private func write(operation: String, body: () throws -> Void) throws {
+  private func write<T>(operation: String, body: () throws -> T) throws -> T {
     try connection.transaction {
-      try body()
+      let result = try body()
       if schemaVersionAtOpen >= 2 {
         try connection.execute(
           "INSERT INTO write_journal(committed_at, operation) VALUES(?, ?)",
           bindings: [.real(Date().timeIntervalSince1970), .text(operation)]
         )
       }
+      return result
     }
   }
 

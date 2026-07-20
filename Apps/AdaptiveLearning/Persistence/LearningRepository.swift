@@ -10,7 +10,11 @@ protocol UserProfileRepository: Sendable {
 protocol LearningPackRepository: Sendable {
   func saveLearningPack(_ pack: LearningPack) async throws
   func learningPack(packID: String, revision: Int) async throws -> LearningPack?
+  func allLearningPacks() async throws -> [LearningPack]
   func learningPackRevisions(packID: String) async throws -> [LearningPack]
+  func importLearningPackRevision(
+    _ aggregate: LearningPackImportAggregate
+  ) async throws -> LearningPackStoredImportOutcome
   func deleteLearningPack(packID: String, revision: Int) async throws
 }
 

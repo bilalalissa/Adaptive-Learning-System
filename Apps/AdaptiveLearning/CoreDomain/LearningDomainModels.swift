@@ -39,6 +39,8 @@ struct LearningPack: Codable, Equatable, Identifiable, Sendable {
   var learningGoal: String
   var languages: [AppLanguage]
   var sourceReferences: [String]
+  var importedDocument: LearningPackDocument?
+  var libraryState: LibraryLearningState?
   let createdAt: Date
   var updatedAt: Date
 
@@ -49,6 +51,8 @@ struct LearningPack: Codable, Equatable, Identifiable, Sendable {
     learningGoal: String,
     languages: [AppLanguage],
     sourceReferences: [String] = [],
+    importedDocument: LearningPackDocument? = nil,
+    libraryState: LibraryLearningState? = nil,
     createdAt: Date = Date(),
     updatedAt: Date = Date()
   ) {
@@ -58,6 +62,8 @@ struct LearningPack: Codable, Equatable, Identifiable, Sendable {
     self.learningGoal = learningGoal
     self.languages = languages
     self.sourceReferences = sourceReferences
+    self.importedDocument = importedDocument
+    self.libraryState = libraryState
     self.createdAt = createdAt
     self.updatedAt = updatedAt
   }

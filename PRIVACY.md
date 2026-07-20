@@ -18,6 +18,8 @@ The app may store:
 
 The approved Phase 05 implementation can persist the local domain categories listed above in SQLite. Record payloads are authenticated and encrypted with a separate random 256-bit device-only Keychain key; the key is not synchronized, contains no user content, and is never transmitted. Stable relationship identifiers, status, sort order, and timestamps remain queryable locally. Answer text is a protected event field and cannot be placed in the typed behavior metadata structure. The current in-app persistence controls create only fixed synthetic profile, session, and settings records. They do not import or generate personal learning content.
 
+Approved Phase 06 lets the user explicitly select, share, or paste a `LearningPack`. Validation and preview happen locally, and a confirmed pack is stored inside the same protected encrypted database. The application does not download evidence links or upload pack content. Opening an evidence link is a separate visible user action that leaves the offline app and may disclose the request to the selected browser and destination site. Exact duplicate imports do not create another record or database write; newer revisions remain alongside older revisions so existing attempt history is not deleted.
+
 An explicit synthetic-test action can create a protected local SQLite snapshot for recovery verification. The snapshot remains encrypted with the same device key, stays inside the protected app container, is never uploaded, and can be removed from Settings with its synthetic checkpoint. Portable user export and full-data deletion interfaces remain required later-phase work.
 
 ## Authentication

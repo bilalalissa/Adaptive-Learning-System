@@ -51,6 +51,12 @@ struct AdaptiveLearningApp: App {
       .onChange(of: securitySettings.autoLockInterval) { _, _ in
         persistCurrentSettings()
       }
+      .onOpenURL { url in
+        selectedSection = .library
+        Task {
+          await persistenceController.previewLearningPackFile(at: url)
+        }
+      }
     }
   }
 

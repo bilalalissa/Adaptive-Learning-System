@@ -2,9 +2,25 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
-## Approved Phase 05
+## Approved Phase 06
 
-Phases 00 through 05 are approved and published. Phase 05 adds the local domain and persistence foundation: encrypted SQLite records, transactional writes, schema migrations, session checkpoints, recovery, and protected synthetic snapshots. Its Settings verification controls use only fixed synthetic data. The phase passed automated coverage and real-iPad build, installation, force-close/relaunch recovery, snapshot, and deletion acceptance. Feature areas remain placeholders; import and the complete learning workflow arrive later.
+Phases 00 through 06 are approved and published. Phase 06 adds the strict `LearningPack` v1 contract, offline Files/Share and manual-paste import, pre-write preview and validation, idempotent encrypted storage, immutable revision history, and the bilingual Library. It passed automated coverage and real-iPad English, Arabic, mixed-direction, duplicate, revision, corrupted-pack, Files-import, and force-close persistence acceptance. The complete guided learning workflow arrives later.
+
+## LearningPack import
+
+The approved Phase 06 Library implements `LearningPack` v1 import. The accepted synthetic verification path uses no personal data:
+
+1. Open **Library**, choose **Import**, then **Paste JSON**.
+2. Select each fixed sample—English, Arabic, mixed, and corrupted—and choose **Preview LearningPack**.
+3. For a valid sample, inspect its title, goal, counts, checksum prefix, and units, then choose **Import**.
+4. Import the same English sample again. The app must report an existing duplicate and must show only one English pack.
+5. Import mixed revision 1 followed by mixed revision 2. Open the mixed pack and confirm both revisions remain visible.
+6. Preview the corrupted sample. It must be rejected before import with a checksum repair message.
+7. Force-close and reopen the app, authenticate, and confirm all imported packs and both mixed revisions remain.
+
+To test a file, choose **Import → Files** and select a JSON document matching [LearningPack v1](Contracts/LearningPack/README.md). Opening or sharing a registered JSON document to the app follows the same validation and preview path. Do not use a personal pack for development acceptance.
+
+An invalid field path, unsupported schema, file larger than 5 MB, broken evidence reference, checksum mismatch, or reused revision with changed content is rejected without a partial database write. The message identifies a repair action. Evidence URLs are never fetched during import; choosing **Open source** is an explicit external action.
 
 ## Local persistence verification
 
@@ -74,7 +90,7 @@ Guides the learner through activation, recall, confidence rating, feedback, corr
 
 ### Library
 
-Stores imported LearningPacks, topics, evidence links, progress state, due items, and revision history.
+Imports validated LearningPacks, groups immutable revisions, and displays the latest learning state, units, evidence sources, evidence excerpts, and source links. Session progress and due-item behavior arrive in later phases.
 
 ### Progress
 
@@ -108,6 +124,8 @@ Core sessions work offline. Cloud AI is optional and must follow the user's sele
 - **Authentication was cancelled:** select **Unlock** and retry. The app does not expose its feature screens after cancellation or failure.
 - **The app locked while in use:** unlock it, then choose a longer bounded inactivity interval under **Settings → Secure access** if appropriate.
 - **Imported pack duplicates:** do not delete data manually; report the pack ID and revision. Import is required to be idempotent.
+- **Pack rejected before preview:** follow the displayed JSON path and repair guidance, regenerate the checksum, then import again. Do not bypass validation or edit the encrypted database.
+- **Revision conflict:** assign a new positive revision to changed content and regenerate its checksum. An existing pack ID and revision are immutable.
 - **Session did not resume:** stop testing, preserve the database, and report the last visible phase/item. Resume failures are release blockers.
 - **Local persistence is unavailable:** do not reinstall or clear the app container; record the last action and report the warning so the protected store can be inspected.
 - **Synthetic checkpoint changed after force-close:** report both displayed tokens and save numbers. Do not press Save again before reporting.

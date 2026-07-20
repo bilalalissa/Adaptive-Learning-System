@@ -19,6 +19,7 @@ targets:
       - path: Apps/AdaptiveLearning
         excludes:
           - "**/.gitkeep"
+          - "Resources/Info.plist"
     dependencies:
       - sdk: libsqlite3.tbd
     settings:
@@ -30,14 +31,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "2"
         SUPPORTS_MACCATALYST: false
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: false
-        GENERATE_INFOPLIST_FILE: true
-        INFOPLIST_KEY_CFBundleDisplayName: Adaptive Learning System
-        INFOPLIST_KEY_NSFaceIDUsageDescription: Use Face ID to securely unlock your private learning content.
-        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.education
-        INFOPLIST_KEY_UILaunchScreen_Generation: true
-        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: true
-        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: true
-        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        GENERATE_INFOPLIST_FILE: false
+        INFOPLIST_FILE: Apps/AdaptiveLearning/Resources/Info.plist
 
   AdaptiveLearningTests:
     type: bundle.unit-test

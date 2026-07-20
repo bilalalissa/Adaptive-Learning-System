@@ -6,7 +6,16 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
-No unreleased changes.
+- No changes yet.
+
+## Phase 06 — 2026-07-20
+
+- Added the strict public `LearningPack` v1 JSON Schema and canonical SHA-256 checksum contract.
+- Added Files/Share and manual-paste import paths with a pre-write preview and repairable schema, size, checksum, evidence, and revision-conflict errors.
+- Added atomic encrypted import, exact-duplicate no-op behavior, immutable revision history, and deterministic per-revision unit/item identifiers so prior attempts remain linked.
+- Added a bilingual Library with learning-state badges, unit/source/evidence inspection, links, and revision history.
+- Added fixed English, Arabic, mixed, newer-revision, and corrupted synthetic fixtures plus contract, repository, privacy, and end-to-end UI coverage.
+- Built, signed, installed, launched, and manually accepted the candidate on the real iPad after English, Arabic, mixed-direction, duplicate, revision-history, corrupted-pack, Files import, and force-close persistence checks passed.
 
 ## Phase 05 — 2026-07-20
 

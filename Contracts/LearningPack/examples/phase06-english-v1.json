@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "packId": "phase06.english",
+  "revision": 1,
+  "title": "Evidence-Based Recall",
+  "languages": [
+    "en"
+  ],
+  "learningGoal": "Explain why retrieval strengthens durable learning.",
+  "sources": [
+    {
+      "id": "source.retrieval",
+      "title": "Synthetic retrieval practice source",
+      "locator": "Section 1",
+      "url": "https://example.invalid/phase06/retrieval"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence.retrieval",
+      "sourceId": "source.retrieval",
+      "locator": "Section 1, paragraph 2",
+      "excerpt": "Synthetic evidence: effortful recall reinforces later access."
+    }
+  ],
+  "units": [
+    {
+      "id": "unit.retrieval",
+      "order": 0,
+      "title": "Retrieval practice",
+      "summary": "Recall from memory before reviewing the reference answer.",
+      "evidenceIds": [
+        "evidence.retrieval"
+      ],
+      "items": [
+        {
+          "id": "item.retrieval.definition",
+          "kind": "concept",
+          "prompt": "What is retrieval practice?",
+          "answer": "Attempting to recall knowledge before looking at the answer.",
+          "importance": 0.9,
+          "evidenceIds": [
+            "evidence.retrieval"
+          ]
+        },
+        {
+          "id": "item.retrieval.application",
+          "kind": "applied-skill",
+          "prompt": "Give one example of retrieval practice.",
+          "answer": "Answering a question from memory before checking notes.",
+          "importance": 0.7,
+          "evidenceIds": [
+            "evidence.retrieval"
+          ]
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "fromItemId": "item.retrieval.definition",
+      "toItemId": "item.retrieval.application",
+      "kind": "supports"
+    }
+  ],
+  "misconceptions": [
+    {
+      "id": "misconception.rereading",
+      "itemId": "item.retrieval.definition",
+      "claim": "Rereading is the same as retrieval practice.",
+      "correction": "Retrieval requires producing knowledge before reviewing it.",
+      "evidenceIds": [
+        "evidence.retrieval"
+      ]
+    }
+  ],
+  "checksum": {
+    "algorithm": "sha256",
+    "value": "5700195797a25858f257a26bf82a1b937520f37a1cdf126b010f40a0f0903eb9"
+  }
+}

@@ -333,6 +333,300 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Secure access" } }
       }
     },
+    "library.cancel" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إلغاء" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }
+      }
+    },
+    "library.detail.evidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الأدلة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Evidence" } }
+      }
+    },
+    "library.detail.goal" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هدف التعلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning goal" } }
+      }
+    },
+    "library.detail.open_source" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "فتح رابط المصدر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open source link" } }
+      }
+    },
+    "library.detail.revisions" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سجل المراجعات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Revision history" } }
+      }
+    },
+    "library.detail.sources" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المصادر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sources" } }
+      }
+    },
+    "library.detail.units" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الوحدات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Units" } }
+      }
+    },
+    "library.empty.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استورد ملف LearningPack JSON من «الملفات» أو الصق حزمة للتحقق منها أولًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import a LearningPack JSON file from Files or paste a pack to validate it first." } }
+      }
+    },
+    "library.empty.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد حزم تعلم بعد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No LearningPacks yet" } }
+      }
+    },
+    "library.error.cannot_read" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذر قراءة الملف" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "File could not be read" } }
+      }
+    },
+    "library.error.checksum" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "البصمة لا تطابق المحتوى" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Checksum does not match" } }
+      }
+    },
+    "library.error.conflict" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعارض في المراجعة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Revision conflict" } }
+      }
+    },
+    "library.error.evidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مرجع دليل غير صالح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Evidence reference is invalid" } }
+      }
+    },
+    "library.error.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذر التحقق من الحزمة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "LearningPack validation failed" } }
+      }
+    },
+    "library.error.too_large" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الملف أكبر من الحد المسموح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "LearningPack is too large" } }
+      }
+    },
+    "library.import.action" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استيراد حزمة تعلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import LearningPack" } }
+      }
+    },
+    "library.import.files" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اختيار JSON من الملفات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose JSON from Files" } }
+      }
+    },
+    "library.import.paste" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لصق JSON يدويًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste JSON manually" } }
+      }
+    },
+    "library.notice.duplicate" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الحزمة موجودة دون تكرار" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Already imported — no duplicate created" } }
+      }
+    },
+    "library.notice.imported" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تم استيراد الحزمة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "LearningPack imported" } }
+      }
+    },
+    "library.pack.counts" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld عناصر • %2$lld مراجعات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld items • %2$lld revisions" } }
+      }
+    },
+    "library.pack.revision" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المراجعة %lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Revision %lld" } }
+      }
+    },
+    "library.paste.instructions" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ألصق LearningPack v1 كاملًا. لن تُكتب أي بيانات قبل نجاح المعاينة والتأكيد." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste a complete LearningPack v1. Nothing is written until preview validation succeeds and you confirm." } }
+      }
+    },
+    "library.paste.placeholder" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ألصق JSON هنا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste JSON here" } }
+      }
+    },
+    "library.paste.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لصق حزمة تعلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste LearningPack" } }
+      }
+    },
+    "library.preview.action" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التحقق والمعاينة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Validate and preview" } }
+      }
+    },
+    "library.preview.checksum" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "البصمة %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Checksum %@" } }
+      }
+    },
+    "library.preview.confirm" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تأكيد الاستيراد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirm import" } }
+      }
+    },
+    "library.preview.counts" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld وحدات • %2$lld عناصر • %3$lld مصادر • %4$lld أدلة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld units • %2$lld items • %3$lld sources • %4$lld evidence" } }
+      }
+    },
+    "library.preview.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "معاينة الحزمة المتحقق منها" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Validated LearningPack preview" } }
+      }
+    },
+    "library.recovery.cannot_read" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "انسخ الملف إلى تطبيق «الملفات»، وتحقق من صلاحية الوصول، ثم اختره مجددًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy the file into Files, confirm access, and choose it again." } }
+      }
+    },
+    "library.recovery.checksum" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أعد تصدير الحزمة أو أعد حساب SHA-256 بعد حذف حقل checksum أثناء الحساب." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Re-export the pack or recompute SHA-256 with the checksum field omitted during calculation." } }
+      }
+    },
+    "library.recovery.conflict" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استعد محتوى المراجعة الأصلية أو زد رقم revision للمحتوى الجديد." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore the original revision content or increase revision for the changed content." } }
+      }
+    },
+    "library.recovery.evidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أضف المصدر أو الدليل المفقود، ثم صحح evidenceIds وأعد حساب البصمة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add the missing source or evidence, repair evidenceIds, then recompute the checksum." } }
+      }
+    },
+    "library.recovery.generic" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "صحح الحقل المشار إليه وفق مخطط LearningPack v1 ثم أعد المحاولة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Repair the indicated field using the LearningPack v1 schema, then try again." } }
+      }
+    },
+    "library.recovery.too_large" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قسّم المحتوى إلى حزم أصغر من 5 ميغابايت مع معرفات مستقرة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Split the content into packs smaller than 5 MB while preserving stable identifiers." } }
+      }
+    },
+    "library.samples.arabic" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل عينة عربية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load Arabic sample" } }
+      }
+    },
+    "library.samples.corrupted" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل عينة تالفة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load corrupted sample" } }
+      }
+    },
+    "library.samples.english" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل عينة إنجليزية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load English sample" } }
+      }
+    },
+    "library.samples.mixed" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل عينة مختلطة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load mixed sample" } }
+      }
+    },
+    "library.samples.revision" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل المراجعة 2 المختلطة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load mixed revision 2" } }
+      }
+    },
+    "library.samples.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عينات اصطناعية للاختبار" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Synthetic test samples" } }
+      }
+    },
+    "library.state.fragile" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هش" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fragile" } }
+      }
+    },
+    "library.state.learning" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قيد التعلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning" } }
+      }
+    },
+    "library.state.new" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جديد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New" } }
+      }
+    },
+    "library.state.paused" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "متوقف" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paused" } }
+      }
+    },
+    "library.state.stable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مستقر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stable" } }
+      }
+    },
+    "library.state.temporarily_complete" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مكتمل مؤقتًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Temporarily complete" } }
+      }
+    },
+    "library.state.transfer_needed" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يحتاج تطبيقًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transfer needed" } }
+      }
+    },
     "tab.library" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "المكتبة" } },

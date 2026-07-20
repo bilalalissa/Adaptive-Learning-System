@@ -17,9 +17,13 @@ final class PersistenceController: ObservableObject {
   @Published private(set) var checkpoint: SessionRecord?
   @Published private(set) var snapshotFilename: String?
   @Published private(set) var schemaVersion: Int?
-  @Published private(set) var writeGeneration: Int = 0
+  @Published var writeGeneration: Int = 0
+  @Published var libraryPacks: [LibraryPackSummary] = []
+  @Published var pendingLearningPack: LearningPackImportPreview?
+  @Published var learningPackNotice: LearningPackImportNotice?
+  @Published var isLearningPackImporting = false
 
-  private var repository: SQLiteLearningRepository?
+  private(set) var repository: SQLiteLearningRepository?
   private var protectedDirectoryURL: URL?
   private let fileManager: FileManager
   private let protectedDirectory: ProtectedDataDirectory
@@ -79,6 +83,7 @@ final class PersistenceController: ObservableObject {
       writeGeneration = try await repository.writeGeneration()
       snapshotFilename = existingSnapshotFilename(in: protectedURL)
       state = .ready
+      await reloadLibrary()
     } catch {
       state = .failed
     }

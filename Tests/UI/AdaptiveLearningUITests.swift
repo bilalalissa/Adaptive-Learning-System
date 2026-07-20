@@ -170,6 +170,59 @@ final class AdaptiveLearningUITests: XCTestCase {
     XCTAssertEqual(restoredToken.label, tokenBeforeForceClose)
   }
 
+  func testLearningPackImportMatrixIsValidatedAndRevisionSafe() {
+    let app = launchResetApp()
+    tabButton(in: app, label: "Library").tap()
+
+    importSyntheticPack("english", in: app)
+    XCTAssertTrue(
+      app.buttons["library.pack.phase06.english"]
+        .waitForExistence(timeout: 5)
+    )
+
+    importSyntheticPack("arabic", in: app)
+    XCTAssertTrue(
+      app.buttons["library.pack.phase06.arabic"]
+        .waitForExistence(timeout: 5)
+    )
+
+    importSyntheticPack("mixed", in: app)
+    XCTAssertTrue(
+      app.buttons["library.pack.phase06.mixed"]
+        .waitForExistence(timeout: 5)
+    )
+
+    importSyntheticPack(
+      "english",
+      expectedNotice: "Already imported — no duplicate created",
+      in: app
+    )
+    XCTAssertEqual(
+      app.buttons
+        .matching(NSPredicate(format: "identifier BEGINSWITH 'library.pack.phase06.english'"))
+        .count,
+      1
+    )
+
+    importSyntheticPack("mixedRevision2", in: app)
+    let mixedPack = app.buttons["library.pack.phase06.mixed"]
+    XCTAssertTrue(mixedPack.waitForExistence(timeout: 5))
+    mixedPack.tap()
+    XCTAssertTrue(app.staticTexts["Revision 2"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.staticTexts["Revision 1"].exists)
+    app.navigationBars.buttons.firstMatch.tap()
+
+    previewSyntheticPack("corrupted", in: app)
+    XCTAssertTrue(app.staticTexts["Checksum does not match"].waitForExistence(timeout: 5))
+    app.buttons.matching(identifier: "library.notice.dismiss").firstMatch.tap()
+    XCTAssertEqual(
+      app.buttons
+        .matching(NSPredicate(format: "identifier BEGINSWITH 'library.pack.phase06.'"))
+        .count,
+      3
+    )
+  }
+
   private func launchResetApp() -> XCUIApplication {
     launchSecureApp(
       arguments: [
@@ -178,6 +231,34 @@ final class AdaptiveLearningUITests: XCTestCase {
         "--ui-testing-authentication-succeeds",
       ]
     )
+  }
+
+  private func importSyntheticPack(
+    _ sample: String,
+    expectedNotice: String = "LearningPack imported",
+    in app: XCUIApplication
+  ) {
+    previewSyntheticPack(sample, in: app)
+    let confirm = app.buttons["library.preview.confirm"]
+    XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+    confirm.tap()
+    XCTAssertTrue(app.staticTexts[expectedNotice].waitForExistence(timeout: 5))
+    app.buttons.matching(identifier: "library.notice.dismiss").firstMatch.tap()
+  }
+
+  private func previewSyntheticPack(
+    _ sample: String,
+    in app: XCUIApplication
+  ) {
+    let menu = app.buttons["library.import.menu"]
+    XCTAssertTrue(menu.waitForExistence(timeout: 5))
+    menu.tap()
+    app.buttons["library.import.paste"].tap()
+    let sampleButton = app.buttons["library.sample.\(sample)"]
+    scrollToElement(sampleButton, in: app)
+    XCTAssertTrue(sampleButton.waitForExistence(timeout: 5))
+    sampleButton.tap()
+    app.buttons["library.paste.preview"].tap()
   }
 
   private func launchSecureApp(arguments: [String]) -> XCUIApplication {
