@@ -9,6 +9,9 @@ enum LocalizedCopy: String, CaseIterable {
   case tabLibrary = "tab.library"
   case tabProgress = "tab.progress"
   case tabSettings = "tab.settings"
+  case iconHandwriting = "icon.handwriting"
+  case iconImport = "icon.import"
+  case iconExport = "icon.export"
   case todayPlaceholder = "placeholder.today"
   case sessionPlaceholder = "placeholder.session"
   case libraryPlaceholder = "placeholder.library"
@@ -46,6 +49,18 @@ enum LocalizedCopy: String, CaseIterable {
   case autoLockOneMinute = "settings.security.interval.1_minute"
   case autoLockFiveMinutes = "settings.security.interval.5_minutes"
   case autoLockFifteenMinutes = "settings.security.interval.15_minutes"
+  case persistenceSection = "settings.persistence.section"
+  case persistenceFooter = "settings.persistence.footer"
+  case persistencePreparing = "settings.persistence.preparing"
+  case persistenceUnavailable = "settings.persistence.unavailable"
+  case persistenceReady = "settings.persistence.ready"
+  case persistenceNoCheckpoint = "settings.persistence.no_checkpoint"
+  case persistenceCheckpoint = "settings.persistence.checkpoint"
+  case persistenceGeneration = "settings.persistence.generation"
+  case persistenceSave = "settings.persistence.save"
+  case persistenceExport = "settings.persistence.export"
+  case persistenceSnapshot = "settings.persistence.snapshot"
+  case persistenceReset = "settings.persistence.reset"
 }
 
 enum L10n {

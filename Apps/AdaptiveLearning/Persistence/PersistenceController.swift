@@ -1,0 +1,242 @@
+import Foundation
+
+@MainActor
+final class PersistenceController: ObservableObject {
+  enum State: Equatable {
+    case idle
+    case preparing
+    case ready
+    case failed
+  }
+
+  static let syntheticProfileID = UUID(uuidString: "05050000-0000-4000-8000-000000000001")!
+  static let syntheticSessionID = UUID(uuidString: "05050000-0000-4000-8000-000000000002")!
+  static let syntheticSettingsID = "phase05-synthetic-settings"
+
+  @Published private(set) var state: State = .idle
+  @Published private(set) var checkpoint: SessionRecord?
+  @Published private(set) var snapshotFilename: String?
+  @Published private(set) var schemaVersion: Int?
+  @Published private(set) var writeGeneration: Int = 0
+
+  private var repository: SQLiteLearningRepository?
+  private var protectedDirectoryURL: URL?
+  private let fileManager: FileManager
+  private let protectedDirectory: ProtectedDataDirectory
+  private let keyProvider: DatabaseProtectionKeyProviding
+
+  init(
+    fileManager: FileManager = .default,
+    protectedDirectory: ProtectedDataDirectory = ProtectedDataDirectory(),
+    keyProvider: DatabaseProtectionKeyProviding = KeychainDatabaseProtectionKeyProvider()
+  ) {
+    self.fileManager = fileManager
+    self.protectedDirectory = protectedDirectory
+    self.keyProvider = keyProvider
+  }
+
+  func prepareIfNeeded(
+    languageSettings: LanguageSettings,
+    securitySettings: SecuritySettings
+  ) async {
+    guard state == .idle else { return }
+    state = .preparing
+
+    do {
+      let protectedURL = try protectedDirectory.prepare()
+      protectedDirectoryURL = protectedURL
+      let databaseURL = protectedURL.appendingPathComponent("learning.sqlite3")
+
+      #if DEBUG && targetEnvironment(simulator)
+        if ProcessInfo.processInfo.arguments.contains("--reset-persistence-store") {
+          try Self.removeTestingStore(
+            databaseURL: databaseURL,
+            protectedDirectoryURL: protectedURL,
+            fileManager: fileManager
+          )
+        }
+      #endif
+
+      let key = try keyProvider.loadOrCreateKey()
+      let repository = try SQLiteLearningRepository(databaseURL: databaseURL, keyData: key)
+      self.repository = repository
+
+      if let persistedSettings = try await repository.appSettings(id: "current") {
+        languageSettings.apply(persistedSettings)
+        securitySettings.apply(persistedSettings)
+      } else {
+        try await repository.saveAppSettings(
+          currentSettings(
+            id: "current",
+            languageSettings: languageSettings,
+            securitySettings: securitySettings
+          )
+        )
+      }
+
+      checkpoint = try await repository.sessionRecord(id: Self.syntheticSessionID)
+      schemaVersion = await repository.schemaVersion()
+      writeGeneration = try await repository.writeGeneration()
+      snapshotFilename = existingSnapshotFilename(in: protectedURL)
+      state = .ready
+    } catch {
+      state = .failed
+    }
+  }
+
+  func persistCurrentSettings(
+    languageSettings: LanguageSettings,
+    securitySettings: SecuritySettings
+  ) async {
+    guard let repository, state == .ready else { return }
+    do {
+      try await repository.saveAppSettings(
+        currentSettings(
+          id: "current",
+          languageSettings: languageSettings,
+          securitySettings: securitySettings
+        )
+      )
+      writeGeneration = try await repository.writeGeneration()
+    } catch {
+      state = .failed
+    }
+  }
+
+  func saveSyntheticCheckpoint(
+    languageSettings: LanguageSettings,
+    securitySettings: SecuritySettings
+  ) async {
+    guard let repository, state == .ready else { return }
+    do {
+      let now = Date()
+      let existingProfile = try await repository.userProfile(id: Self.syntheticProfileID)
+      let profile = UserProfile(
+        id: Self.syntheticProfileID,
+        displayName: "Phase 05 synthetic fixture",
+        createdAt: existingProfile?.createdAt ?? now,
+        updatedAt: now
+      )
+      try await repository.saveUserProfile(profile)
+
+      try await repository.saveAppSettings(
+        currentSettings(
+          id: Self.syntheticSettingsID,
+          languageSettings: languageSettings,
+          securitySettings: securitySettings
+        )
+      )
+
+      let existing = try await repository.sessionRecord(id: Self.syntheticSessionID)
+      let session = SessionRecord(
+        id: Self.syntheticSessionID,
+        profileID: Self.syntheticProfileID,
+        plannedItemIDs: [],
+        currentItemIndex: 0,
+        currentStep: .prepare,
+        status: .paused,
+        startedAt: existing?.startedAt ?? now,
+        completedAt: nil,
+        resumeToken: UUID(),
+        checkpointSequence: (existing?.checkpointSequence ?? 0) + 1,
+        updatedAt: now
+      )
+      try await repository.saveSessionCheckpoint(session, events: [])
+      checkpoint = try await repository.sessionRecord(id: Self.syntheticSessionID)
+      writeGeneration = try await repository.writeGeneration()
+    } catch {
+      state = .failed
+    }
+  }
+
+  func exportSyntheticSnapshot() async {
+    guard let repository, let protectedDirectoryURL, state == .ready else { return }
+    do {
+      let snapshotsDirectory =
+        protectedDirectoryURL
+        .appendingPathComponent("Snapshots", isDirectory: true)
+      let snapshotURL =
+        snapshotsDirectory
+        .appendingPathComponent("phase05-synthetic-snapshot.sqlite")
+      if fileManager.fileExists(atPath: snapshotURL.path) {
+        try fileManager.removeItem(at: snapshotURL)
+      }
+      try await repository.exportSnapshot(to: snapshotURL)
+      snapshotFilename = snapshotURL.lastPathComponent
+    } catch {
+      state = .failed
+    }
+  }
+
+  func resetSyntheticCheckpoint() async {
+    guard let repository, state == .ready else { return }
+    do {
+      try await repository.deleteSessionRecord(id: Self.syntheticSessionID)
+      try await repository.deleteAppSettings(id: Self.syntheticSettingsID)
+      try await repository.deleteUserProfile(id: Self.syntheticProfileID)
+      if let protectedDirectoryURL {
+        let snapshotURL =
+          protectedDirectoryURL
+          .appendingPathComponent("Snapshots", isDirectory: true)
+          .appendingPathComponent("phase05-synthetic-snapshot.sqlite")
+        if fileManager.fileExists(atPath: snapshotURL.path) {
+          try fileManager.removeItem(at: snapshotURL)
+        }
+      }
+      checkpoint = nil
+      snapshotFilename = nil
+      writeGeneration = try await repository.writeGeneration()
+    } catch {
+      state = .failed
+    }
+  }
+
+  var checkpointToken: String? {
+    checkpoint.map { String($0.resumeToken.uuidString.prefix(8)) }
+  }
+
+  private func currentSettings(
+    id: String,
+    languageSettings: LanguageSettings,
+    securitySettings: SecuritySettings
+  ) -> AppSettings {
+    AppSettings(
+      id: id,
+      interfaceLanguage: languageSettings.uiLocale,
+      contentLanguage: languageSettings.contentLanguage,
+      answerLanguage: languageSettings.answerLanguage,
+      feedbackLanguage: languageSettings.feedbackLanguage,
+      autoLockInterval: securitySettings.autoLockInterval,
+      dailyStudyLimitMinutes: 30,
+      updatedAt: Date()
+    )
+  }
+
+  private func existingSnapshotFilename(in protectedURL: URL) -> String? {
+    let snapshotURL =
+      protectedURL
+      .appendingPathComponent("Snapshots", isDirectory: true)
+      .appendingPathComponent("phase05-synthetic-snapshot.sqlite")
+    return fileManager.fileExists(atPath: snapshotURL.path) ? snapshotURL.lastPathComponent : nil
+  }
+
+  #if DEBUG && targetEnvironment(simulator)
+    private static func removeTestingStore(
+      databaseURL: URL,
+      protectedDirectoryURL: URL,
+      fileManager: FileManager
+    ) throws {
+      let urls = [
+        databaseURL,
+        URL(fileURLWithPath: databaseURL.path + "-wal"),
+        URL(fileURLWithPath: databaseURL.path + "-shm"),
+        protectedDirectoryURL
+          .appendingPathComponent("Snapshots", isDirectory: true)
+          .appendingPathComponent("phase05-synthetic-snapshot.sqlite"),
+      ]
+      for url in urls where fileManager.fileExists(atPath: url.path) {
+        try fileManager.removeItem(at: url)
+      }
+    }
+  #endif
+}

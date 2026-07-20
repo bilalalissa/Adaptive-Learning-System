@@ -4,6 +4,7 @@ import SwiftUI
 struct AdaptiveLearningApp: App {
   @StateObject private var languageSettings = LanguageSettings()
   @StateObject private var securitySettings = SecuritySettings()
+  @StateObject private var persistenceController = PersistenceController()
   @StateObject private var lockController: AppLockController
   @State private var selectedSection: AppSection = .today
 
@@ -25,9 +26,31 @@ struct AdaptiveLearningApp: App {
       .id(languageSettings.uiLocale)
       .environmentObject(languageSettings)
       .environmentObject(securitySettings)
+      .environmentObject(persistenceController)
       .environmentObject(lockController)
       .environment(\.locale, languageSettings.uiLocale.locale)
       .environment(\.layoutDirection, languageSettings.uiLocale.layoutDirection)
+      .task {
+        await persistenceController.prepareIfNeeded(
+          languageSettings: languageSettings,
+          securitySettings: securitySettings
+        )
+      }
+      .onChange(of: languageSettings.uiLocale) { _, _ in
+        persistCurrentSettings()
+      }
+      .onChange(of: languageSettings.contentLanguage) { _, _ in
+        persistCurrentSettings()
+      }
+      .onChange(of: languageSettings.answerLanguage) { _, _ in
+        persistCurrentSettings()
+      }
+      .onChange(of: languageSettings.feedbackLanguage) { _, _ in
+        persistCurrentSettings()
+      }
+      .onChange(of: securitySettings.autoLockInterval) { _, _ in
+        persistCurrentSettings()
+      }
     }
   }
 
@@ -68,5 +91,14 @@ struct AdaptiveLearningApp: App {
     #endif
 
     return true
+  }
+
+  private func persistCurrentSettings() {
+    Task {
+      await persistenceController.persistCurrentSettings(
+        languageSettings: languageSettings,
+        securitySettings: securitySettings
+      )
+    }
   }
 }

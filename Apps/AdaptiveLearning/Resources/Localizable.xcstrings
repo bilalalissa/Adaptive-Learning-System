@@ -13,6 +13,24 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Adaptive Learning System" } }
       }
     },
+    "icon.export" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تصدير" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export" } }
+      }
+    },
+    "icon.handwriting" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الكتابة بخط اليد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Handwriting" } }
+      }
+    },
+    "icon.import" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استيراد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import" } }
+      }
+    },
     "app.offline_status" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "حالة عدم الاتصال: لا حاجة إلى شبكة" } },
@@ -121,6 +139,78 @@
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "معاينة المحتوى المختلط" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Mixed-content preview" } }
+      }
+    },
+    "settings.persistence.checkpoint" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نقطة الحفظ %@ • الحفظ %lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Checkpoint %@ • save %lld" } }
+      }
+    },
+    "settings.persistence.export" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تصدير لقطة اختبار مشفرة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export encrypted test snapshot" } }
+      }
+    },
+    "settings.persistence.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تستخدم أداة التحقق بيانات صناعية فقط لاختبار الحفظ بعد الإغلاق القسري. لا تتضمن بيانات تعلم شخصية." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This verifier uses synthetic data only to test persistence after force-close. It contains no personal learning data." } }
+      }
+    },
+    "settings.persistence.generation" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عمليات الكتابة المعتمدة: %lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Committed writes: %lld" } }
+      }
+    },
+    "settings.persistence.no_checkpoint" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد نقطة حفظ صناعية بعد." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No synthetic checkpoint saved yet." } }
+      }
+    },
+    "settings.persistence.preparing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جارٍ تجهيز التخزين المحلي المحمي…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preparing protected local storage…" } }
+      }
+    },
+    "settings.persistence.ready" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "SQLite المشفر جاهز • المخطط %lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Encrypted SQLite ready • schema %lld" } }
+      }
+    },
+    "settings.persistence.reset" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حذف نقطة الاختبار الصناعية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete synthetic checkpoint" } }
+      }
+    },
+    "settings.persistence.save" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حفظ نقطة اختبار صناعية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save synthetic checkpoint" } }
+      }
+    },
+    "settings.persistence.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الاستمرارية المحلية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Local persistence" } }
+      }
+    },
+    "settings.persistence.snapshot" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لقطة الاختبار: %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Test snapshot: %@" } }
+      }
+    },
+    "settings.persistence.unavailable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التخزين المحلي المحمي غير متاح. لم تُكتب بيانات خاصة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Protected local storage is unavailable. No private data was written." } }
       }
     },
     "settings.ui_language" : {

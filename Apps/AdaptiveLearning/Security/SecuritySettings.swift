@@ -25,4 +25,8 @@ final class SecuritySettings: ObservableObject {
   static func reset(defaults: UserDefaults = .standard) {
     defaults.removeObject(forKey: storageKey)
   }
+
+  func apply(_ settings: AppSettings) {
+    autoLockInterval = settings.autoLockInterval
+  }
 }

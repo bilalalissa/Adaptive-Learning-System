@@ -1,0 +1,705 @@
+import Foundation
+
+enum LearningRepositoryError: Error, Equatable {
+  case invalidRelationship
+  case checkpointEventBelongsToAnotherSession
+}
+
+actor SQLiteLearningRepository: LearningRepository {
+  private enum Table: String {
+    case userProfiles = "user_profiles"
+    case learningPacks = "learning_packs"
+    case learningUnits = "learning_units"
+    case memoryItems = "memory_items"
+    case sessionRecords = "session_records"
+    case practiceEvents = "practice_events"
+    case reviewStates = "review_states"
+    case inkArtifacts = "ink_artifacts"
+    case appSettings = "app_settings"
+    case sessionAutosaves = "session_autosaves"
+  }
+
+  let databaseURL: URL
+  private let connection: SQLiteConnection
+  private let codec: EncryptedRecordCodec
+  private let schemaVersionAtOpen: Int
+  private let fileManager: FileManager
+
+  init(
+    databaseURL: URL,
+    keyData: Data,
+    schemaTargetVersion: Int = SQLiteSchema.currentVersion,
+    migrationHook: SQLiteMigrationHook? = nil,
+    fileManager: FileManager = .default
+  ) throws {
+    self.databaseURL = databaseURL
+    self.fileManager = fileManager
+
+    try fileManager.createDirectory(
+      at: databaseURL.deletingLastPathComponent(),
+      withIntermediateDirectories: true
+    )
+
+    let connection = try SQLiteConnection(databaseURL: databaseURL)
+    try connection.configureForProtectedLocalStorage()
+    try SQLiteSchema.migrate(
+      connection,
+      through: schemaTargetVersion,
+      afterApplyingStep: migrationHook
+    )
+    try connection.verifyIntegrity()
+
+    self.connection = connection
+    codec = try EncryptedRecordCodec(keyData: keyData)
+    schemaVersionAtOpen = Int(try connection.scalarInteger("PRAGMA user_version"))
+
+    try Self.applyCompleteFileProtection(to: databaseURL, fileManager: fileManager)
+  }
+
+  func schemaVersion() -> Int {
+    schemaVersionAtOpen
+  }
+
+  func verifyDatabaseIntegrity() throws {
+    try connection.verifyIntegrity()
+  }
+
+  func writeGeneration() throws -> Int {
+    guard schemaVersionAtOpen >= 2 else { return 0 }
+    return Int(try connection.scalarInteger("SELECT COUNT(*) FROM write_journal"))
+  }
+
+  // MARK: - User profiles
+
+  func saveUserProfile(_ profile: UserProfile) async throws {
+    try write(operation: "save_user_profile") {
+      try upsert(
+        table: .userProfiles,
+        recordKey: profile.id.uuidString,
+        updatedAt: profile.updatedAt,
+        value: profile,
+        sql: """
+          INSERT INTO user_profiles(record_key, updated_at, payload)
+          VALUES(?, ?, ?)
+          ON CONFLICT(record_key) DO UPDATE SET
+            updated_at = excluded.updated_at,
+            payload = excluded.payload
+          """
+      )
+    }
+  }
+
+  func userProfile(id: UUID) async throws -> UserProfile? {
+    try fetchOne(
+      UserProfile.self,
+      table: .userProfiles,
+      sql: "SELECT record_key, payload FROM user_profiles WHERE record_key = ?",
+      bindings: [.text(id.uuidString)]
+    )
+  }
+
+  func allUserProfiles() async throws -> [UserProfile] {
+    try fetchMany(
+      UserProfile.self,
+      table: .userProfiles,
+      sql: "SELECT record_key, payload FROM user_profiles ORDER BY updated_at DESC"
+    )
+  }
+
+  func deleteUserProfile(id: UUID) async throws {
+    try delete(table: .userProfiles, recordKey: id.uuidString, operation: "delete_user_profile")
+  }
+
+  // MARK: - Learning packs
+
+  func saveLearningPack(_ pack: LearningPack) async throws {
+    try pack.validate()
+    let key = pack.id.persistenceKey
+    try write(operation: "save_learning_pack") {
+      let payload = try codec.seal(pack, table: Table.learningPacks.rawValue, recordKey: key)
+      try connection.execute(
+        """
+        INSERT INTO learning_packs(record_key, pack_id, revision, updated_at, payload)
+        VALUES(?, ?, ?, ?, ?)
+        ON CONFLICT(record_key) DO UPDATE SET
+          pack_id = excluded.pack_id,
+          revision = excluded.revision,
+          updated_at = excluded.updated_at,
+          payload = excluded.payload
+        """,
+        bindings: [
+          .text(key),
+          .text(pack.packID),
+          .integer(Int64(pack.revision)),
+          .real(pack.updatedAt.timeIntervalSince1970),
+          .blob(payload),
+        ]
+      )
+    }
+  }
+
+  func learningPack(packID: String, revision: Int) async throws -> LearningPack? {
+    let key = LearningPackRevisionID(packID: packID, revision: revision).persistenceKey
+    return try fetchOne(
+      LearningPack.self,
+      table: .learningPacks,
+      sql: "SELECT record_key, payload FROM learning_packs WHERE record_key = ?",
+      bindings: [.text(key)]
+    )
+  }
+
+  func learningPackRevisions(packID: String) async throws -> [LearningPack] {
+    try fetchMany(
+      LearningPack.self,
+      table: .learningPacks,
+      sql: "SELECT record_key, payload FROM learning_packs WHERE pack_id = ? ORDER BY revision",
+      bindings: [.text(packID)]
+    )
+  }
+
+  func deleteLearningPack(packID: String, revision: Int) async throws {
+    let key = LearningPackRevisionID(packID: packID, revision: revision).persistenceKey
+    try delete(table: .learningPacks, recordKey: key, operation: "delete_learning_pack")
+  }
+
+  // MARK: - Learning units
+
+  func saveLearningUnit(_ unit: LearningUnit) async throws {
+    try unit.validate()
+    let key = unit.id.uuidString
+    try write(operation: "save_learning_unit") {
+      let payload = try codec.seal(unit, table: Table.learningUnits.rawValue, recordKey: key)
+      try connection.execute(
+        """
+        INSERT INTO learning_units(record_key, pack_key, sort_order, updated_at, payload)
+        VALUES(?, ?, ?, ?, ?)
+        ON CONFLICT(record_key) DO UPDATE SET
+          pack_key = excluded.pack_key,
+          sort_order = excluded.sort_order,
+          updated_at = excluded.updated_at,
+          payload = excluded.payload
+        """,
+        bindings: [
+          .text(key),
+          .text(unit.packPersistenceKey),
+          .integer(Int64(unit.order)),
+          .real(unit.updatedAt.timeIntervalSince1970),
+          .blob(payload),
+        ]
+      )
+    }
+  }
+
+  func learningUnit(id: UUID) async throws -> LearningUnit? {
+    try fetchOne(
+      LearningUnit.self,
+      table: .learningUnits,
+      sql: "SELECT record_key, payload FROM learning_units WHERE record_key = ?",
+      bindings: [.text(id.uuidString)]
+    )
+  }
+
+  func learningUnits(packID: String, revision: Int) async throws -> [LearningUnit] {
+    let packKey = LearningPackRevisionID(packID: packID, revision: revision).persistenceKey
+    return try fetchMany(
+      LearningUnit.self,
+      table: .learningUnits,
+      sql: "SELECT record_key, payload FROM learning_units WHERE pack_key = ? ORDER BY sort_order",
+      bindings: [.text(packKey)]
+    )
+  }
+
+  func deleteLearningUnit(id: UUID) async throws {
+    try delete(table: .learningUnits, recordKey: id.uuidString, operation: "delete_learning_unit")
+  }
+
+  // MARK: - Memory items
+
+  func saveMemoryItem(_ item: MemoryItem) async throws {
+    try item.validate()
+    let key = item.id.uuidString
+    try write(operation: "save_memory_item") {
+      let payload = try codec.seal(item, table: Table.memoryItems.rawValue, recordKey: key)
+      try connection.execute(
+        """
+        INSERT INTO memory_items(record_key, unit_key, updated_at, payload)
+        VALUES(?, ?, ?, ?)
+        ON CONFLICT(record_key) DO UPDATE SET
+          unit_key = excluded.unit_key,
+          updated_at = excluded.updated_at,
+          payload = excluded.payload
+        """,
+        bindings: [
+          .text(key),
+          .text(item.unitID.uuidString),
+          .real(item.updatedAt.timeIntervalSince1970),
+          .blob(payload),
+        ]
+      )
+    }
+  }
+
+  func memoryItem(id: UUID) async throws -> MemoryItem? {
+    try fetchOne(
+      MemoryItem.self,
+      table: .memoryItems,
+      sql: "SELECT record_key, payload FROM memory_items WHERE record_key = ?",
+      bindings: [.text(id.uuidString)]
+    )
+  }
+
+  func memoryItems(unitID: UUID) async throws -> [MemoryItem] {
+    try fetchMany(
+      MemoryItem.self,
+      table: .memoryItems,
+      sql: "SELECT record_key, payload FROM memory_items WHERE unit_key = ? ORDER BY updated_at",
+      bindings: [.text(unitID.uuidString)]
+    )
+  }
+
+  func deleteMemoryItem(id: UUID) async throws {
+    try delete(table: .memoryItems, recordKey: id.uuidString, operation: "delete_memory_item")
+  }
+
+  // MARK: - Sessions
+
+  func saveSessionRecord(_ session: SessionRecord) async throws {
+    try session.validate()
+    try write(operation: "save_session_record") {
+      try upsertSessionRecord(session)
+    }
+  }
+
+  func sessionRecord(id: UUID) async throws -> SessionRecord? {
+    try fetchOne(
+      SessionRecord.self,
+      table: .sessionRecords,
+      sql: "SELECT record_key, payload FROM session_records WHERE record_key = ?",
+      bindings: [.text(id.uuidString)]
+    )
+  }
+
+  func sessionRecords(profileID: UUID) async throws -> [SessionRecord] {
+    try fetchMany(
+      SessionRecord.self,
+      table: .sessionRecords,
+      sql:
+        "SELECT record_key, payload FROM session_records WHERE profile_key = ? ORDER BY updated_at DESC",
+      bindings: [.text(profileID.uuidString)]
+    )
+  }
+
+  func deleteSessionRecord(id: UUID) async throws {
+    try delete(table: .sessionRecords, recordKey: id.uuidString, operation: "delete_session_record")
+  }
+
+  // MARK: - Practice events
+
+  func savePracticeEvent(_ event: PracticeEvent) async throws {
+    try event.validate()
+    try write(operation: "save_practice_event") {
+      try upsertPracticeEvent(event)
+    }
+  }
+
+  func practiceEvent(id: UUID) async throws -> PracticeEvent? {
+    try fetchOne(
+      PracticeEvent.self,
+      table: .practiceEvents,
+      sql: "SELECT record_key, payload FROM practice_events WHERE record_key = ?",
+      bindings: [.text(id.uuidString)]
+    )
+  }
+
+  func practiceEvents(sessionID: UUID) async throws -> [PracticeEvent] {
+    try fetchMany(
+      PracticeEvent.self,
+      table: .practiceEvents,
+      sql:
+        "SELECT record_key, payload FROM practice_events WHERE session_key = ? ORDER BY occurred_at",
+      bindings: [.text(sessionID.uuidString)]
+    )
+  }
+
+  func deletePracticeEvent(id: UUID) async throws {
+    try delete(table: .practiceEvents, recordKey: id.uuidString, operation: "delete_practice_event")
+  }
+
+  // MARK: - Review state
+
+  func saveReviewState(_ state: ReviewState) async throws {
+    try state.validate()
+    let key = state.id.uuidString
+    try write(operation: "save_review_state") {
+      let payload = try codec.seal(state, table: Table.reviewStates.rawValue, recordKey: key)
+      try connection.execute(
+        """
+        INSERT INTO review_states(record_key, item_key, due_at, updated_at, payload)
+        VALUES(?, ?, ?, ?, ?)
+        ON CONFLICT(record_key) DO UPDATE SET
+          item_key = excluded.item_key,
+          due_at = excluded.due_at,
+          updated_at = excluded.updated_at,
+          payload = excluded.payload
+        """,
+        bindings: [
+          .text(key),
+          .text(state.memoryItemID.uuidString),
+          .real(state.dueAt.timeIntervalSince1970),
+          .real(state.updatedAt.timeIntervalSince1970),
+          .blob(payload),
+        ]
+      )
+    }
+  }
+
+  func reviewState(id: UUID) async throws -> ReviewState? {
+    try fetchOne(
+      ReviewState.self,
+      table: .reviewStates,
+      sql: "SELECT record_key, payload FROM review_states WHERE record_key = ?",
+      bindings: [.text(id.uuidString)]
+    )
+  }
+
+  func reviewState(memoryItemID: UUID) async throws -> ReviewState? {
+    try fetchOne(
+      ReviewState.self,
+      table: .reviewStates,
+      sql: "SELECT record_key, payload FROM review_states WHERE item_key = ?",
+      bindings: [.text(memoryItemID.uuidString)]
+    )
+  }
+
+  func reviewStates(dueBefore date: Date) async throws -> [ReviewState] {
+    try fetchMany(
+      ReviewState.self,
+      table: .reviewStates,
+      sql: "SELECT record_key, payload FROM review_states WHERE due_at <= ? ORDER BY due_at",
+      bindings: [.real(date.timeIntervalSince1970)]
+    )
+  }
+
+  func deleteReviewState(id: UUID) async throws {
+    try delete(table: .reviewStates, recordKey: id.uuidString, operation: "delete_review_state")
+  }
+
+  // MARK: - Ink artifacts
+
+  func saveInkArtifact(_ artifact: InkArtifact) async throws {
+    try artifact.validate()
+    let key = artifact.id.uuidString
+    try write(operation: "save_ink_artifact") {
+      let payload = try codec.seal(artifact, table: Table.inkArtifacts.rawValue, recordKey: key)
+      try connection.execute(
+        """
+        INSERT INTO ink_artifacts(record_key, item_key, session_key, updated_at, payload)
+        VALUES(?, ?, ?, ?, ?)
+        ON CONFLICT(record_key) DO UPDATE SET
+          item_key = excluded.item_key,
+          session_key = excluded.session_key,
+          updated_at = excluded.updated_at,
+          payload = excluded.payload
+        """,
+        bindings: [
+          .text(key),
+          .text(artifact.memoryItemID.uuidString),
+          .text(artifact.sessionID.uuidString),
+          .real(artifact.updatedAt.timeIntervalSince1970),
+          .blob(payload),
+        ]
+      )
+    }
+  }
+
+  func inkArtifact(id: UUID) async throws -> InkArtifact? {
+    try fetchOne(
+      InkArtifact.self,
+      table: .inkArtifacts,
+      sql: "SELECT record_key, payload FROM ink_artifacts WHERE record_key = ?",
+      bindings: [.text(id.uuidString)]
+    )
+  }
+
+  func inkArtifacts(memoryItemID: UUID) async throws -> [InkArtifact] {
+    try fetchMany(
+      InkArtifact.self,
+      table: .inkArtifacts,
+      sql: "SELECT record_key, payload FROM ink_artifacts WHERE item_key = ? ORDER BY updated_at",
+      bindings: [.text(memoryItemID.uuidString)]
+    )
+  }
+
+  func deleteInkArtifact(id: UUID) async throws {
+    try delete(table: .inkArtifacts, recordKey: id.uuidString, operation: "delete_ink_artifact")
+  }
+
+  // MARK: - App settings
+
+  func saveAppSettings(_ settings: AppSettings) async throws {
+    try settings.validate()
+    try write(operation: "save_app_settings") {
+      try upsert(
+        table: .appSettings,
+        recordKey: settings.id,
+        updatedAt: settings.updatedAt,
+        value: settings,
+        sql: """
+          INSERT INTO app_settings(record_key, updated_at, payload)
+          VALUES(?, ?, ?)
+          ON CONFLICT(record_key) DO UPDATE SET
+            updated_at = excluded.updated_at,
+            payload = excluded.payload
+          """
+      )
+    }
+  }
+
+  func appSettings(id: String) async throws -> AppSettings? {
+    try fetchOne(
+      AppSettings.self,
+      table: .appSettings,
+      sql: "SELECT record_key, payload FROM app_settings WHERE record_key = ?",
+      bindings: [.text(id)]
+    )
+  }
+
+  func deleteAppSettings(id: String) async throws {
+    try delete(table: .appSettings, recordKey: id, operation: "delete_app_settings")
+  }
+
+  // MARK: - Transactional autosave and recovery
+
+  func saveSessionCheckpoint(
+    _ session: SessionRecord,
+    events: [PracticeEvent]
+  ) async throws {
+    try saveSessionCheckpoint(session, events: events, beforeCommit: nil)
+  }
+
+  func saveSessionCheckpointForTesting(
+    _ session: SessionRecord,
+    events: [PracticeEvent],
+    beforeCommit: @escaping @Sendable () throws -> Void
+  ) throws {
+    try saveSessionCheckpoint(session, events: events, beforeCommit: beforeCommit)
+  }
+
+  func recoverMostRecentSession() async throws -> SessionRecord? {
+    try fetchOne(
+      SessionRecord.self,
+      table: .sessionAutosaves,
+      sql: "SELECT session_key, payload FROM session_autosaves ORDER BY updated_at DESC LIMIT 1"
+    )
+  }
+
+  func clearSessionCheckpoint(sessionID: UUID) async throws {
+    try write(operation: "clear_session_checkpoint") {
+      try connection.execute(
+        "DELETE FROM session_autosaves WHERE session_key = ?",
+        bindings: [.text(sessionID.uuidString)]
+      )
+    }
+  }
+
+  // MARK: - Snapshot export
+
+  func exportSnapshot(to destinationURL: URL) async throws {
+    guard !fileManager.fileExists(atPath: destinationURL.path) else {
+      throw SQLiteStoreError.snapshotDestinationExists
+    }
+    try fileManager.createDirectory(
+      at: destinationURL.deletingLastPathComponent(),
+      withIntermediateDirectories: true
+    )
+    try connection.backup(to: destinationURL)
+    try Self.applyCompleteFileProtection(to: destinationURL, fileManager: fileManager)
+  }
+
+  // MARK: - Private helpers
+
+  private func saveSessionCheckpoint(
+    _ session: SessionRecord,
+    events: [PracticeEvent],
+    beforeCommit: (@Sendable () throws -> Void)?
+  ) throws {
+    try session.validate()
+    for event in events {
+      try event.validate()
+      guard event.sessionID == session.id else {
+        throw LearningRepositoryError.checkpointEventBelongsToAnotherSession
+      }
+    }
+
+    try write(operation: "save_session_checkpoint") {
+      try upsertSessionRecord(session)
+      for event in events {
+        try upsertPracticeEvent(event)
+      }
+
+      if session.status == .completed || session.status == .abandoned {
+        try connection.execute(
+          "DELETE FROM session_autosaves WHERE session_key = ?",
+          bindings: [.text(session.id.uuidString)]
+        )
+      } else {
+        let key = session.id.uuidString
+        let payload = try codec.seal(
+          session,
+          table: Table.sessionAutosaves.rawValue,
+          recordKey: key
+        )
+        try connection.execute(
+          """
+          INSERT INTO session_autosaves(session_key, updated_at, payload)
+          VALUES(?, ?, ?)
+          ON CONFLICT(session_key) DO UPDATE SET
+            updated_at = excluded.updated_at,
+            payload = excluded.payload
+          """,
+          bindings: [
+            .text(key),
+            .real(session.updatedAt.timeIntervalSince1970),
+            .blob(payload),
+          ]
+        )
+      }
+
+      try beforeCommit?()
+    }
+  }
+
+  private func upsertSessionRecord(_ session: SessionRecord) throws {
+    let key = session.id.uuidString
+    let payload = try codec.seal(session, table: Table.sessionRecords.rawValue, recordKey: key)
+    try connection.execute(
+      """
+      INSERT INTO session_records(record_key, profile_key, status, updated_at, payload)
+      VALUES(?, ?, ?, ?, ?)
+      ON CONFLICT(record_key) DO UPDATE SET
+        profile_key = excluded.profile_key,
+        status = excluded.status,
+        updated_at = excluded.updated_at,
+        payload = excluded.payload
+      """,
+      bindings: [
+        .text(key),
+        .text(session.profileID.uuidString),
+        .text(session.status.rawValue),
+        .real(session.updatedAt.timeIntervalSince1970),
+        .blob(payload),
+      ]
+    )
+  }
+
+  private func upsertPracticeEvent(_ event: PracticeEvent) throws {
+    let key = event.id.uuidString
+    let payload = try codec.seal(event, table: Table.practiceEvents.rawValue, recordKey: key)
+    try connection.execute(
+      """
+      INSERT INTO practice_events(record_key, session_key, item_key, occurred_at, payload)
+      VALUES(?, ?, ?, ?, ?)
+      ON CONFLICT(record_key) DO UPDATE SET
+        session_key = excluded.session_key,
+        item_key = excluded.item_key,
+        occurred_at = excluded.occurred_at,
+        payload = excluded.payload
+      """,
+      bindings: [
+        .text(key),
+        .text(event.sessionID.uuidString),
+        .text(event.memoryItemID.uuidString),
+        .real(event.occurredAt.timeIntervalSince1970),
+        .blob(payload),
+      ]
+    )
+  }
+
+  private func upsert<T: Encodable>(
+    table: Table,
+    recordKey: String,
+    updatedAt: Date,
+    value: T,
+    sql: String
+  ) throws {
+    let payload = try codec.seal(value, table: table.rawValue, recordKey: recordKey)
+    try connection.execute(
+      sql,
+      bindings: [
+        .text(recordKey),
+        .real(updatedAt.timeIntervalSince1970),
+        .blob(payload),
+      ]
+    )
+  }
+
+  private func fetchOne<T: Decodable>(
+    _ type: T.Type,
+    table: Table,
+    sql: String,
+    bindings: [SQLiteBinding] = []
+  ) throws -> T? {
+    var result: T?
+    try connection.query(sql, bindings: bindings) { row in
+      guard result == nil,
+        let recordKey = row.text(at: 0),
+        let payload = row.blob(at: 1)
+      else {
+        return
+      }
+      result = try codec.open(type, from: payload, table: table.rawValue, recordKey: recordKey)
+    }
+    return result
+  }
+
+  private func fetchMany<T: Decodable>(
+    _ type: T.Type,
+    table: Table,
+    sql: String,
+    bindings: [SQLiteBinding] = []
+  ) throws -> [T] {
+    var results: [T] = []
+    try connection.query(sql, bindings: bindings) { row in
+      guard let recordKey = row.text(at: 0),
+        let payload = row.blob(at: 1)
+      else {
+        throw SQLiteStoreError.missingRequiredValue
+      }
+      results.append(
+        try codec.open(type, from: payload, table: table.rawValue, recordKey: recordKey)
+      )
+    }
+    return results
+  }
+
+  private func delete(table: Table, recordKey: String, operation: String) throws {
+    try write(operation: operation) {
+      try connection.execute(
+        "DELETE FROM \(table.rawValue) WHERE record_key = ?",
+        bindings: [.text(recordKey)]
+      )
+    }
+  }
+
+  private func write(operation: String, body: () throws -> Void) throws {
+    try connection.transaction {
+      try body()
+      if schemaVersionAtOpen >= 2 {
+        try connection.execute(
+          "INSERT INTO write_journal(committed_at, operation) VALUES(?, ?)",
+          bindings: [.real(Date().timeIntervalSince1970), .text(operation)]
+        )
+      }
+    }
+  }
+
+  private static func applyCompleteFileProtection(
+    to fileURL: URL,
+    fileManager: FileManager
+  ) throws {
+    try fileManager.setAttributes(
+      [.protectionKey: FileProtectionType.complete],
+      ofItemAtPath: fileURL.path
+    )
+  }
+}
