@@ -16,11 +16,13 @@ The app may store:
 - progress aggregates;
 - optional AI request metadata and user overrides.
 
-The current Phase 02 build stores only four non-content language preferences on the device: interface, content, answer, and feedback language. It does not collect or transmit them, and it does not yet store learning or personal data.
+Phase 03 stores five non-content preferences on the device: interface, content, answer, feedback, and auto-lock interval. It also creates an empty Data Protection directory and a random 256-bit device-only Keychain protection value for future local data. The Keychain item is not synchronized, contains no user content, and is never transmitted. The app does not yet store learning or personal data.
 
 ## Authentication
 
 Initial releases use local secure access through Face ID, Touch ID, or device passcode. They do not require a remote email/password account. If synchronization or multi-device accounts are introduced later, that system requires a separate privacy and security review.
+
+Authentication is performed by the operating system. The application receives only success or a safe failure category; it does not receive, store, or transmit biometric data or the device passcode. The unlocked state exists only in memory and is discarded on backgrounding or relaunch. An app-switcher privacy shield hides application content while the app is inactive.
 
 ## AI policy
 

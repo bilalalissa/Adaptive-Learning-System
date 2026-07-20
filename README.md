@@ -6,7 +6,7 @@ Adaptive Learning System is a local-first, native iPadOS learning coach designed
 
 ## Current implementation status
 
-Phases 00, 01, and 02 are approved and published. The current installable build includes complete Arabic/English localization, instant in-app interface switching, independent persisted interface/content/answer/feedback language preferences, and logical RTL/LTR handling that preserves each dynamic content block's language and direction. Learning content and personal data are not implemented yet.
+Phases 00 through 03 are approved and published. Phase 03 adds Apple device-owner authentication, launch/manual/background/inactivity locking, an app-switcher privacy shield, device-only Keychain protection material, and a protected local data directory. Learning content and personal data are not implemented yet.
 
 ## Core principles
 

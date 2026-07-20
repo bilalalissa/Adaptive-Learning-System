@@ -2,9 +2,9 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
-## Current Phase 02 build
+## Current Phase 03
 
-The current approved development build retains the five-area native iPadOS shell and adds complete Arabic/English interface localization. In Settings, the interface, content, answer, and feedback languages can be selected independently. Changing the interface language updates text and RTL/LTR layout immediately without changing the language or direction of displayed learning content. Language preferences persist locally after the app is closed and reopened. Feature areas still contain placeholders; no learning content or personal data is stored yet.
+Phase 03 retains the approved bilingual shell and adds secure local access. The app starts locked and uses Apple's device-owner authentication, which supports Face ID or Touch ID with the system device-passcode fallback. It locks immediately after entering the background, can be locked manually, and auto-locks after a bounded inactivity interval. Personal content is replaced by a privacy shield whenever the app is inactive. The phase passed real-iPad testing and is published. Feature areas still contain placeholders; no learning content or personal data is stored yet.
 
 ## Installing the development build
 
@@ -21,16 +21,26 @@ The development path uses a free Apple Account and an Xcode Personal Team.
 
 ## Secure access
 
-The app will support:
+Phase 03 supports:
 
 - Face ID or Touch ID where available;
 - device passcode fallback through Apple system authentication;
-- automatic locking after a configurable period;
-- immediate lock when requested;
-- a privacy shield when the app enters the background;
-- protected local storage and Keychain-backed encryption keys.
+- automatic locking after 30 seconds, 1 minute, 5 minutes, or 15 minutes of inactivity;
+- immediate manual lock from Settings;
+- immediate lock after the app enters the background;
+- a privacy shield while the app is inactive or visible in the app switcher;
+- an `NSFileProtectionComplete` local data directory and a random, non-synchronizing, device-only Keychain protection key.
 
 The first release does not require an email/password cloud account. A local learning profile and secure device-owner authentication are used instead.
+
+To use secure access:
+
+1. Open the app and complete the Apple authentication prompt.
+2. If the prompt is cancelled or fails, use **Unlock** on the lock screen to try again.
+3. Open **Settings → Secure access** to select the inactivity interval.
+4. Choose **Lock now** to hide the app immediately.
+
+Authentication results and the unlocked state are not persisted. Closing and reopening the app always begins locked.
 
 ## Main areas
 
@@ -74,7 +84,9 @@ Core sessions work offline. Cloud AI is optional and must follow the user's sele
 ## Troubleshooting during development
 
 - **App will not open:** the Personal Team signature may have expired. Use the trusted Mac renewal helper or reinstall from Xcode.
-- **Face ID is unavailable:** verify device settings and use the device passcode fallback.
+- **Secure access is unavailable:** verify that the iPad has a device passcode. Enroll Face ID or Touch ID if desired; the Apple prompt provides the system passcode fallback.
+- **Authentication was cancelled:** select **Unlock** and retry. The app does not expose its feature screens after cancellation or failure.
+- **The app locked while in use:** unlock it, then choose a longer bounded inactivity interval under **Settings → Secure access** if appropriate.
 - **Imported pack duplicates:** do not delete data manually; report the pack ID and revision. Import is required to be idempotent.
 - **Session did not resume:** stop testing, preserve the database, and report the last visible phase/item. Resume failures are release blockers.
 - **Handwriting recognition is wrong:** correct the proposed text before assessment, or choose self-assessment.

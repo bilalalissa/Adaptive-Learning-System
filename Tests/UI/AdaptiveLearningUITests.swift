@@ -40,7 +40,7 @@ final class AdaptiveLearningUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts[arabicSample].exists)
 
     app.buttons["settings.uiLocale"].firstMatch.tap()
-    app.buttons["Arabic"].firstMatch.tap()
+    element(in: app, label: "Arabic").tap()
 
     XCTAssertTrue(app.navigationBars["الإعدادات"].waitForExistence(timeout: 5))
     assertRightToLeftTabOrder(in: app)
@@ -49,7 +49,7 @@ final class AdaptiveLearningUITests: XCTestCase {
     assertMixedContentPhysicalAlignment(in: app)
 
     app.buttons["settings.uiLocale"].firstMatch.tap()
-    app.buttons["الإنجليزية"].firstMatch.tap()
+    element(in: app, label: "الإنجليزية").tap()
 
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
     assertLeftToRightTabOrder(in: app)
@@ -58,12 +58,12 @@ final class AdaptiveLearningUITests: XCTestCase {
     assertMixedContentPhysicalAlignment(in: app)
 
     app.buttons["settings.uiLocale"].firstMatch.tap()
-    app.buttons["Arabic"].firstMatch.tap()
+    element(in: app, label: "Arabic").tap()
     XCTAssertTrue(app.navigationBars["الإعدادات"].waitForExistence(timeout: 5))
 
     app.terminate()
-    app.launchArguments = []
-    app.launch()
+    app.launchArguments = ["--ui-testing-authentication-succeeds"]
+    launchInForeground(app)
 
     XCTAssertTrue(tabButton(in: app, label: "اليوم").waitForExistence(timeout: 5))
     tabButton(in: app, label: "الإعدادات").tap()
@@ -72,21 +72,101 @@ final class AdaptiveLearningUITests: XCTestCase {
     assertMixedContentPhysicalAlignment(in: app)
 
     app.buttons["settings.uiLocale"].firstMatch.tap()
-    app.buttons["الإنجليزية"].firstMatch.tap()
+    element(in: app, label: "الإنجليزية").tap()
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
   }
 
-  private func launchResetApp() -> XCUIApplication {
-    let app = XCUIApplication()
-    app.launchArguments = ["--reset-language-settings"]
+  func testAuthenticationFailureAndCancellationDoNotExposeContent() {
+    for argument in [
+      "--ui-testing-authentication-fails",
+      "--ui-testing-authentication-cancels",
+    ] {
+      let app = launchSecureApp(arguments: [argument])
+
+      XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
+      XCTAssertTrue(app.staticTexts["lock.error"].waitForExistence(timeout: 5))
+      XCTAssertFalse(app.staticTexts["app.name"].exists)
+      app.terminate()
+    }
+  }
+
+  func testManualLockAndRelaunchRequireAuthenticationAgain() {
+    let app = launchSecureApp(
+      arguments: [
+        "--ui-testing-authentication-succeeds",
+        "--ui-testing-disable-auto-unlock",
+      ]
+    )
+    XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
+    app.buttons["lock.unlock"].tap()
+    XCTAssertTrue(app.staticTexts["app.name"].waitForExistence(timeout: 5))
+
+    tabButton(in: app, label: "Settings").tap()
+    app.buttons["settings.lockNow"].tap()
+    XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.navigationBars["Settings"].exists)
+
+    app.terminate()
     app.launch()
+    XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.staticTexts["app.name"].exists)
+  }
+
+  func testBackgroundingLocksBeforeContentCanReturn() {
+    let app = launchSecureApp(
+      arguments: [
+        "--ui-testing-authentication-succeeds",
+        "--ui-testing-disable-auto-unlock",
+      ]
+    )
+    XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
+    app.buttons["lock.unlock"].tap()
+    XCTAssertTrue(app.staticTexts["app.name"].waitForExistence(timeout: 5))
+
+    XCUIDevice.shared.press(.home)
+    app.activate()
+
+    XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
+    XCTAssertFalse(app.staticTexts["app.name"].exists)
+  }
+
+  private func launchResetApp() -> XCUIApplication {
+    launchSecureApp(
+      arguments: [
+        "--reset-language-settings",
+        "--ui-testing-authentication-succeeds",
+      ]
+    )
+  }
+
+  private func launchSecureApp(arguments: [String]) -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchArguments = arguments + ["--reset-security-settings"]
+    launchInForeground(app)
     return app
+  }
+
+  private func launchInForeground(_ app: XCUIApplication) {
+    app.launch()
+    app.activate()
+    XCTAssertTrue(
+      app.wait(for: .runningForeground, timeout: 10),
+      "Application did not reach the foreground"
+    )
   }
 
   private func tabButton(in app: XCUIApplication, label: String) -> XCUIElement {
     app.buttons
       .matching(NSPredicate(format: "label == %@", label))
       .firstMatch
+  }
+
+  private func element(in app: XCUIApplication, label: String) -> XCUIElement {
+    let element = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label == %@", label))
+      .firstMatch
+    XCTAssertTrue(element.waitForExistence(timeout: 5), "Missing element labeled \(label)")
+    return element
   }
 
   private func assertLeftToRightTabOrder(in app: XCUIApplication) {

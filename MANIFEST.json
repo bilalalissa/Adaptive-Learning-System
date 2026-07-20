@@ -14,18 +14,18 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 1806,
-      "sha256": "adc905b51e1146c61a0d7fbf8ae3a399bc20a3e3ae94adae46b8f3b1028e7611"
+      "bytes": 2600,
+      "sha256": "73fe5cda8a19003df859304284738e6e58c9fd32a04b1743d1d66e7c7673be98"
     },
     {
       "path": "HELP.ar.md",
-      "bytes": 7003,
-      "sha256": "189d184f2e9cb7771e96c4fc8d31b55ab97a4dc30f34875906e52ad63d2e257f"
+      "bytes": 8453,
+      "sha256": "e36d27e6c8dfcb199ac20c1e91eab1940d3793ee46b32604dc14911f8bf58eca"
     },
     {
       "path": "HELP.md",
-      "bytes": 4839,
-      "sha256": "962b6b61ad4b513494e6496f7be3d4f9f61aaa59077f5b0f1258e5db7bccd316"
+      "bytes": 5820,
+      "sha256": "0eb95ca1a3a1259008b1349ba3fd8776579e210252b2488e77e4eab161b039ba"
     },
     {
       "path": "LICENSE",
@@ -39,23 +39,23 @@
     },
     {
       "path": "PRIVACY.md",
-      "bytes": 2096,
-      "sha256": "c34b60c1c7b0f39b75903b666c42bd06fb67e1187f8f4696cf57d25e36584792"
+      "bytes": 2633,
+      "sha256": "b79b460354d1bfb4e665248b5b43fcd1d8fd078695b980fdcff4dcc3e2524a9f"
     },
     {
       "path": "README.ar.md",
-      "bytes": 5154,
-      "sha256": "068b5d68550ddebdfce976e40f3c2e0782cb24ff532840c05fbd1830dc7afffe"
+      "bytes": 5095,
+      "sha256": "c06fe8aee3513031e634228221ae8523f4a08b189a6240206d78b1f055c40dcc"
     },
     {
       "path": "README.md",
-      "bytes": 3733,
-      "sha256": "a64de345a4cc0dfac5469cf7f1a26e73f4ebcdd91df13e6e4a3b768267f95c0a"
+      "bytes": 3650,
+      "sha256": "346c4646be1bba4891bd75b727c37a4e4211a60e1e7107b5e88e317ab04af925"
     },
     {
       "path": "SECURITY.md",
-      "bytes": 2780,
-      "sha256": "fc96aa5c220b73ae9d5c8b1af1f828895992eebb1771ac91da0349d7f7f44a41"
+      "bytes": 3390,
+      "sha256": "f2de6f7311f539424031eefa47f4b70a07ef103add1544d32a531de0d3185394"
     },
     {
       "path": "docs/CODEX_MASTER_INSTRUCTION_AR.md",

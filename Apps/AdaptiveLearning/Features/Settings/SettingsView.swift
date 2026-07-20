@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
   @EnvironmentObject private var languageSettings: LanguageSettings
+  @EnvironmentObject private var securitySettings: SecuritySettings
+  @EnvironmentObject private var lockController: AppLockController
 
   var body: some View {
     NavigationStack {
@@ -38,6 +40,33 @@ struct SettingsView: View {
           Text(L10n.string(.learningLanguagesSection, language: languageSettings.uiLocale))
         } footer: {
           Text(L10n.string(.learningLanguagesFooter, language: languageSettings.uiLocale))
+        }
+
+        Section {
+          Picker(
+            L10n.string(.autoLockPicker, language: languageSettings.uiLocale),
+            selection: $securitySettings.autoLockInterval
+          ) {
+            ForEach(AutoLockInterval.allCases) { interval in
+              Text(interval.title(language: languageSettings.uiLocale))
+                .tag(interval)
+            }
+          }
+          .accessibilityIdentifier("settings.autoLockInterval")
+
+          Button {
+            lockController.lock(cause: .manual)
+          } label: {
+            Label(
+              L10n.string(.lockNowAction, language: languageSettings.uiLocale),
+              systemImage: "lock.fill"
+            )
+          }
+          .accessibilityIdentifier("settings.lockNow")
+        } header: {
+          Text(L10n.string(.secureAccessSection, language: languageSettings.uiLocale))
+        } footer: {
+          Text(L10n.string(.secureAccessFooter, language: languageSettings.uiLocale))
         }
 
         Section {

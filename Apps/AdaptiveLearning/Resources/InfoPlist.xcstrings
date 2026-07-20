@@ -6,6 +6,12 @@
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "التعلّم التكيفي" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Adaptive Learning" } }
       }
+    },
+    "NSFaceIDUsageDescription" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استخدم بصمة الوجه لفتح محتوى التعلّم الخاص بك بأمان." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use Face ID to securely unlock your private learning content." } }
+      }
     }
   },
   "version" : "1.0"

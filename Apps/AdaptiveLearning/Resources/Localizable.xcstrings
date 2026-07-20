@@ -129,6 +129,120 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Interface language" } }
       }
     },
+    "security.authentication.reason" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "افتح نظام التعلّم التكيفي لعرض محتوى التعلّم الخاص بك." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock Adaptive Learning System to view your private learning content." } }
+      }
+    },
+    "security.error.cancelled" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أُلغي التحقق. حاول مرة أخرى عندما تكون مستعدًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Authentication was cancelled. Try again when you are ready." } }
+      }
+    },
+    "security.error.failed" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذّر التحقق من هويتك. حاول مرة أخرى." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "We could not verify you. Try again." } }
+      }
+    },
+    "security.error.interrupted" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "توقّف التحقق لحماية التطبيق. حاول مرة أخرى." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Authentication was interrupted to protect the app. Try again." } }
+      }
+    },
+    "security.error.passcode_required" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يلزم رمز دخول للجهاز لاستخدام الوصول الآمن." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A device passcode is required to use secure access." } }
+      }
+    },
+    "security.error.storage_unavailable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذّر تجهيز التخزين المحلي الآمن. لم يُعرض أي محتوى خاص." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Secure local storage could not be prepared. No private content was shown." } }
+      }
+    },
+    "security.error.unavailable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الوصول الآمن غير متاح الآن. تحقق من إعدادات رمز دخول الجهاز ثم حاول مرة أخرى." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Secure access is unavailable. Check the device passcode settings and try again." } }
+      }
+    },
+    "security.locked.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحقق باستخدام بصمة الوجه أو بصمة الإصبع أو رمز دخول الجهاز." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Verify with Face ID, Touch ID, or the device passcode." } }
+      }
+    },
+    "security.locked.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التطبيق مقفل" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "App Locked" } }
+      }
+    },
+    "security.privacy_shield" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المحتوى مخفي لحماية خصوصيتك" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Content hidden to protect your privacy" } }
+      }
+    },
+    "security.unlock.action" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "فتح القفل" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock" } }
+      }
+    },
+    "settings.security.auto_lock" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "القفل التلقائي عند عدم النشاط" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Auto-lock after inactivity" } }
+      }
+    },
+    "settings.security.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يُقفل التطبيق فور انتقاله إلى الخلفية ويُخفي محتواه في مبدّل التطبيقات." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The app locks immediately in the background and hides its content in the app switcher." } }
+      }
+    },
+    "settings.security.interval.15_minutes" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "15 دقيقة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "15 minutes" } }
+      }
+    },
+    "settings.security.interval.1_minute" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "دقيقة واحدة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "1 minute" } }
+      }
+    },
+    "settings.security.interval.30_seconds" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "30 ثانية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "30 seconds" } }
+      }
+    },
+    "settings.security.interval.5_minutes" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "5 دقائق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "5 minutes" } }
+      }
+    },
+    "settings.security.lock_now" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "القفل الآن" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Lock now" } }
+      }
+    },
+    "settings.security.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الوصول الآمن" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Secure access" } }
+      }
+    },
     "tab.library" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "المكتبة" } },

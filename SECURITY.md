@@ -18,6 +18,10 @@ Adaptive Learning System stores potentially sensitive learning content, handwrit
 - Structured audit metadata for AI assessments without copying full answers into generic behavior logs.
 - Export and deletion controls for all personal data.
 
+## Current Phase 03 implementation
+
+The approved Phase 03 implementation uses device-owner authentication with `LAPolicy.deviceOwnerAuthentication`, in-memory-only unlock state, immediate background locking, bounded inactivity locking, a manual lock action, and an inactive-scene privacy shield. Future private files are rooted in a directory marked `NSFileProtectionComplete`; a random 256-bit protection value is stored as a non-synchronizing `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` Keychain item. No learning data exists yet, and no authentication secret or biometric result is logged or persisted.
+
 ## Repository prohibitions
 
 Never commit:
