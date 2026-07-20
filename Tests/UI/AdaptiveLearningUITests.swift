@@ -130,10 +130,51 @@ final class AdaptiveLearningUITests: XCTestCase {
     XCTAssertFalse(app.staticTexts["app.name"].exists)
   }
 
+  func testEncryptedSyntheticCheckpointSurvivesForceCloseAndRelaunch() {
+    let app = launchResetApp()
+    tabButton(in: app, label: "Settings").tap()
+
+    let ready = identifiedElement(in: app, identifier: "settings.persistenceReady")
+    scrollToElement(ready, in: app)
+    XCTAssertTrue(ready.waitForExistence(timeout: 5))
+
+    let save = app.buttons["settings.persistenceSave"]
+    scrollToElement(save, in: app)
+    save.tap()
+
+    let token = identifiedElement(in: app, identifier: "settings.persistenceToken")
+    XCTAssertTrue(token.waitForExistence(timeout: 5))
+    let tokenBeforeForceClose = token.label
+    XCTAssertFalse(tokenBeforeForceClose.isEmpty)
+
+    let export = app.buttons["settings.persistenceExport"]
+    scrollToElement(export, in: app)
+    export.tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "settings.persistenceSnapshot")
+        .waitForExistence(timeout: 5)
+    )
+
+    app.terminate()
+    app.launchArguments = [
+      "--ui-testing-authentication-succeeds",
+      "--reset-security-settings",
+      "--reset-language-settings",
+    ]
+    launchInForeground(app)
+    tabButton(in: app, label: "Settings").tap()
+
+    let restoredToken = identifiedElement(in: app, identifier: "settings.persistenceToken")
+    scrollToElement(restoredToken, in: app)
+    XCTAssertTrue(restoredToken.waitForExistence(timeout: 5))
+    XCTAssertEqual(restoredToken.label, tokenBeforeForceClose)
+  }
+
   private func launchResetApp() -> XCUIApplication {
     launchSecureApp(
       arguments: [
         "--reset-language-settings",
+        "--reset-persistence-store",
         "--ui-testing-authentication-succeeds",
       ]
     )
@@ -167,6 +208,18 @@ final class AdaptiveLearningUITests: XCTestCase {
       .firstMatch
     XCTAssertTrue(element.waitForExistence(timeout: 5), "Missing element labeled \(label)")
     return element
+  }
+
+  private func identifiedElement(in app: XCUIApplication, identifier: String) -> XCUIElement {
+    app.descendants(matching: .any)[identifier]
+  }
+
+  private func scrollToElement(_ element: XCUIElement, in app: XCUIApplication) {
+    var attempts = 0
+    while (!element.exists || !element.isHittable) && attempts < 6 {
+      app.swipeUp()
+      attempts += 1
+    }
   }
 
   private func assertLeftToRightTabOrder(in app: XCUIApplication) {

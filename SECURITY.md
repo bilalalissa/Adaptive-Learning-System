@@ -18,9 +18,11 @@ Adaptive Learning System stores potentially sensitive learning content, handwrit
 - Structured audit metadata for AI assessments without copying full answers into generic behavior logs.
 - Export and deletion controls for all personal data.
 
-## Current Phase 03 implementation
+## Approved Phase 05 controls
 
-The approved Phase 03 implementation uses device-owner authentication with `LAPolicy.deviceOwnerAuthentication`, in-memory-only unlock state, immediate background locking, bounded inactivity locking, a manual lock action, and an inactive-scene privacy shield. Future private files are rooted in a directory marked `NSFileProtectionComplete`; a random 256-bit protection value is stored as a non-synchronizing `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` Keychain item. No learning data exists yet, and no authentication secret or biometric result is logged or persisted.
+The approved secure-access layer uses `LAPolicy.deviceOwnerAuthentication`, in-memory-only unlock state, immediate background locking, bounded inactivity locking, a manual lock action, and an inactive-scene privacy shield. Phase 05 adds a versioned SQLite store under the `NSFileProtectionComplete` directory. Every domain record payload is sealed independently with CryptoKit AES-GCM and table/key associated data; the independent random 256-bit record key is stored as a non-synchronizing `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` Keychain item.
+
+SQLite relationship keys, ordering, state, and timestamps remain normalized for local queries. Profile names, learning text, answers, settings, recognition candidates, and ink bytes remain inside authenticated encrypted payloads. The store enables foreign keys, WAL, `synchronous=FULL`, secure deletion, integrity checks, transactional writes, atomic session autosave, and transactional schema migration. Failed migrations and interrupted checkpoints roll back. Snapshot export uses SQLite's backup API and complete file protection; snapshots remain encrypted with the original device key. The current user-facing verification surface creates synthetic fixtures only. No authentication secret, biometric result, answer text, or learning content is logged or transmitted.
 
 ## Repository prohibitions
 

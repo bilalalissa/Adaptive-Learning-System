@@ -16,7 +16,9 @@ The app may store:
 - progress aggregates;
 - optional AI request metadata and user overrides.
 
-Phase 03 stores five non-content preferences on the device: interface, content, answer, feedback, and auto-lock interval. It also creates an empty Data Protection directory and a random 256-bit device-only Keychain protection value for future local data. The Keychain item is not synchronized, contains no user content, and is never transmitted. The app does not yet store learning or personal data.
+The approved Phase 05 implementation can persist the local domain categories listed above in SQLite. Record payloads are authenticated and encrypted with a separate random 256-bit device-only Keychain key; the key is not synchronized, contains no user content, and is never transmitted. Stable relationship identifiers, status, sort order, and timestamps remain queryable locally. Answer text is a protected event field and cannot be placed in the typed behavior metadata structure. The current in-app persistence controls create only fixed synthetic profile, session, and settings records. They do not import or generate personal learning content.
+
+An explicit synthetic-test action can create a protected local SQLite snapshot for recovery verification. The snapshot remains encrypted with the same device key, stays inside the protected app container, is never uploaded, and can be removed from Settings with its synthetic checkpoint. Portable user export and full-data deletion interfaces remain required later-phase work.
 
 ## Authentication
 

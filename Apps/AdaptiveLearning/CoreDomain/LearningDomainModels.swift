@@ -1,0 +1,433 @@
+import Foundation
+
+struct UserProfile: Codable, Equatable, Identifiable, Sendable {
+  let id: UUID
+  var displayName: String
+  let createdAt: Date
+  var updatedAt: Date
+
+  init(
+    id: UUID = UUID(),
+    displayName: String,
+    createdAt: Date = Date(),
+    updatedAt: Date = Date()
+  ) {
+    self.id = id
+    self.displayName = displayName
+    self.createdAt = createdAt
+    self.updatedAt = updatedAt
+  }
+}
+
+struct LearningPackRevisionID: Codable, Equatable, Hashable, Sendable {
+  let packID: String
+  let revision: Int
+
+  var persistenceKey: String {
+    "\(packID)#\(revision)"
+  }
+}
+
+struct LearningPack: Codable, Equatable, Identifiable, Sendable {
+  var id: LearningPackRevisionID {
+    LearningPackRevisionID(packID: packID, revision: revision)
+  }
+
+  let packID: String
+  let revision: Int
+  var title: String
+  var learningGoal: String
+  var languages: [AppLanguage]
+  var sourceReferences: [String]
+  let createdAt: Date
+  var updatedAt: Date
+
+  init(
+    packID: String,
+    revision: Int,
+    title: String,
+    learningGoal: String,
+    languages: [AppLanguage],
+    sourceReferences: [String] = [],
+    createdAt: Date = Date(),
+    updatedAt: Date = Date()
+  ) {
+    self.packID = packID
+    self.revision = revision
+    self.title = title
+    self.learningGoal = learningGoal
+    self.languages = languages
+    self.sourceReferences = sourceReferences
+    self.createdAt = createdAt
+    self.updatedAt = updatedAt
+  }
+}
+
+struct LearningUnit: Codable, Equatable, Identifiable, Sendable {
+  let id: UUID
+  let packID: String
+  let packRevision: Int
+  var order: Int
+  var title: String
+  var summary: String
+  var updatedAt: Date
+
+  var packPersistenceKey: String {
+    LearningPackRevisionID(packID: packID, revision: packRevision).persistenceKey
+  }
+
+  init(
+    id: UUID = UUID(),
+    packID: String,
+    packRevision: Int,
+    order: Int,
+    title: String,
+    summary: String,
+    updatedAt: Date = Date()
+  ) {
+    self.id = id
+    self.packID = packID
+    self.packRevision = packRevision
+    self.order = order
+    self.title = title
+    self.summary = summary
+    self.updatedAt = updatedAt
+  }
+}
+
+struct MemoryItem: Codable, Equatable, Identifiable, Sendable {
+  let id: UUID
+  let unitID: UUID
+  var prompt: String
+  var answer: String
+  var importance: Double
+  var updatedAt: Date
+
+  init(
+    id: UUID = UUID(),
+    unitID: UUID,
+    prompt: String,
+    answer: String,
+    importance: Double = 0.5,
+    updatedAt: Date = Date()
+  ) {
+    self.id = id
+    self.unitID = unitID
+    self.prompt = prompt
+    self.answer = answer
+    self.importance = importance
+    self.updatedAt = updatedAt
+  }
+}
+
+enum SessionStatus: String, Codable, CaseIterable, Sendable {
+  case active
+  case paused
+  case completed
+  case abandoned
+}
+
+enum SessionStep: String, Codable, CaseIterable, Sendable {
+  case prepare
+  case attempt
+  case confidence
+  case correct
+  case transfer
+  case close
+}
+
+struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
+  let id: UUID
+  let profileID: UUID
+  var plannedItemIDs: [UUID]
+  var currentItemIndex: Int
+  var currentStep: SessionStep
+  var status: SessionStatus
+  let startedAt: Date
+  var completedAt: Date?
+  var resumeToken: UUID
+  var checkpointSequence: Int
+  var updatedAt: Date
+
+  init(
+    id: UUID = UUID(),
+    profileID: UUID,
+    plannedItemIDs: [UUID] = [],
+    currentItemIndex: Int = 0,
+    currentStep: SessionStep = .prepare,
+    status: SessionStatus = .active,
+    startedAt: Date = Date(),
+    completedAt: Date? = nil,
+    resumeToken: UUID = UUID(),
+    checkpointSequence: Int = 0,
+    updatedAt: Date = Date()
+  ) {
+    self.id = id
+    self.profileID = profileID
+    self.plannedItemIDs = plannedItemIDs
+    self.currentItemIndex = currentItemIndex
+    self.currentStep = currentStep
+    self.status = status
+    self.startedAt = startedAt
+    self.completedAt = completedAt
+    self.resumeToken = resumeToken
+    self.checkpointSequence = checkpointSequence
+    self.updatedAt = updatedAt
+  }
+}
+
+enum PracticeInputMode: String, Codable, CaseIterable, Sendable {
+  case keyboard
+  case handwriting
+  case voice
+  case selfAssessment
+}
+
+/// Deliberately contains behavior only. Answer text belongs on `PracticeEvent.answerText`
+/// and can never be inserted into analytics metadata by adding an arbitrary dictionary key.
+struct PracticeBehaviorMetadata: Codable, Equatable, Sendable {
+  var inputMode: PracticeInputMode
+  var responseLatencyMilliseconds: Int
+  var hintCount: Int
+  var attemptNumber: Int
+  var wasAnswerRevealed: Bool
+
+  init(
+    inputMode: PracticeInputMode,
+    responseLatencyMilliseconds: Int,
+    hintCount: Int = 0,
+    attemptNumber: Int = 1,
+    wasAnswerRevealed: Bool = false
+  ) {
+    self.inputMode = inputMode
+    self.responseLatencyMilliseconds = responseLatencyMilliseconds
+    self.hintCount = hintCount
+    self.attemptNumber = attemptNumber
+    self.wasAnswerRevealed = wasAnswerRevealed
+  }
+}
+
+struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
+  let id: UUID
+  let sessionID: UUID
+  let memoryItemID: UUID
+  let occurredAt: Date
+  var answerText: String?
+  var score: Double?
+  var confidenceBeforeFeedback: Int?
+  var behavior: PracticeBehaviorMetadata
+
+  init(
+    id: UUID = UUID(),
+    sessionID: UUID,
+    memoryItemID: UUID,
+    occurredAt: Date = Date(),
+    answerText: String? = nil,
+    score: Double? = nil,
+    confidenceBeforeFeedback: Int? = nil,
+    behavior: PracticeBehaviorMetadata
+  ) {
+    self.id = id
+    self.sessionID = sessionID
+    self.memoryItemID = memoryItemID
+    self.occurredAt = occurredAt
+    self.answerText = answerText
+    self.score = score
+    self.confidenceBeforeFeedback = confidenceBeforeFeedback
+    self.behavior = behavior
+  }
+}
+
+struct ReviewState: Codable, Equatable, Identifiable, Sendable {
+  let id: UUID
+  let memoryItemID: UUID
+  var dueAt: Date
+  var intervalDays: Int
+  var lapseCount: Int
+  var lastPracticeEventID: UUID?
+  var updatedAt: Date
+
+  init(
+    id: UUID = UUID(),
+    memoryItemID: UUID,
+    dueAt: Date,
+    intervalDays: Int,
+    lapseCount: Int = 0,
+    lastPracticeEventID: UUID? = nil,
+    updatedAt: Date = Date()
+  ) {
+    self.id = id
+    self.memoryItemID = memoryItemID
+    self.dueAt = dueAt
+    self.intervalDays = intervalDays
+    self.lapseCount = lapseCount
+    self.lastPracticeEventID = lastPracticeEventID
+    self.updatedAt = updatedAt
+  }
+}
+
+enum InkRetentionPolicy: String, Codable, CaseIterable, Sendable {
+  case keepUntilUserDeletes
+  case keepWithAttempt
+  case discardAfterAssessment
+}
+
+struct InkArtifact: Codable, Equatable, Identifiable, Sendable {
+  let id: UUID
+  let memoryItemID: UUID
+  let sessionID: UUID
+  var inkData: Data
+  var previewData: Data?
+  var recognitionCandidates: [String]
+  var selectedText: String?
+  var recognitionConfidence: Double?
+  var languages: [AppLanguage]
+  var retentionPolicy: InkRetentionPolicy
+  var updatedAt: Date
+
+  init(
+    id: UUID = UUID(),
+    memoryItemID: UUID,
+    sessionID: UUID,
+    inkData: Data,
+    previewData: Data? = nil,
+    recognitionCandidates: [String] = [],
+    selectedText: String? = nil,
+    recognitionConfidence: Double? = nil,
+    languages: [AppLanguage] = [],
+    retentionPolicy: InkRetentionPolicy = .keepWithAttempt,
+    updatedAt: Date = Date()
+  ) {
+    self.id = id
+    self.memoryItemID = memoryItemID
+    self.sessionID = sessionID
+    self.inkData = inkData
+    self.previewData = previewData
+    self.recognitionCandidates = recognitionCandidates
+    self.selectedText = selectedText
+    self.recognitionConfidence = recognitionConfidence
+    self.languages = languages
+    self.retentionPolicy = retentionPolicy
+    self.updatedAt = updatedAt
+  }
+}
+
+struct AppSettings: Codable, Equatable, Identifiable, Sendable {
+  let id: String
+  var interfaceLanguage: AppLanguage
+  var contentLanguage: AppLanguage
+  var answerLanguage: AppLanguage
+  var feedbackLanguage: AppLanguage
+  var autoLockInterval: AutoLockInterval
+  var dailyStudyLimitMinutes: Int
+  var updatedAt: Date
+
+  init(
+    id: String = "current",
+    interfaceLanguage: AppLanguage = .english,
+    contentLanguage: AppLanguage = .english,
+    answerLanguage: AppLanguage = .english,
+    feedbackLanguage: AppLanguage = .english,
+    autoLockInterval: AutoLockInterval = .oneMinute,
+    dailyStudyLimitMinutes: Int = 30,
+    updatedAt: Date = Date()
+  ) {
+    self.id = id
+    self.interfaceLanguage = interfaceLanguage
+    self.contentLanguage = contentLanguage
+    self.answerLanguage = answerLanguage
+    self.feedbackLanguage = feedbackLanguage
+    self.autoLockInterval = autoLockInterval
+    self.dailyStudyLimitMinutes = dailyStudyLimitMinutes
+    self.updatedAt = updatedAt
+  }
+}
+
+enum DomainValidationError: Error, Equatable {
+  case emptyIdentifier
+  case invalidRevision
+  case invalidOrder
+  case invalidImportance
+  case invalidCurrentItemIndex
+  case invalidCheckpointSequence
+  case invalidBehaviorValue
+  case invalidScore
+  case invalidConfidence
+  case invalidReviewInterval
+  case invalidRecognitionConfidence
+  case invalidStudyLimit
+}
+
+extension LearningPack {
+  func validate() throws {
+    guard !packID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      throw DomainValidationError.emptyIdentifier
+    }
+    guard revision > 0 else { throw DomainValidationError.invalidRevision }
+  }
+}
+
+extension LearningUnit {
+  func validate() throws {
+    guard order >= 0 else { throw DomainValidationError.invalidOrder }
+    guard packRevision > 0 else { throw DomainValidationError.invalidRevision }
+  }
+}
+
+extension MemoryItem {
+  func validate() throws {
+    guard (0...1).contains(importance) else { throw DomainValidationError.invalidImportance }
+  }
+}
+
+extension SessionRecord {
+  func validate() throws {
+    guard currentItemIndex >= 0 && currentItemIndex <= plannedItemIDs.count else {
+      throw DomainValidationError.invalidCurrentItemIndex
+    }
+    guard checkpointSequence >= 0 else {
+      throw DomainValidationError.invalidCheckpointSequence
+    }
+  }
+}
+
+extension PracticeEvent {
+  func validate() throws {
+    guard behavior.responseLatencyMilliseconds >= 0,
+      behavior.hintCount >= 0,
+      behavior.attemptNumber > 0
+    else {
+      throw DomainValidationError.invalidBehaviorValue
+    }
+    if let score, !(0...1).contains(score) {
+      throw DomainValidationError.invalidScore
+    }
+    if let confidenceBeforeFeedback, !(0...100).contains(confidenceBeforeFeedback) {
+      throw DomainValidationError.invalidConfidence
+    }
+  }
+}
+
+extension ReviewState {
+  func validate() throws {
+    guard intervalDays >= 0, lapseCount >= 0 else {
+      throw DomainValidationError.invalidReviewInterval
+    }
+  }
+}
+
+extension InkArtifact {
+  func validate() throws {
+    if let recognitionConfidence, !(0...1).contains(recognitionConfidence) {
+      throw DomainValidationError.invalidRecognitionConfidence
+    }
+  }
+}
+
+extension AppSettings {
+  func validate() throws {
+    guard (1...1_440).contains(dailyStudyLimitMinutes) else {
+      throw DomainValidationError.invalidStudyLimit
+    }
+  }
+}

@@ -1,0 +1,60 @@
+import XCTest
+
+@testable import AdaptiveLearning
+
+final class LearningDomainModelTests: XCTestCase {
+  func testRequiredDomainModelsRoundTripWithoutLosingSyntheticData() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+    let encoder = JSONEncoder()
+    let decoder = JSONDecoder()
+
+    XCTAssertEqual(
+      try decoder.decode(UserProfile.self, from: encoder.encode(fixtures.profile)), fixtures.profile
+    )
+    XCTAssertEqual(
+      try decoder.decode(LearningPack.self, from: encoder.encode(fixtures.pack)), fixtures.pack)
+    XCTAssertEqual(
+      try decoder.decode(LearningUnit.self, from: encoder.encode(fixtures.unit)), fixtures.unit)
+    XCTAssertEqual(
+      try decoder.decode(MemoryItem.self, from: encoder.encode(fixtures.item)), fixtures.item)
+    XCTAssertEqual(
+      try decoder.decode(SessionRecord.self, from: encoder.encode(fixtures.session)),
+      fixtures.session)
+    XCTAssertEqual(
+      try decoder.decode(PracticeEvent.self, from: encoder.encode(fixtures.event)), fixtures.event)
+    XCTAssertEqual(
+      try decoder.decode(ReviewState.self, from: encoder.encode(fixtures.review)), fixtures.review)
+    XCTAssertEqual(
+      try decoder.decode(InkArtifact.self, from: encoder.encode(fixtures.ink)), fixtures.ink)
+    XCTAssertEqual(
+      try decoder.decode(AppSettings.self, from: encoder.encode(fixtures.settings)),
+      fixtures.settings)
+  }
+
+  func testBehaviorMetadataCannotContainAnswerText() throws {
+    let event = Phase05SyntheticFixtures.make().event
+    let behaviorData = try JSONEncoder().encode(event.behavior)
+    let behaviorJSON = try XCTUnwrap(String(data: behaviorData, encoding: .utf8))
+    let behaviorObject = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: behaviorData) as? [String: Any]
+    )
+
+    XCTAssertNil(behaviorObject["answerText"])
+    XCTAssertFalse(behaviorJSON.contains("SYNTHETIC_PRACTICE_ANSWER_SENTINEL"))
+    XCTAssertEqual(event.answerText, "SYNTHETIC_PRACTICE_ANSWER_SENTINEL")
+  }
+
+  func testDomainInvariantsRejectInvalidAdaptiveState() {
+    var item = Phase05SyntheticFixtures.make().item
+    item.importance = 1.1
+    XCTAssertThrowsError(try item.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidImportance)
+    }
+
+    var settings = Phase05SyntheticFixtures.make().settings
+    settings.dailyStudyLimitMinutes = 0
+    XCTAssertThrowsError(try settings.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidStudyLimit)
+    }
+  }
+}

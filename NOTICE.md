@@ -20,3 +20,8 @@ Third-party dependencies and visual assets must be recorded here with their vers
 ## Development tooling
 
 - XcodeGen 2.44.1 (MIT License, <https://github.com/yonaskolb/XcodeGen>) generates `AdaptiveLearningSystem.xcodeproj` from `project.yml`. XcodeGen is not linked into or distributed with the application.
+
+## Phase 05 platform components
+
+- SQLite is linked from Apple's iPadOS system SDK as `libsqlite3.tbd`; no SQLite source or binary is redistributed by this repository.
+- CryptoKit and Security framework APIs provide authenticated record encryption, secure random generation, and device-only Keychain storage. They are Apple platform components and are not redistributed third-party dependencies.

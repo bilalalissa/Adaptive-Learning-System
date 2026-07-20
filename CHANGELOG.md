@@ -6,6 +6,19 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+No unreleased changes.
+
+## Phase 05 — 2026-07-20
+
+- Added validated, codable domain models and repository contracts for `UserProfile`, `LearningPack`, `LearningUnit`, `MemoryItem`, `SessionRecord`, `PracticeEvent`, `ReviewState`, `InkArtifact`, and `AppSettings`.
+- Added a normalized, versioned SQLite store with foreign-key integrity, WAL journaling, full synchronous commits, transactional CRUD, and committed-write generations.
+- Protected record payloads with AES-GCM using a separate random 256-bit, device-only, non-synchronizing Keychain key and complete file protection.
+- Added atomic session checkpoints, force-close recovery, completed-session cleanup, protected local snapshot export, forward-only transactional migrations, and failed-step rollback.
+- Kept answer text outside typed behavior metadata and added privacy tests proving synthetic profile, prompt, answer, and ink sentinels are absent from database plaintext.
+- Added a bilingual Settings verification surface that creates, restores, exports, and deletes only fixed synthetic Phase 05 data.
+- Added CRUD, validation, migration, rollback, interruption, corruption, snapshot-key, recovery, Keychain, and force-close/relaunch coverage.
+- Built, signed, installed, and manually accepted the candidate on a real iPad after the developer verified schema 2 readiness, synthetic checkpoint and snapshot creation, unchanged state after force-close/reopen, and complete synthetic-data deletion.
+
 ## Phase 04 — 2026-07-19
 
 - Selected the original Memory Mosaic identity after comparing seven design directions, and added iPadOS Light, Dark, and Tinted appearances with a matching accent color.

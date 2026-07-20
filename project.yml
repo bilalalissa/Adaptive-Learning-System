@@ -19,6 +19,8 @@ targets:
       - path: Apps/AdaptiveLearning
         excludes:
           - "**/.gitkeep"
+    dependencies:
+      - sdk: libsqlite3.tbd
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bilalalissa.AdaptiveLearningSystem

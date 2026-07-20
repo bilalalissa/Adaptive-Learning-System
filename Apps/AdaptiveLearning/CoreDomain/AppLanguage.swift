@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum AppLanguage: String, CaseIterable, Identifiable {
+enum AppLanguage: String, CaseIterable, Codable, Identifiable, Sendable {
   case english = "en"
   case arabic = "ar"
 
