@@ -98,9 +98,14 @@ final class SQLiteLearningRepositoryTests: XCTestCase {
     interrupted.checkpointSequence = 2
     interrupted.resumeToken = UUID()
     let event = fixtures.event
+    let review = fixtures.review
 
     do {
-      try await repository.saveSessionCheckpointForTesting(interrupted, events: [event]) {
+      try await repository.saveSessionCheckpointForTesting(
+        interrupted,
+        events: [event],
+        reviewStates: [review]
+      ) {
         throw SyntheticInterruption.powerLoss
       }
       XCTFail("Expected interruption")
@@ -110,9 +115,11 @@ final class SQLiteLearningRepositoryTests: XCTestCase {
 
     let recoveredSession = try await repository.recoverMostRecentSession()
     let rolledBackEvent = try await repository.practiceEvent(id: event.id)
+    let rolledBackReview = try await repository.reviewState(memoryItemID: review.memoryItemID)
     let generationAfterFailure = try await repository.writeGeneration()
     XCTAssertEqual(recoveredSession, fixtures.session)
     XCTAssertNil(rolledBackEvent)
+    XCTAssertNil(rolledBackReview)
     XCTAssertEqual(generationAfterFailure, generationBeforeFailure)
   }
 

@@ -6,7 +6,26 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
-- No changes yet.
+## Phase 07 — 2026-07-20
+
+- Added the Phase 07 guided session state machine: preparation, activation, learning, recall,
+  pre-feedback confidence, feedback, self-assessment, correction, transfer, fixed scheduling
+  handoff, and closeout.
+- Added strict attempt-before-reveal enforcement, pause/resume, previous, skip, abandon, and
+  exact item/transition recovery after force-close.
+- Added atomic encrypted checkpoints containing the session, typed practice event, and review
+  state after every accepted transition; invalid or inconsistent recovery state fails closed.
+- Added encrypted in-progress draft checkpoints for activation, recall, correction, and transfer
+  text so an auto-lock or force-close does not discard unsubmitted writing. Software-keyboard
+  edits now count as activity for the bounded inactivity timer.
+- Added a bilingual one-task-per-screen Session interface with a persistent item/step location
+  indicator, independent content/answer direction, the native top destination control only,
+  and non-overlapping in-content previous/skip controls.
+- Labeled Phase 07 feedback as manual comparison and self-assessment so it cannot be mistaken
+  for semantic grading; structured intelligent assessment remains explicitly assigned to Phase 13.
+- Added exhaustive state-machine, encrypted repository reopen, rollback, compatibility, and
+  focused end-to-end UI coverage. Phase 09 remains responsible for adaptive scheduling; Phase 07
+  uses the documented fixed 1/3/7-day handoff.
 
 ## Phase 06 — 2026-07-20
 

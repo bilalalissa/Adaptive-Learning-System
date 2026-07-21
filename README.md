@@ -6,7 +6,7 @@ Adaptive Learning System is a local-first, native iPadOS learning coach designed
 
 ## Current implementation status
 
-Phases 00 through 06 are approved and published. Phase 06 adds a strict `LearningPack` v1 contract, Files/Share and manual-paste import, validation and preview, idempotent encrypted storage, immutable revision history, Library states, and evidence links. It passed automated coverage and real-iPad acceptance. The full guided learning workflow remains a later phase.
+Phases 00 through 07 are approved and published. Phase 07 adds the complete offline guided session flow, attempt-before-reveal enforcement, pre-feedback confidence, correction, transfer, fixed scheduling handoff, pause/resume/skip/closeout, encrypted draft preservation, and exact per-transition recovery. Its automated coverage and real-iPad acceptance passed. Phase 09 remains responsible for adaptive scheduling, while structured semantic feedback remains Phase 13 work.
 
 ## Core principles
 

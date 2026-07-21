@@ -38,6 +38,10 @@ Never commit:
 
 The approved importer accepts JSON documents up to 5 MB and validates strict v1 keys, types, bounds, identifiers, source/evidence references, and a canonical SHA-256 checksum before preview or persistence. Import is a single encrypted database transaction. The importer never fetches evidence URLs, executes imported content, or treats local file paths as evidence links. Exact duplicates perform no write; changed content cannot reuse an existing pack revision. Public tests and sample buttons contain fixed synthetic content only.
 
+## Phase 07 session boundary
+
+The approved Phase 07 implementation provides the core session as a typed state machine. Reference answers are not exposed to the view before a non-empty attempt and bounded pre-feedback confidence are committed. Back navigation cannot cross the reveal boundary, and skip schedules a retry without revealing or inventing an answer. Every accepted transition atomically commits the session record, typed practice event, review state, and autosave; an interrupted transaction rolls back all four. In-progress activation, recall, correction, and transfer drafts use the same authenticated encrypted checkpoint boundary without advancing the state or enabling answer reveal. Software-keyboard text changes count as activity, while backgrounding still locks immediately. Recovery validates item order, event ownership, reveal prerequisites, correction/transfer dependencies, and review linkage and fails closed when they disagree. Completed and abandoned sessions remove their autosave. Session content remains offline, encrypted, and absent from logs and telemetry.
+
 ## Development Renewal Bridge
 
 The renewal bridge must:

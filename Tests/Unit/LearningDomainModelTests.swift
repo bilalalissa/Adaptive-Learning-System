@@ -76,4 +76,42 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertNil(decoded.importedDocument)
     XCTAssertNil(decoded.libraryState)
   }
+
+  func testPhaseFiveSessionPayloadsDecodeWithoutPhaseSevenOptionalFields() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+
+    let sessionData = try removing(
+      keys: ["packID", "packRevision", "activationText"],
+      from: JSONEncoder().encode(fixtures.session)
+    )
+    let eventData = try removing(
+      keys: [
+        "selfAssessment", "correctionText", "transferText", "scheduledIntervalDays",
+        "scheduledReviewAt", "skippedAt",
+      ],
+      from: JSONEncoder().encode(fixtures.event)
+    )
+
+    let session = try JSONDecoder().decode(SessionRecord.self, from: sessionData)
+    let event = try JSONDecoder().decode(PracticeEvent.self, from: eventData)
+    XCTAssertEqual(session.id, fixtures.session.id)
+    XCTAssertNil(session.packID)
+    XCTAssertNil(session.packRevision)
+    XCTAssertNil(session.activationText)
+    XCTAssertEqual(event.id, fixtures.event.id)
+    XCTAssertNil(event.selfAssessment)
+    XCTAssertNil(event.correctionText)
+    XCTAssertNil(event.transferText)
+    XCTAssertNil(event.scheduledIntervalDays)
+    XCTAssertNil(event.scheduledReviewAt)
+    XCTAssertNil(event.skippedAt)
+  }
+
+  private func removing(keys: [String], from data: Data) throws -> Data {
+    var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    for key in keys {
+      object.removeValue(forKey: key)
+    }
+    return try JSONSerialization.data(withJSONObject: object)
+  }
 }

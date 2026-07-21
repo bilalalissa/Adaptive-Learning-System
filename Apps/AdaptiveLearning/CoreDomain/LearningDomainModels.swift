@@ -135,10 +135,14 @@ enum SessionStatus: String, Codable, CaseIterable, Sendable {
 
 enum SessionStep: String, Codable, CaseIterable, Sendable {
   case prepare
+  case activation
+  case learning
   case attempt
   case confidence
+  case feedback
   case correct
   case transfer
+  case scheduling
   case close
 }
 
@@ -154,6 +158,9 @@ struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
   var resumeToken: UUID
   var checkpointSequence: Int
   var updatedAt: Date
+  var packID: String?
+  var packRevision: Int?
+  var activationText: String?
 
   init(
     id: UUID = UUID(),
@@ -166,7 +173,10 @@ struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     completedAt: Date? = nil,
     resumeToken: UUID = UUID(),
     checkpointSequence: Int = 0,
-    updatedAt: Date = Date()
+    updatedAt: Date = Date(),
+    packID: String? = nil,
+    packRevision: Int? = nil,
+    activationText: String? = nil
   ) {
     self.id = id
     self.profileID = profileID
@@ -179,6 +189,9 @@ struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     self.resumeToken = resumeToken
     self.checkpointSequence = checkpointSequence
     self.updatedAt = updatedAt
+    self.packID = packID
+    self.packRevision = packRevision
+    self.activationText = activationText
   }
 }
 
@@ -222,6 +235,12 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
   var score: Double?
   var confidenceBeforeFeedback: Int?
   var behavior: PracticeBehaviorMetadata
+  var selfAssessment: SessionSelfAssessment?
+  var correctionText: String?
+  var transferText: String?
+  var scheduledIntervalDays: Int?
+  var scheduledReviewAt: Date?
+  var skippedAt: Date?
 
   init(
     id: UUID = UUID(),
@@ -231,7 +250,13 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     answerText: String? = nil,
     score: Double? = nil,
     confidenceBeforeFeedback: Int? = nil,
-    behavior: PracticeBehaviorMetadata
+    behavior: PracticeBehaviorMetadata,
+    selfAssessment: SessionSelfAssessment? = nil,
+    correctionText: String? = nil,
+    transferText: String? = nil,
+    scheduledIntervalDays: Int? = nil,
+    scheduledReviewAt: Date? = nil,
+    skippedAt: Date? = nil
   ) {
     self.id = id
     self.sessionID = sessionID
@@ -241,6 +266,12 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     self.score = score
     self.confidenceBeforeFeedback = confidenceBeforeFeedback
     self.behavior = behavior
+    self.selfAssessment = selfAssessment
+    self.correctionText = correctionText
+    self.transferText = transferText
+    self.scheduledIntervalDays = scheduledIntervalDays
+    self.scheduledReviewAt = scheduledReviewAt
+    self.skippedAt = skippedAt
   }
 }
 
@@ -356,6 +387,7 @@ enum DomainValidationError: Error, Equatable {
   case invalidImportance
   case invalidCurrentItemIndex
   case invalidCheckpointSequence
+  case invalidSessionPackIdentity
   case invalidBehaviorValue
   case invalidScore
   case invalidConfidence
@@ -394,6 +426,9 @@ extension SessionRecord {
     guard checkpointSequence >= 0 else {
       throw DomainValidationError.invalidCheckpointSequence
     }
+    guard (packID == nil) == (packRevision == nil), (packRevision ?? 1) > 0 else {
+      throw DomainValidationError.invalidSessionPackIdentity
+    }
   }
 }
 
@@ -410,6 +445,9 @@ extension PracticeEvent {
     }
     if let confidenceBeforeFeedback, !(0...100).contains(confidenceBeforeFeedback) {
       throw DomainValidationError.invalidConfidence
+    }
+    if let scheduledIntervalDays, scheduledIntervalDays <= 0 {
+      throw DomainValidationError.invalidReviewInterval
     }
   }
 }

@@ -3,6 +3,7 @@ import Foundation
 enum LearningRepositoryError: Error, Equatable {
   case invalidRelationship
   case checkpointEventBelongsToAnotherSession
+  case checkpointReviewBelongsToAnotherItem
   case learningPackRevisionConflict(packID: String, revision: Int)
 }
 
@@ -271,7 +272,7 @@ actor SQLiteLearningRepository: LearningRepository {
   }
 
   func sessionRecord(id: UUID) async throws -> SessionRecord? {
-    try fetchOne(
+    return try fetchOne(
       SessionRecord.self,
       table: .sessionRecords,
       sql: "SELECT record_key, payload FROM session_records WHERE record_key = ?",
@@ -329,27 +330,8 @@ actor SQLiteLearningRepository: LearningRepository {
 
   func saveReviewState(_ state: ReviewState) async throws {
     try state.validate()
-    let key = state.id.uuidString
     try write(operation: "save_review_state") {
-      let payload = try codec.seal(state, table: Table.reviewStates.rawValue, recordKey: key)
-      try connection.execute(
-        """
-        INSERT INTO review_states(record_key, item_key, due_at, updated_at, payload)
-        VALUES(?, ?, ?, ?, ?)
-        ON CONFLICT(record_key) DO UPDATE SET
-          item_key = excluded.item_key,
-          due_at = excluded.due_at,
-          updated_at = excluded.updated_at,
-          payload = excluded.payload
-        """,
-        bindings: [
-          .text(key),
-          .text(state.memoryItemID.uuidString),
-          .real(state.dueAt.timeIntervalSince1970),
-          .real(state.updatedAt.timeIntervalSince1970),
-          .blob(payload),
-        ]
-      )
+      try upsertReviewState(state)
     }
   }
 
@@ -474,7 +456,25 @@ actor SQLiteLearningRepository: LearningRepository {
     _ session: SessionRecord,
     events: [PracticeEvent]
   ) async throws {
-    try saveSessionCheckpoint(session, events: events, beforeCommit: nil)
+    try saveSessionCheckpoint(
+      session,
+      events: events,
+      reviewStates: [],
+      beforeCommit: nil
+    )
+  }
+
+  func saveSessionCheckpoint(
+    _ session: SessionRecord,
+    events: [PracticeEvent],
+    reviewStates: [ReviewState]
+  ) async throws {
+    try saveSessionCheckpoint(
+      session,
+      events: events,
+      reviewStates: reviewStates,
+      beforeCommit: nil
+    )
   }
 
   func saveSessionCheckpointForTesting(
@@ -482,11 +482,43 @@ actor SQLiteLearningRepository: LearningRepository {
     events: [PracticeEvent],
     beforeCommit: @escaping @Sendable () throws -> Void
   ) throws {
-    try saveSessionCheckpoint(session, events: events, beforeCommit: beforeCommit)
+    try saveSessionCheckpoint(
+      session,
+      events: events,
+      reviewStates: [],
+      beforeCommit: beforeCommit
+    )
+  }
+
+  func saveSessionCheckpointForTesting(
+    _ session: SessionRecord,
+    events: [PracticeEvent],
+    reviewStates: [ReviewState],
+    beforeCommit: @escaping @Sendable () throws -> Void
+  ) throws {
+    try saveSessionCheckpoint(
+      session,
+      events: events,
+      reviewStates: reviewStates,
+      beforeCommit: beforeCommit
+    )
   }
 
   func recoverMostRecentSession() async throws -> SessionRecord? {
-    try fetchOne(
+    try await recoverMostRecentSession(excludingSessionID: nil)
+  }
+
+  func recoverMostRecentSession(excludingSessionID: UUID?) async throws -> SessionRecord? {
+    if let excludingSessionID {
+      return try fetchOne(
+        SessionRecord.self,
+        table: .sessionAutosaves,
+        sql:
+          "SELECT session_key, payload FROM session_autosaves WHERE session_key != ? ORDER BY updated_at DESC LIMIT 1",
+        bindings: [.text(excludingSessionID.uuidString)]
+      )
+    }
+    return try fetchOne(
       SessionRecord.self,
       table: .sessionAutosaves,
       sql: "SELECT session_key, payload FROM session_autosaves ORDER BY updated_at DESC LIMIT 1"
@@ -588,6 +620,7 @@ actor SQLiteLearningRepository: LearningRepository {
   private func saveSessionCheckpoint(
     _ session: SessionRecord,
     events: [PracticeEvent],
+    reviewStates: [ReviewState],
     beforeCommit: (@Sendable () throws -> Void)?
   ) throws {
     try session.validate()
@@ -597,11 +630,21 @@ actor SQLiteLearningRepository: LearningRepository {
         throw LearningRepositoryError.checkpointEventBelongsToAnotherSession
       }
     }
+    let plannedItemIDs = Set(session.plannedItemIDs)
+    for reviewState in reviewStates {
+      try reviewState.validate()
+      guard plannedItemIDs.contains(reviewState.memoryItemID) else {
+        throw LearningRepositoryError.checkpointReviewBelongsToAnotherItem
+      }
+    }
 
     try write(operation: "save_session_checkpoint") {
       try upsertSessionRecord(session)
       for event in events {
         try upsertPracticeEvent(event)
+      }
+      for reviewState in reviewStates {
+        try upsertReviewState(reviewState)
       }
 
       if session.status == .completed || session.status == .abandoned {
@@ -677,6 +720,29 @@ actor SQLiteLearningRepository: LearningRepository {
         .text(event.sessionID.uuidString),
         .text(event.memoryItemID.uuidString),
         .real(event.occurredAt.timeIntervalSince1970),
+        .blob(payload),
+      ]
+    )
+  }
+
+  private func upsertReviewState(_ state: ReviewState) throws {
+    let key = state.id.uuidString
+    let payload = try codec.seal(state, table: Table.reviewStates.rawValue, recordKey: key)
+    try connection.execute(
+      """
+      INSERT INTO review_states(record_key, item_key, due_at, updated_at, payload)
+      VALUES(?, ?, ?, ?, ?)
+      ON CONFLICT(record_key) DO UPDATE SET
+        item_key = excluded.item_key,
+        due_at = excluded.due_at,
+        updated_at = excluded.updated_at,
+        payload = excluded.payload
+      """,
+      bindings: [
+        .text(key),
+        .text(state.memoryItemID.uuidString),
+        .real(state.dueAt.timeIntervalSince1970),
+        .real(state.updatedAt.timeIntervalSince1970),
         .blob(payload),
       ]
     )

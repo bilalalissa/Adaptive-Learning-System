@@ -2,6 +2,28 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
+## Approved Phase 07
+
+Phases 00 through 07 are approved and published. Phase 07 adds the complete offline guided session. It checkpoints every accepted transition and each in-progress text draft into the encrypted local store, then resumes at the exact item, step, and draft after auto-lock or force-close. Software-keyboard edits count as user activity. The reference answer is unavailable until both a typed attempt and a confidence rating are saved. Adaptive scheduling remains Phase 09 work; Phase 07 uses an explicit fixed handoff of 1, 3, or 7 days based on self-assessment.
+
+## Core session workflow
+
+Import a fixed synthetic LearningPack in **Library**, then open **Session** and select it:
+
+1. Review the goal, record optional prior knowledge, and read the short learning summary.
+2. Answer the prompt from memory. The reference answer must remain hidden.
+3. Submit confidence from 0 to 100. Only then compare the response with the reference answer.
+4. Mark the response incorrect, partial, or correct; write a correction and a transfer example.
+5. Review the fixed scheduling handoff, continue to the next item, or use **Skip** before revealing an answer.
+6. Use **Pause** and **Resume** at any step. Type an answer without submitting it, then allow auto-lock or force-close and reopen; the exact item, step, and partial text must return without an early answer reveal.
+7. Confirm there is no duplicate bottom destination bar and the in-content **Previous**/**Skip** strip does not cover the session task, then finish closeout. Completed and abandoned sessions are terminal and no longer offered as resumable autosaves.
+
+**Previous** may revisit valid nearby steps but never crosses from revealed feedback back into recall or confidence. A missing attempt after restart, a changed item/step, an answer visible before saved confidence, or a resumed completed/abandoned session blocks Phase 07 acceptance.
+
+Phase 07 feedback is a **manual comparison**: it displays the learner's response and the imported reference answer, then records the learner's own assessment. It does not automatically judge correctness or overrule an inaccurate self-rating. Structured semantic feedback—matched and missing points, misconceptions, unsupported claims, score, evidence, and confidence—is Phase 13 work.
+
+The approved implementation allows one active or paused session at a time. Completed sessions and their attempts remain encrypted in the database, but there is no history browser yet. Phase 08 owns multiple planned sessions and one-tap continuation; Phase 10 owns browsable session history and analytics drill-down.
+
 ## Approved Phase 06
 
 Phases 00 through 06 are approved and published. Phase 06 adds the strict `LearningPack` v1 contract, offline Files/Share and manual-paste import, pre-write preview and validation, idempotent encrypted storage, immutable revision history, and the bilingual Library. It passed automated coverage and real-iPad English, Arabic, mixed-direction, duplicate, revision, corrupted-pack, Files-import, and force-close persistence acceptance. The complete guided learning workflow arrives later.
@@ -86,7 +108,7 @@ Shows the current daily plan, weekly adherence, remaining reviews, expected time
 
 ### Session
 
-Guides the learner through activation, recall, confidence rating, feedback, correction, transfer, and scheduling. The answer remains hidden until an attempt is made or the learner explicitly asks to reveal it.
+Guides the learner through activation, learning, recall, confidence, feedback, self-assessment, correction, transfer, scheduling handoff, and closeout. The answer remains hidden until both an attempt and pre-feedback confidence are saved.
 
 ### Library
 
@@ -123,6 +145,8 @@ Core sessions work offline. Cloud AI is optional and must follow the user's sele
 - **Secure access is unavailable:** verify that the iPad has a device passcode. Enroll Face ID or Touch ID if desired; the Apple prompt provides the system passcode fallback.
 - **Authentication was cancelled:** select **Unlock** and retry. The app does not expose its feature screens after cancellation or failure.
 - **The app locked while in use:** unlock it, then choose a longer bounded inactivity interval under **Settings → Secure access** if appropriate.
+- **A partial session answer disappeared:** stop testing and report the field and last visible text. Activation, recall, correction, and transfer drafts must survive auto-lock, backgrounding, force-close, and relaunch.
+- **Navigation covers session content:** stop testing and attach a screenshot with the iPad orientation. Only the native top destination control should appear; session controls must stay inside content and never overlay the active task.
 - **Imported pack duplicates:** do not delete data manually; report the pack ID and revision. Import is required to be idempotent.
 - **Pack rejected before preview:** follow the displayed JSON path and repair guidance, regenerate the checksum, then import again. Do not bypass validation or edit the encrypted database.
 - **Revision conflict:** assign a new positive revision to changed content and regenerate its checksum. An existing pack ID and revision are immutable.

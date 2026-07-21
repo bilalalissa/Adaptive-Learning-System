@@ -22,6 +22,7 @@ final class AdaptiveLearningUITests: XCTestCase {
         .matching(NSPredicate(format: "label == %@", destination))
         .firstMatch
       XCTAssertTrue(tab.waitForExistence(timeout: 5), "Missing \(destination) tab")
+      XCTAssertLessThan(tab.frame.maxY, app.frame.height * 0.2)
       tab.tap()
       XCTAssertTrue(
         app.navigationBars[destination].waitForExistence(timeout: 5),
@@ -220,6 +221,153 @@ final class AdaptiveLearningUITests: XCTestCase {
         .matching(NSPredicate(format: "identifier BEGINSWITH 'library.pack.phase06.'"))
         .count,
       3
+    )
+  }
+
+  func testSessionHidesAnswerResumesExactTransitionAndCompletes() {
+    let app = launchResetApp()
+    tabButton(in: app, label: "Library").tap()
+    importSyntheticPack("english", in: app)
+    tabButton(in: app, label: "Session").tap()
+
+    let start = app.buttons["session.start.phase06.english"]
+    XCTAssertTrue(start.waitForExistence(timeout: 5))
+    start.tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.prepare")
+        .waitForExistence(timeout: 5)
+    )
+    app.buttons["session.begin"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.activation")
+        .waitForExistence(timeout: 5)
+    )
+    app.buttons["session.activation.continue"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.learning")
+        .waitForExistence(timeout: 5)
+    )
+    app.buttons["session.learning.continue"].tap()
+
+    let attemptStep = identifiedElement(in: app, identifier: "session.step.attempt")
+    XCTAssertTrue(attemptStep.waitForExistence(timeout: 5))
+    let previousButton = app.buttons["session.previous"]
+    let skipButton = app.buttons["session.skip"]
+    XCTAssertTrue(previousButton.waitForExistence(timeout: 5))
+    XCTAssertTrue(skipButton.exists)
+    XCTAssertLessThanOrEqual(previousButton.frame.height, 44)
+    XCTAssertLessThanOrEqual(skipButton.frame.height, 44)
+    XCTAssertEqual(previousButton.frame.midY, skipButton.frame.midY, accuracy: 1)
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.answer.hidden").exists
+    )
+    XCTAssertFalse(
+      identifiedElement(in: app, identifier: "session.answer.reference").exists
+    )
+
+    app.buttons["session.pause"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.paused").waitForExistence(timeout: 5)
+    )
+    app.buttons["session.resume"].tap()
+    XCTAssertTrue(attemptStep.waitForExistence(timeout: 5))
+
+    let answerEditor = app.textViews["session.answer.editor"]
+    XCTAssertTrue(answerEditor.waitForExistence(timeout: 5))
+    answerEditor.tap()
+    let partialDraft = "Unsubmitted partial answer"
+    answerEditor.typeText(partialDraft)
+    let draftSaveExpectation = expectation(description: "Encrypted draft save")
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+      draftSaveExpectation.fulfill()
+    }
+    wait(for: [draftSaveExpectation], timeout: 2)
+
+    app.terminate()
+    app.launchArguments = [
+      "--ui-testing-authentication-succeeds",
+      "--reset-security-settings",
+      "--reset-language-settings",
+    ]
+    launchInForeground(app)
+    tabButton(in: app, label: "Session").tap()
+    XCTAssertTrue(attemptStep.waitForExistence(timeout: 5))
+    let restoredDraft = app.textViews["session.answer.editor"]
+    XCTAssertTrue(restoredDraft.waitForExistence(timeout: 5))
+    XCTAssertEqual(restoredDraft.value as? String, partialDraft)
+
+    app.buttons["session.answer.submit"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.confidence")
+        .waitForExistence(timeout: 5)
+    )
+    XCTAssertFalse(
+      identifiedElement(in: app, identifier: "session.answer.reference").exists
+    )
+
+    app.terminate()
+    app.launchArguments = [
+      "--ui-testing-authentication-succeeds",
+      "--reset-security-settings",
+      "--reset-language-settings",
+    ]
+    launchInForeground(app)
+    tabButton(in: app, label: "Session").tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.confidence")
+        .waitForExistence(timeout: 5)
+    )
+    XCTAssertFalse(
+      identifiedElement(in: app, identifier: "session.answer.reference").exists
+    )
+
+    app.buttons["session.confidence.75"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.feedback")
+        .waitForExistence(timeout: 5)
+    )
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.answer.reference").exists
+    )
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.feedback.manualDisclosure").exists
+    )
+    app.buttons["session.assessment.partial"].tap()
+
+    let correctionEditor = app.textViews["session.correction.editor"]
+    XCTAssertTrue(correctionEditor.waitForExistence(timeout: 5))
+    correctionEditor.tap()
+    correctionEditor.typeText("Retrieval means answering before checking notes.")
+    app.buttons["session.correction.submit"].tap()
+
+    let transferEditor = app.textViews["session.transfer.editor"]
+    XCTAssertTrue(transferEditor.waitForExistence(timeout: 5))
+    transferEditor.tap()
+    transferEditor.typeText("Use a closed-book question after each section.")
+    app.buttons["session.transfer.submit"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.schedule.interval")
+        .waitForExistence(timeout: 5)
+    )
+    app.buttons["session.schedule.advance"].tap()
+
+    XCTAssertTrue(attemptStep.waitForExistence(timeout: 5))
+    XCTAssertFalse(
+      identifiedElement(in: app, identifier: "session.answer.reference").exists
+    )
+    let finalSkip = app.buttons["session.skip"]
+    XCTAssertTrue(finalSkip.waitForExistence(timeout: 5))
+    let skipReady = NSPredicate(format: "isEnabled == true AND isHittable == true")
+    let skipExpectation = XCTNSPredicateExpectation(predicate: skipReady, object: finalSkip)
+    XCTAssertEqual(XCTWaiter.wait(for: [skipExpectation], timeout: 5), .completed)
+    finalSkip.tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.close")
+        .waitForExistence(timeout: 5)
+    )
+    app.buttons["session.finish"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.completed").waitForExistence(timeout: 5)
     )
   }
 

@@ -11,6 +11,7 @@ final class PersistenceController: ObservableObject {
 
   static let syntheticProfileID = UUID(uuidString: "05050000-0000-4000-8000-000000000001")!
   static let syntheticSessionID = UUID(uuidString: "05050000-0000-4000-8000-000000000002")!
+  static let localLearnerProfileID = UUID(uuidString: "07070000-0000-4000-8000-000000000001")!
   static let syntheticSettingsID = "phase05-synthetic-settings"
 
   @Published private(set) var state: State = .idle
@@ -22,12 +23,18 @@ final class PersistenceController: ObservableObject {
   @Published var pendingLearningPack: LearningPackImportPreview?
   @Published var learningPackNotice: LearningPackImportNotice?
   @Published var isLearningPackImporting = false
+  @Published var sessionRuntime: SessionRuntimeState?
+  @Published var sessionNotice: SessionNotice?
+  @Published var isSessionWorking = false
 
   private(set) var repository: SQLiteLearningRepository?
   private var protectedDirectoryURL: URL?
   private let fileManager: FileManager
   private let protectedDirectory: ProtectedDataDirectory
   private let keyProvider: DatabaseProtectionKeyProviding
+  var hasAttemptedSessionRecovery = false
+  var pendingSessionDraft: SessionDraftUpdate?
+  var sessionDraftSaveTask: Task<Void, Never>?
 
   init(
     fileManager: FileManager = .default,
@@ -84,6 +91,7 @@ final class PersistenceController: ObservableObject {
       snapshotFilename = existingSnapshotFilename(in: protectedURL)
       state = .ready
       await reloadLibrary()
+      await recoverLatestSessionIfNeeded()
     } catch {
       state = .failed
     }

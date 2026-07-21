@@ -24,12 +24,14 @@ final class ActivityAttachmentView: UIView {
 
   private let activityRecognizer: ActivityGestureRecognizer
   private weak var installedWindow: UIWindow?
+  private var textInputObservers: [NSObjectProtocol] = []
 
   init(onActivity: @escaping () -> Void) {
     self.onActivity = onActivity
     activityRecognizer = ActivityGestureRecognizer(onActivity: onActivity)
     super.init(frame: .zero)
     isUserInteractionEnabled = false
+    observeTextInputActivity()
   }
 
   @available(*, unavailable)
@@ -48,6 +50,32 @@ final class ActivityAttachmentView: UIView {
   func detach() {
     installedWindow?.removeGestureRecognizer(activityRecognizer)
     installedWindow = nil
+  }
+
+  deinit {
+    for observer in textInputObservers {
+      NotificationCenter.default.removeObserver(observer)
+    }
+  }
+
+  private func observeTextInputActivity() {
+    let center = NotificationCenter.default
+    textInputObservers = [
+      center.addObserver(
+        forName: UITextView.textDidChangeNotification,
+        object: nil,
+        queue: .main
+      ) { [weak self] _ in
+        self?.onActivity()
+      },
+      center.addObserver(
+        forName: UITextField.textDidChangeNotification,
+        object: nil,
+        queue: .main
+      ) { [weak self] _ in
+        self?.onActivity()
+      },
+    ]
   }
 }
 

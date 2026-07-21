@@ -72,7 +72,13 @@ protocol SessionCheckpointRepository: Sendable {
     _ session: SessionRecord,
     events: [PracticeEvent]
   ) async throws
+  func saveSessionCheckpoint(
+    _ session: SessionRecord,
+    events: [PracticeEvent],
+    reviewStates: [ReviewState]
+  ) async throws
   func recoverMostRecentSession() async throws -> SessionRecord?
+  func recoverMostRecentSession(excludingSessionID: UUID?) async throws -> SessionRecord?
   func clearSessionCheckpoint(sessionID: UUID) async throws
 }
 
