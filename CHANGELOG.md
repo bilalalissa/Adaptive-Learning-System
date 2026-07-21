@@ -6,6 +6,26 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 08 — 2026-07-21
+
+- Replaced the Today placeholder with a real offline day and week surface whose complete, partial,
+  planned-rest, deferred, recovery, and upcoming states derive from committed session activity and
+  explicit local day choices rather than a punitive streak.
+- Added persistent day/session/step/item location, a dominant one-tap Continue action that resumes
+  the exact encrypted checkpoint, and a maximum of three visible primary actions.
+- Added transparent micro, normal, and deep session choices that plan 1, up to 3, or all available
+  items respectively without claiming Phase 09 adaptive scheduling.
+- Added calm encouragement only after a completed session, plus reversible planned-rest and
+  defer-without-penalty controls stored in the existing encrypted settings record.
+- Added deterministic weekly-state, spatial-progress, legacy-decoding, session-depth, and focused
+  one-tap-resume coverage.
+- Deferred encrypted-store opening until device-owner unlock, added a safe retry after transient
+  protected-data failures, prohibited generating a replacement key for an existing store, and
+  added a narrowly scoped legacy-service key recovery plus bilingual safe failure categories.
+- Added an explicit, confirmation-gated recovery for an existing encrypted store that can no
+  longer open: the complete protected directory is moved intact to a protected recovery archive
+  before a fresh store is created, and no automatic deletion or silent reset is allowed.
+
 ## Phase 07 — 2026-07-20
 
 - Added the Phase 07 guided session state machine: preparation, activation, learning, recall,

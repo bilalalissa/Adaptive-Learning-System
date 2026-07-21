@@ -73,6 +73,240 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Your daily learning plan will appear here in a later approved phase." } }
       }
     },
+    "today.week.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هذا الأسبوع" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This week" } }
+      }
+    },
+    "today.week.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا تُمحى إنجازاتك بسبب يوم فائت؛ الراحة والتعافي جزء من الخطة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A missed day never erases progress; rest and recovery belong in the plan." } }
+      }
+    },
+    "today.week.complete" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مكتمل" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Complete" } }
+      }
+    },
+    "today.week.partial" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جزئي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Partial" } }
+      }
+    },
+    "today.week.rest" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "راحة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rest" } }
+      }
+    },
+    "today.week.deferred" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مؤجل" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Deferred" } }
+      }
+    },
+    "today.week.recovery" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعافٍ" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recovery" } }
+      }
+    },
+    "today.week.upcoming" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قادم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Upcoming" } }
+      }
+    },
+    "today.progress.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "موقعك الآن" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your place right now" } }
+      }
+    },
+    "today.progress.day" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عناصر اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Day items" } }
+      }
+    },
+    "today.progress.session" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session" } }
+      }
+    },
+    "today.progress.step" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الخطوة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Step" } }
+      }
+    },
+    "today.progress.item" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "العنصر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Item" } }
+      }
+    },
+    "today.continue" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تابع من حيث توقفت بالضبط" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue exactly where you stopped" } }
+      }
+    },
+    "today.choose.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اختر جلسة اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose today's session" } }
+      }
+    },
+    "today.choose.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اختر عمقًا يناسب وقتك وطاقتك الآن." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose a depth that fits your time and energy now." } }
+      }
+    },
+    "today.choose.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هذه اختيارات ثابتة وواضحة؛ تتولى المرحلة 09 التخطيط التكيفي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "These are fixed, transparent choices; adaptive planning arrives in Phase 09." } }
+      }
+    },
+    "today.pack_picker" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حزمة التعلّم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "LearningPack" } }
+      }
+    },
+    "today.depth.micro" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مصغّرة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Micro" } }
+      }
+    },
+    "today.depth.normal" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عادية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Normal" } }
+      }
+    },
+    "today.depth.deep" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عميقة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Deep" } }
+      }
+    },
+    "today.depth.detail" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld عنصر • نحو %2$lld د" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld items • about %2$lld min" } }
+      }
+    },
+    "today.no_pack.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد حزمة للتخطيط بعد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No LearningPack to plan yet" } }
+      }
+    },
+    "today.no_pack.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استورد حزمة صالحة، ثم عد لاختيار طول الجلسة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import a valid pack, then return to choose a session length." } }
+      }
+    },
+    "today.import_pack" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "افتح المكتبة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Library" } }
+      }
+    },
+    "today.encouragement.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "خطوة هادئة أُنجزت" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A calm step completed" } }
+      }
+    },
+    "today.encouragement.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أنجزت استرجاعًا ذا معنى اليوم. يمكنك التوقف هنا أو اختيار جلسة أخرى." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You completed meaningful recall today. You can stop here or choose another session." } }
+      }
+    },
+    "today.rest.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "راحة مخططة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Planned rest" } }
+      }
+    },
+    "today.rest.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الراحة لا تمحو تقدمك. يمكنك العودة بلطف متى أصبحت مستعدًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rest does not erase progress. Return gently whenever you are ready." } }
+      }
+    },
+    "today.deferred.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مؤجل بلا عقوبة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Deferred without penalty" } }
+      }
+    },
+    "today.deferred.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بقي تقدمك محفوظًا. ابدأ لاحقًا بجلسة مصغّرة عندما يناسبك." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your progress is preserved. Start later with a micro session when it fits." } }
+      }
+    },
+    "today.recovery.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عودة هادئة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A gentle return" } }
+      }
+    },
+    "today.recovery.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد سلسلة مفقودة لتعويضها. اختر ما يناسب طاقتك اليوم." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "There is no lost streak to repay. Choose what fits your energy today." } }
+      }
+    },
+    "today.day_options" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "خيارات اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Day options" } }
+      }
+    },
+    "today.plan_rest" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "خطط للراحة اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Plan rest today" } }
+      }
+    },
+    "today.defer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أجّل اليوم بلا عقوبة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Defer today without penalty" } }
+      }
+    },
+    "today.return_to_study" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "العودة إلى التعلّم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return to learning" } }
+      }
+    },
+    "today.notice.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذر تحديث اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Today could not update" } }
+      }
+    },
+    "today.notice.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لم تتغير الجلسة. حاول مرة أخرى بعد فتح التخزين المحلي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The session was not changed. Try again after local storage is available." } }
+      }
+    },
     "sample.content.arabic" : {
       "comment" : "Synthetic Arabic learning content that must remain Arabic when the UI language changes.",
       "localizations" : {
@@ -183,6 +417,54 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Encrypted SQLite ready • schema %lld" } }
       }
     },
+    "settings.persistence.archive.action" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أرشفة المخزن غير المقروء والبدء من جديد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Archive unreadable store and start fresh" } }
+      }
+    },
+    "settings.persistence.archive.cancel" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إلغاء" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }
+      }
+    },
+    "settings.persistence.archive.complete" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المخزن السابق محفوظ بأمان في أرشيف الاسترداد: %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The previous store is safely retained in recovery archive: %@" } }
+      }
+    },
+    "settings.persistence.archive.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سيُنقل المخزن المشفّر غير المقروء إلى أرشيف استرداد محمي دون حذفه، ثم سيُنشأ مخزن محلي جديد. لن تظهر البيانات السابقة في التطبيق النشط." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The unreadable encrypted store will be moved—not deleted—to a protected recovery archive, then a new local store will be created. Previous data will no longer appear in the active app." } }
+      }
+    },
+    "settings.persistence.archive.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أرشفة المخزن المشفّر؟" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Archive encrypted store?" } }
+      }
+    },
+    "settings.persistence.failure.protected_data" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بيانات الجهاز المحمية غير متاحة مؤقتًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Device-protected data is temporarily unavailable." } }
+      }
+    },
+    "settings.persistence.failure.protection_key" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مفتاح التشفير الخاص بمخزن البيانات الحالي غير متاح." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The encryption key for the existing data store is unavailable." } }
+      }
+    },
+    "settings.persistence.failure.store" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذّر فتح مخزن البيانات المشفّر الحالي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The existing encrypted data store could not be opened." } }
+      }
+    },
     "settings.persistence.reset" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "حذف نقطة الاختبار الصناعية" } },
@@ -193,6 +475,12 @@
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "حفظ نقطة اختبار صناعية" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Save synthetic checkpoint" } }
+      }
+    },
+    "settings.persistence.retry" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إعادة محاولة فتح التخزين المحمي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Retry protected storage" } }
       }
     },
     "settings.persistence.section" : {

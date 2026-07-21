@@ -5,6 +5,7 @@ struct SettingsView: View {
   @EnvironmentObject private var securitySettings: SecuritySettings
   @EnvironmentObject private var persistenceController: PersistenceController
   @EnvironmentObject private var lockController: AppLockController
+  @State private var showsArchiveConfirmation = false
 
   var body: some View {
     NavigationStack {
@@ -116,6 +117,65 @@ struct SettingsView: View {
         )
         .foregroundStyle(.red)
         .accessibilityIdentifier("settings.persistenceUnavailable")
+
+        if let failureReason = persistenceController.failureReason {
+          Text(persistenceFailureText(failureReason))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("settings.persistenceFailureReason")
+        }
+
+        Button {
+          Task {
+            await persistenceController.prepareIfNeeded(
+              languageSettings: languageSettings,
+              securitySettings: securitySettings
+            )
+          }
+        } label: {
+          Label(
+            L10n.string(.persistenceRetry, language: languageSettings.uiLocale),
+            systemImage: "arrow.clockwise"
+          )
+        }
+        .accessibilityIdentifier("settings.persistenceRetry")
+
+        if persistenceController.failureReason == .storeUnavailable {
+          Button(role: .destructive) {
+            showsArchiveConfirmation = true
+          } label: {
+            Label(
+              L10n.string(.persistenceArchiveAction, language: languageSettings.uiLocale),
+              systemImage: "archivebox"
+            )
+          }
+          .accessibilityIdentifier("settings.persistenceArchive")
+          .confirmationDialog(
+            L10n.string(.persistenceArchiveTitle, language: languageSettings.uiLocale),
+            isPresented: $showsArchiveConfirmation,
+            titleVisibility: .visible
+          ) {
+            Button(
+              L10n.string(.persistenceArchiveAction, language: languageSettings.uiLocale),
+              role: .destructive
+            ) {
+              Task {
+                await persistenceController.archiveUnreadableStoreAndReinitialize(
+                  languageSettings: languageSettings,
+                  securitySettings: securitySettings
+                )
+              }
+            }
+            Button(
+              L10n.string(.persistenceArchiveCancel, language: languageSettings.uiLocale),
+              role: .cancel
+            ) {}
+          } message: {
+            Text(
+              L10n.string(.persistenceArchiveMessage, language: languageSettings.uiLocale)
+            )
+          }
+        }
       case .ready:
         Label(
           String(
@@ -125,6 +185,21 @@ struct SettingsView: View {
           systemImage: "externaldrive.fill.badge.checkmark"
         )
         .accessibilityIdentifier("settings.persistenceReady")
+
+        if let archiveName = persistenceController.recoveryArchiveName {
+          Text(
+            String(
+              format: L10n.string(
+                .persistenceArchiveComplete,
+                language: languageSettings.uiLocale
+              ),
+              archiveName
+            )
+          )
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+          .accessibilityIdentifier("settings.persistenceArchiveComplete")
+        }
 
         if let token = persistenceController.checkpointToken,
           let checkpoint = persistenceController.checkpoint
@@ -229,5 +304,20 @@ struct SettingsView: View {
       }
     }
     .accessibilityIdentifier(identifier)
+  }
+
+  private func persistenceFailureText(
+    _ reason: PersistenceController.FailureReason
+  ) -> String {
+    let key: LocalizedCopy
+    switch reason {
+    case .protectedDataUnavailable:
+      key = .persistenceFailureProtectedData
+    case .protectionKeyUnavailable:
+      key = .persistenceFailureProtectionKey
+    case .storeUnavailable:
+      key = .persistenceFailureStore
+    }
+    return L10n.string(key, language: languageSettings.uiLocale)
   }
 }

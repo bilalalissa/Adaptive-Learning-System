@@ -194,6 +194,51 @@ final class SessionPersistenceTests: XCTestCase {
     }
   }
 
+  func testPhaseEightDepthAndDayChoiceSurviveEncryptedRepositoryReopen() async throws {
+    let store = try Phase07TemporaryStore()
+    defer { store.remove() }
+    let fixture = makeFixture()
+    var session = fixture.runtime.record
+    session.sessionDepth = .micro
+    let restDateKey = "2099-12-31"
+    let settings = AppSettings(
+      preferredSessionDepth: .deep,
+      studyDayOverrides: [
+        StudyDayOverride(
+          dateKey: restDateKey,
+          kind: .plannedRest,
+          updatedAt: date(1)
+        )
+      ],
+      updatedAt: date(1)
+    )
+
+    do {
+      let repository = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+      try await repository.saveUserProfile(fixture.profile)
+      try await repository.saveSessionCheckpoint(session, events: [])
+      try await repository.saveAppSettings(settings)
+    }
+
+    let reopened = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+    let recoveredSession = try await reopened.recoverMostRecentSession()
+    let recoveredSettings = try await reopened.appSettings(id: settings.id)
+    XCTAssertEqual(recoveredSession?.sessionDepth, .micro)
+    XCTAssertEqual(recoveredSettings?.preferredSessionDepth, .deep)
+    XCTAssertEqual(recoveredSettings?.studyDayOverrides, settings.studyDayOverrides)
+
+    let files = try FileManager.default.contentsOfDirectory(
+      at: store.directoryURL,
+      includingPropertiesForKeys: [.isRegularFileKey]
+    )
+    for file in files
+    where (try file.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true {
+      let bytes = try Data(contentsOf: file)
+      XCTAssertNil(bytes.range(of: Data(restDateKey.utf8)))
+      XCTAssertNil(bytes.range(of: Data("plannedRest".utf8)))
+    }
+  }
+
   private func makeFixture() -> (
     profile: UserProfile,
     pack: LearningPack,

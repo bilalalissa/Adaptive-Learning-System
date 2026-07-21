@@ -2,29 +2,45 @@ import Foundation
 import Security
 
 protocol DatabaseProtectionKeyProviding {
-  func loadOrCreateKey() throws -> Data
+  func loadOrCreateKey(hasExistingStore: Bool) throws -> Data
 }
 
 enum DatabaseProtectionKeyError: Error, Equatable {
   case invalidStoredKey
+  case missingKeyForExistingStore
   case randomGenerationFailed(OSStatus)
 }
 
 struct KeychainDatabaseProtectionKeyProvider: DatabaseProtectionKeyProviding {
   static let account = "learning-database-record-key-v1"
+  static let legacyService = "AdaptiveLearningSystem"
 
   private let keychain: KeychainStore
+  private let legacyKeychain: KeychainStore
 
-  init(keychain: KeychainStore = KeychainStore()) {
+  init(
+    keychain: KeychainStore = KeychainStore(),
+    legacyKeychain: KeychainStore = KeychainStore(service: Self.legacyService)
+  ) {
     self.keychain = keychain
+    self.legacyKeychain = legacyKeychain
   }
 
-  func loadOrCreateKey() throws -> Data {
-    if let storedKey = try keychain.data(for: Self.account) {
+  func loadOrCreateKey(hasExistingStore: Bool = false) throws -> Data {
+    if let storedKey = try keychain.data(for: Self.account)
+      ?? legacyKeychain.data(for: Self.account)
+    {
       guard storedKey.count == 32 else {
         throw DatabaseProtectionKeyError.invalidStoredKey
       }
       return storedKey
+    }
+
+    // Never replace the key behind an existing encrypted store. A temporarily
+    // unavailable Keychain access group must fail closed instead of making the
+    // preserved records appear corrupt under a newly generated key.
+    guard !hasExistingStore else {
+      throw DatabaseProtectionKeyError.missingKeyForExistingStore
     }
 
     let keyLength = 32
@@ -44,7 +60,7 @@ struct KeychainDatabaseProtectionKeyProvider: DatabaseProtectionKeyProviding {
 struct StaticDatabaseProtectionKeyProvider: DatabaseProtectionKeyProviding {
   let key: Data
 
-  func loadOrCreateKey() throws -> Data {
+  func loadOrCreateKey(hasExistingStore _: Bool = false) throws -> Data {
     key
   }
 }

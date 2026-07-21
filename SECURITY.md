@@ -42,6 +42,12 @@ The approved importer accepts JSON documents up to 5 MB and validates strict v1 
 
 The approved Phase 07 implementation provides the core session as a typed state machine. Reference answers are not exposed to the view before a non-empty attempt and bounded pre-feedback confidence are committed. Back navigation cannot cross the reveal boundary, and skip schedules a retry without revealing or inventing an answer. Every accepted transition atomically commits the session record, typed practice event, review state, and autosave; an interrupted transaction rolls back all four. In-progress activation, recall, correction, and transfer drafts use the same authenticated encrypted checkpoint boundary without advancing the state or enabling answer reveal. Software-keyboard text changes count as activity, while backgrounding still locks immediately. Recovery validates item order, event ownership, reveal prerequisites, correction/transfer dependencies, and review linkage and fails closed when they disagree. Completed and abandoned sessions remove their autosave. Session content remains offline, encrypted, and absent from logs and telemetry.
 
+## Approved Phase 08 Today boundary
+
+The approved Phase 08 derives Today and Week presentation from encrypted `SessionRecord` state and explicit encrypted day preferences. One-tap Continue can resume only the already recovered active or paused session; it cannot select another record, cross the answer-reveal boundary, or synthesize progress. Session-depth choices restrict the existing immutable item plan to one, up to three, or all available items before the first checkpoint is created. Opening Today, choosing rest, or deferring a day never creates a session, attempt, review state, or completion. No Today or Week content is logged, transmitted, or placed in notifications.
+
+Protected-store recovery remains fail closed. A transient retry never replaces a key, removes a file, or resets a store. If the accessible device-only key cannot open an existing encrypted store, Settings may offer a separate destructive-styled action only for that failure category. The action requires explicit confirmation, releases the repository, moves the entire `NSFileProtectionComplete` directory to a sibling protected recovery archive, and only then initializes an empty active store. The archive is not automatically deleted or treated as readable; it remains recoverable only if its matching former key can later be restored.
+
 ## Development Renewal Bridge
 
 The renewal bridge must:

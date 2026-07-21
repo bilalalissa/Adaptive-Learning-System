@@ -81,7 +81,7 @@ final class LearningDomainModelTests: XCTestCase {
     let fixtures = Phase05SyntheticFixtures.make()
 
     let sessionData = try removing(
-      keys: ["packID", "packRevision", "activationText"],
+      keys: ["packID", "packRevision", "activationText", "sessionDepth"],
       from: JSONEncoder().encode(fixtures.session)
     )
     let eventData = try removing(
@@ -98,6 +98,7 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertNil(session.packID)
     XCTAssertNil(session.packRevision)
     XCTAssertNil(session.activationText)
+    XCTAssertNil(session.sessionDepth)
     XCTAssertEqual(event.id, fixtures.event.id)
     XCTAssertNil(event.selfAssessment)
     XCTAssertNil(event.correctionText)
@@ -105,6 +106,20 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertNil(event.scheduledIntervalDays)
     XCTAssertNil(event.scheduledReviewAt)
     XCTAssertNil(event.skippedAt)
+  }
+
+  func testPhaseFiveSettingsPayloadDecodesWithoutPhaseEightPlanningFields() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+    let settingsData = try removing(
+      keys: ["preferredSessionDepth", "studyDayOverrides"],
+      from: JSONEncoder().encode(fixtures.settings)
+    )
+
+    let settings = try JSONDecoder().decode(AppSettings.self, from: settingsData)
+
+    XCTAssertEqual(settings.id, fixtures.settings.id)
+    XCTAssertNil(settings.preferredSessionDepth)
+    XCTAssertNil(settings.studyDayOverrides)
   }
 
   private func removing(keys: [String], from data: Data) throws -> Data {

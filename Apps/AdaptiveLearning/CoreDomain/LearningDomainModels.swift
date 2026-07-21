@@ -161,6 +161,7 @@ struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
   var packID: String?
   var packRevision: Int?
   var activationText: String?
+  var sessionDepth: TodaySessionDepth?
 
   init(
     id: UUID = UUID(),
@@ -176,7 +177,8 @@ struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     updatedAt: Date = Date(),
     packID: String? = nil,
     packRevision: Int? = nil,
-    activationText: String? = nil
+    activationText: String? = nil,
+    sessionDepth: TodaySessionDepth? = nil
   ) {
     self.id = id
     self.profileID = profileID
@@ -192,6 +194,7 @@ struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
     self.packID = packID
     self.packRevision = packRevision
     self.activationText = activationText
+    self.sessionDepth = sessionDepth
   }
 }
 
@@ -357,6 +360,8 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
   var feedbackLanguage: AppLanguage
   var autoLockInterval: AutoLockInterval
   var dailyStudyLimitMinutes: Int
+  var preferredSessionDepth: TodaySessionDepth?
+  var studyDayOverrides: [StudyDayOverride]?
   var updatedAt: Date
 
   init(
@@ -367,6 +372,8 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
     feedbackLanguage: AppLanguage = .english,
     autoLockInterval: AutoLockInterval = .oneMinute,
     dailyStudyLimitMinutes: Int = 30,
+    preferredSessionDepth: TodaySessionDepth? = nil,
+    studyDayOverrides: [StudyDayOverride]? = nil,
     updatedAt: Date = Date()
   ) {
     self.id = id
@@ -376,6 +383,8 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
     self.feedbackLanguage = feedbackLanguage
     self.autoLockInterval = autoLockInterval
     self.dailyStudyLimitMinutes = dailyStudyLimitMinutes
+    self.preferredSessionDepth = preferredSessionDepth
+    self.studyDayOverrides = studyDayOverrides
     self.updatedAt = updatedAt
   }
 }

@@ -9,12 +9,20 @@ final class PersistenceController: ObservableObject {
     case failed
   }
 
+  enum FailureReason: Equatable {
+    case protectedDataUnavailable
+    case protectionKeyUnavailable
+    case storeUnavailable
+  }
+
   static let syntheticProfileID = UUID(uuidString: "05050000-0000-4000-8000-000000000001")!
   static let syntheticSessionID = UUID(uuidString: "05050000-0000-4000-8000-000000000002")!
   static let localLearnerProfileID = UUID(uuidString: "07070000-0000-4000-8000-000000000001")!
   static let syntheticSettingsID = "phase05-synthetic-settings"
 
   @Published private(set) var state: State = .idle
+  @Published private(set) var failureReason: FailureReason?
+  @Published private(set) var recoveryArchiveName: String?
   @Published private(set) var checkpoint: SessionRecord?
   @Published private(set) var snapshotFilename: String?
   @Published private(set) var schemaVersion: Int?
@@ -26,6 +34,10 @@ final class PersistenceController: ObservableObject {
   @Published var sessionRuntime: SessionRuntimeState?
   @Published var sessionNotice: SessionNotice?
   @Published var isSessionWorking = false
+  @Published var todaySessions: [SessionRecord] = []
+  @Published var preferredSessionDepth: TodaySessionDepth = .normal
+  @Published var studyDayOverrides: [StudyDayOverride] = []
+  @Published var todayNotice: TodayNotice?
 
   private(set) var repository: SQLiteLearningRepository?
   private var protectedDirectoryURL: URL?
@@ -50,8 +62,10 @@ final class PersistenceController: ObservableObject {
     languageSettings: LanguageSettings,
     securitySettings: SecuritySettings
   ) async {
-    guard state == .idle else { return }
+    guard state == .idle || state == .failed else { return }
     state = .preparing
+    failureReason = nil
+    repository = nil
 
     do {
       let protectedURL = try protectedDirectory.prepare()
@@ -68,13 +82,17 @@ final class PersistenceController: ObservableObject {
         }
       #endif
 
-      let key = try keyProvider.loadOrCreateKey()
+      let key = try keyProvider.loadOrCreateKey(
+        hasExistingStore: fileManager.fileExists(atPath: databaseURL.path)
+      )
       let repository = try SQLiteLearningRepository(databaseURL: databaseURL, keyData: key)
       self.repository = repository
 
       if let persistedSettings = try await repository.appSettings(id: "current") {
         languageSettings.apply(persistedSettings)
         securitySettings.apply(persistedSettings)
+        preferredSessionDepth = persistedSettings.preferredSessionDepth ?? .normal
+        studyDayOverrides = persistedSettings.studyDayOverrides ?? []
       } else {
         try await repository.saveAppSettings(
           currentSettings(
@@ -92,8 +110,9 @@ final class PersistenceController: ObservableObject {
       state = .ready
       await reloadLibrary()
       await recoverLatestSessionIfNeeded()
+      await reloadToday()
     } catch {
-      state = .failed
+      recordFailure(error)
     }
   }
 
@@ -112,7 +131,7 @@ final class PersistenceController: ObservableObject {
       )
       writeGeneration = try await repository.writeGeneration()
     } catch {
-      state = .failed
+      recordFailure(error)
     }
   }
 
@@ -158,7 +177,7 @@ final class PersistenceController: ObservableObject {
       checkpoint = try await repository.sessionRecord(id: Self.syntheticSessionID)
       writeGeneration = try await repository.writeGeneration()
     } catch {
-      state = .failed
+      recordFailure(error)
     }
   }
 
@@ -177,7 +196,7 @@ final class PersistenceController: ObservableObject {
       try await repository.exportSnapshot(to: snapshotURL)
       snapshotFilename = snapshotURL.lastPathComponent
     } catch {
-      state = .failed
+      recordFailure(error)
     }
   }
 
@@ -200,7 +219,59 @@ final class PersistenceController: ObservableObject {
       snapshotFilename = nil
       writeGeneration = try await repository.writeGeneration()
     } catch {
-      state = .failed
+      recordFailure(error)
+    }
+  }
+
+  func archiveUnreadableStoreAndReinitialize(
+    languageSettings: LanguageSettings,
+    securitySettings: SecuritySettings
+  ) async {
+    guard
+      state == .failed,
+      failureReason == .storeUnavailable,
+      let protectedDirectoryURL
+    else {
+      return
+    }
+
+    do {
+      sessionDraftSaveTask?.cancel()
+      sessionDraftSaveTask = nil
+      pendingSessionDraft = nil
+      repository = nil
+
+      let recoveryDirectory = protectedDirectoryURL.deletingLastPathComponent()
+        .appendingPathComponent("Recovery", isDirectory: true)
+      try fileManager.createDirectory(
+        at: recoveryDirectory,
+        withIntermediateDirectories: true
+      )
+      try fileManager.setAttributes(
+        [.protectionKey: FileProtectionType.complete],
+        ofItemAtPath: recoveryDirectory.path
+      )
+
+      let archiveURL = recoveryDirectory.appendingPathComponent(
+        "ProtectedData-\(UUID().uuidString)",
+        isDirectory: true
+      )
+      try fileManager.moveItem(at: protectedDirectoryURL, to: archiveURL)
+
+      clearPublishedStoreState()
+      self.protectedDirectoryURL = nil
+      state = .idle
+      failureReason = nil
+
+      await prepareIfNeeded(
+        languageSettings: languageSettings,
+        securitySettings: securitySettings
+      )
+      if state == .ready {
+        recoveryArchiveName = archiveURL.lastPathComponent
+      }
+    } catch {
+      recordFailure(error)
     }
   }
 
@@ -221,6 +292,8 @@ final class PersistenceController: ObservableObject {
       feedbackLanguage: languageSettings.feedbackLanguage,
       autoLockInterval: securitySettings.autoLockInterval,
       dailyStudyLimitMinutes: 30,
+      preferredSessionDepth: preferredSessionDepth,
+      studyDayOverrides: studyDayOverrides,
       updatedAt: Date()
     )
   }
@@ -231,6 +304,37 @@ final class PersistenceController: ObservableObject {
       .appendingPathComponent("Snapshots", isDirectory: true)
       .appendingPathComponent("phase05-synthetic-snapshot.sqlite")
     return fileManager.fileExists(atPath: snapshotURL.path) ? snapshotURL.lastPathComponent : nil
+  }
+
+  private func recordFailure(_ error: Error) {
+    switch error {
+    case is ProtectedDataDirectoryError:
+      failureReason = .protectedDataUnavailable
+    case is KeychainStoreError, is DatabaseProtectionKeyError:
+      failureReason = .protectionKeyUnavailable
+    default:
+      failureReason = .storeUnavailable
+    }
+    state = .failed
+  }
+
+  private func clearPublishedStoreState() {
+    checkpoint = nil
+    snapshotFilename = nil
+    schemaVersion = nil
+    writeGeneration = 0
+    libraryPacks = []
+    pendingLearningPack = nil
+    learningPackNotice = nil
+    isLearningPackImporting = false
+    sessionRuntime = nil
+    sessionNotice = nil
+    isSessionWorking = false
+    todaySessions = []
+    preferredSessionDepth = .normal
+    studyDayOverrides = []
+    todayNotice = nil
+    hasAttemptedSessionRecovery = false
   }
 
   #if DEBUG && targetEnvironment(simulator)

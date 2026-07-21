@@ -6,7 +6,7 @@ struct RootTabView: View {
 
   var body: some View {
     TabView(selection: $selection) {
-      TodayView(buildInfo: .current)
+      TodayView(buildInfo: .current, selection: $selection)
         .tabItem {
           Label(
             AppSection.today.title(language: languageSettings.uiLocale),

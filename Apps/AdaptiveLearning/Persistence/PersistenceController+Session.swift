@@ -44,7 +44,11 @@ extension PersistenceController {
     }
   }
 
-  func startSession(packID: String, revision: Int) async {
+  func startSession(
+    packID: String,
+    revision: Int,
+    depth: TodaySessionDepth? = nil
+  ) async {
     guard let repository, state == .ready, !isSessionWorking else { return }
     guard sessionRuntime == nil else {
       sessionNotice = .actionBlocked
@@ -64,7 +68,7 @@ extension PersistenceController {
         throw SessionControllerError.unavailablePack
       }
 
-      let plannedItemIDs = document.units.flatMap { unit in
+      let availableItemIDs = document.units.flatMap { unit in
         unit.items.map { item in
           LearningPackStableIdentifier.uuid(
             packID: pack.packID,
@@ -74,6 +78,10 @@ extension PersistenceController {
           )
         }
       }
+      let plannedItemCount =
+        depth?.plannedItemCount(availableItemCount: availableItemIDs.count)
+        ?? availableItemIDs.count
+      let plannedItemIDs = Array(availableItemIDs.prefix(plannedItemCount))
       guard !plannedItemIDs.isEmpty else { throw SessionEngineError.noItems }
 
       var items: [MemoryItem] = []
@@ -111,7 +119,8 @@ extension PersistenceController {
         checkpointSequence: 1,
         updatedAt: now,
         packID: pack.packID,
-        packRevision: pack.revision
+        packRevision: pack.revision,
+        sessionDepth: depth
       )
       let context = SessionLearningContext(
         packTitle: pack.title,
@@ -127,6 +136,7 @@ extension PersistenceController {
       try await repository.saveSessionCheckpoint(record, events: [], reviewStates: [])
       writeGeneration = try await repository.writeGeneration()
       sessionRuntime = runtime
+      await reloadToday()
     } catch SessionControllerError.unavailablePack {
       sessionNotice = .unavailablePack
     } catch {
@@ -151,6 +161,7 @@ extension PersistenceController {
       )
       writeGeneration = try await repository.writeGeneration()
       sessionRuntime = next
+      await reloadToday()
       if next.record.status == .completed || next.record.status == .abandoned {
         pendingSessionDraft = nil
         sessionDraftSaveTask?.cancel()

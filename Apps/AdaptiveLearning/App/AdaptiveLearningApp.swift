@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 @main
 struct AdaptiveLearningApp: App {
@@ -30,11 +31,17 @@ struct AdaptiveLearningApp: App {
       .environmentObject(lockController)
       .environment(\.locale, languageSettings.uiLocale.locale)
       .environment(\.layoutDirection, languageSettings.uiLocale.layoutDirection)
-      .task {
-        await persistenceController.prepareIfNeeded(
-          languageSettings: languageSettings,
-          securitySettings: securitySettings
+      .onChange(of: lockController.state, initial: true) { _, state in
+        guard state == .unlocked else { return }
+        preparePersistence()
+      }
+      .onReceive(
+        NotificationCenter.default.publisher(
+          for: UIApplication.protectedDataDidBecomeAvailableNotification
         )
+      ) { _ in
+        guard lockController.state == .unlocked else { return }
+        preparePersistence()
       }
       .onChange(of: languageSettings.uiLocale) { _, _ in
         persistCurrentSettings()
@@ -102,6 +109,15 @@ struct AdaptiveLearningApp: App {
   private func persistCurrentSettings() {
     Task {
       await persistenceController.persistCurrentSettings(
+        languageSettings: languageSettings,
+        securitySettings: securitySettings
+      )
+    }
+  }
+
+  private func preparePersistence() {
+    Task {
+      await persistenceController.prepareIfNeeded(
         languageSettings: languageSettings,
         securitySettings: securitySettings
       )

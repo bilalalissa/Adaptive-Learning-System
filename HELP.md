@@ -2,6 +2,24 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
+## Approved Phase 08
+
+The approved Phase 08 adds a real **Today** surface. Its seven-day path uses six explicit states: complete, partial, planned rest, deferred, recovery, and upcoming. Only a completed guided session marks meaningful completion; opening the app does not. A missed day becomes a calm recovery state and never erases progress or creates a debt.
+
+When a session is active or paused, Today shows the exact day, session, step, and item location and replaces all session-start choices with one dominant **Continue exactly where you stopped** action. Selecting it resumes a paused session and opens the existing encrypted checkpoint in one tap without changing the item, step, draft, content language, or answer-reveal boundary.
+
+When no session is resumable, Today offers exactly three primary choices:
+
+- **Micro:** one item, approximately 3 minutes.
+- **Normal:** up to three items, approximately 10 minutes.
+- **Deep:** every item in the selected LearningPack revision, approximately 20 minutes.
+
+These are transparent size choices, not adaptive scheduling. If more than one pack exists, select the pack from the secondary menu before choosing a depth. Multiple sessions may be completed sequentially on the same day, while the secure one-active-session checkpoint invariant remains unchanged.
+
+Use **Day options** to mark today as planned rest or deferred without penalty, and use the same menu to return to learning. The choice is stored in the encrypted settings record and survives relaunch. Completing a real session shows calm encouragement; rest, deferral, recovery, app launch, or navigation alone never fabricates completion.
+
+If Settings reports that an existing encrypted store cannot be opened, **Retry protected storage** is safe and does not alter it. Only the separately confirmed **Archive unreadable store and start fresh** action moves the complete protected-data directory into a protected recovery archive and creates an empty active store. It does not delete the archive, but its records remain unavailable unless the matching former key can later be recovered. Re-import a LearningPack only after Settings reports **Encrypted SQLite ready**.
+
 ## Approved Phase 07
 
 Phases 00 through 07 are approved and published. Phase 07 adds the complete offline guided session. It checkpoints every accepted transition and each in-progress text draft into the encrypted local store, then resumes at the exact item, step, and draft after auto-lock or force-close. Software-keyboard edits count as user activity. The reference answer is unavailable until both a typed attempt and a confidence rating are saved. Adaptive scheduling remains Phase 09 work; Phase 07 uses an explicit fixed handoff of 1, 3, or 7 days based on self-assessment.

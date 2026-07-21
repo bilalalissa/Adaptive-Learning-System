@@ -96,6 +96,7 @@ final class AdaptiveLearningUITests: XCTestCase {
       arguments: [
         "--ui-testing-authentication-succeeds",
         "--ui-testing-disable-auto-unlock",
+        "--reset-persistence-store",
       ]
     )
     XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
@@ -103,6 +104,10 @@ final class AdaptiveLearningUITests: XCTestCase {
     XCTAssertTrue(app.staticTexts["app.name"].waitForExistence(timeout: 5))
 
     tabButton(in: app, label: "Settings").tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "settings.persistenceReady")
+        .waitForExistence(timeout: 5)
+    )
     app.buttons["settings.lockNow"].tap()
     XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
     XCTAssertFalse(app.navigationBars["Settings"].exists)
@@ -369,6 +374,79 @@ final class AdaptiveLearningUITests: XCTestCase {
     XCTAssertTrue(
       identifiedElement(in: app, identifier: "session.completed").waitForExistence(timeout: 5)
     )
+  }
+
+  func testTodayOffersThreeDepthsAndOneTapResumesExactPosition() {
+    let app = launchResetApp()
+    XCTAssertTrue(
+      app.buttons["today.primaryAction.import"].waitForExistence(timeout: 5)
+    )
+
+    tabButton(in: app, label: "Library").tap()
+    importSyntheticPack("english", in: app)
+    tabButton(in: app, label: "Today").tap()
+
+    XCTAssertTrue(identifiedElement(in: app, identifier: "today.week").waitForExistence(timeout: 5))
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "today.sessionChoices")
+        .waitForExistence(timeout: 5)
+    )
+    let microAction = identifiedElement(in: app, identifier: "today.primaryAction.micro")
+    scrollToElement(microAction, in: app)
+    XCTAssertTrue(microAction.waitForExistence(timeout: 5))
+    XCTAssertEqual(
+      app.descendants(matching: .any)
+        .matching(NSPredicate(format: "identifier BEGINSWITH 'today.primaryAction.'")).count,
+      3
+    )
+
+    microAction.tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.prepare")
+        .waitForExistence(timeout: 5)
+    )
+    XCTAssertTrue(app.staticTexts["Item 1 of 1"].exists)
+    app.buttons["session.begin"].tap()
+    app.buttons["session.activation.continue"].tap()
+    app.buttons["session.learning.continue"].tap()
+
+    let attempt = identifiedElement(in: app, identifier: "session.step.attempt")
+    XCTAssertTrue(attempt.waitForExistence(timeout: 5))
+    let editor = app.textViews["session.answer.editor"]
+    XCTAssertTrue(editor.waitForExistence(timeout: 5))
+    editor.tap()
+    let draft = "Today exact-position draft"
+    editor.typeText(draft)
+    let draftSaveExpectation = expectation(description: "Today draft checkpoint")
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+      draftSaveExpectation.fulfill()
+    }
+    wait(for: [draftSaveExpectation], timeout: 2)
+    app.buttons["session.pause"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.paused").waitForExistence(timeout: 5)
+    )
+
+    tabButton(in: app, label: "Today").tap()
+    let dayProgress = identifiedElement(in: app, identifier: "today.progress.day")
+    scrollToElement(dayProgress, in: app)
+    XCTAssertTrue(dayProgress.waitForExistence(timeout: 5))
+    XCTAssertTrue(identifiedElement(in: app, identifier: "today.progress.session").exists)
+    XCTAssertTrue(identifiedElement(in: app, identifier: "today.progress.step").exists)
+    XCTAssertTrue(identifiedElement(in: app, identifier: "today.progress.item").exists)
+    XCTAssertEqual(
+      app.descendants(matching: .any)
+        .matching(NSPredicate(format: "identifier BEGINSWITH 'today.primaryAction.'")).count,
+      1
+    )
+
+    let continueAction = identifiedElement(in: app, identifier: "today.primaryAction.continue")
+    scrollToElement(continueAction, in: app)
+    XCTAssertTrue(continueAction.waitForExistence(timeout: 5))
+    continueAction.tap()
+    XCTAssertTrue(attempt.waitForExistence(timeout: 5))
+    XCTAssertEqual(app.textViews["session.answer.editor"].value as? String, draft)
+    XCTAssertFalse(identifiedElement(in: app, identifier: "session.answer.reference").exists)
   }
 
   private func launchResetApp() -> XCUIApplication {
