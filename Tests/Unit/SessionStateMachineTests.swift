@@ -1,0 +1,467 @@
+import Foundation
+import XCTest
+
+@testable import AdaptiveLearning
+
+final class SessionStateMachineTests: XCTestCase {
+  func testLifecycleVocabularyCoversTheProductFlowAndTerminalStates() {
+    XCTAssertEqual(
+      SessionLifecycleState.allCases,
+      [
+        .idle, .preparing, .activation, .learning, .recall, .confidence, .feedback,
+        .correction, .transfer, .scheduling, .closeout, .completed, .paused, .abandoned,
+      ]
+    )
+  }
+
+  func testFullTwoItemFlowTraversesEveryRequiredTransitionAndCompletes() throws {
+    var runtime = try makeRuntime(itemCount: 2)
+    XCTAssertEqual(runtime.lifecycleState, .preparing)
+
+    try apply(.begin, to: &runtime, second: 1)
+    XCTAssertEqual(runtime.record.currentStep, .activation)
+    XCTAssertEqual(runtime.lifecycleState, .activation)
+    try apply(.submitActivation("Prior knowledge"), to: &runtime, second: 2)
+    XCTAssertEqual(runtime.record.currentStep, .learning)
+    try apply(.continueLearning, to: &runtime, second: 3)
+    XCTAssertEqual(runtime.record.currentStep, .attempt)
+    XCTAssertEqual(runtime.lifecycleState, .recall)
+    XCTAssertNil(runtime.referenceAnswer)
+
+    try apply(.submitAnswer("My recalled answer"), to: &runtime, second: 4)
+    XCTAssertEqual(runtime.record.currentStep, .confidence)
+    XCTAssertNil(runtime.referenceAnswer)
+    try apply(.submitConfidence(75), to: &runtime, second: 5)
+    XCTAssertEqual(runtime.record.currentStep, .feedback)
+    XCTAssertEqual(runtime.lifecycleState, .feedback)
+    XCTAssertEqual(runtime.referenceAnswer, "Reference answer 1")
+    try apply(.submitSelfAssessment(.partial), to: &runtime, second: 6)
+    XCTAssertEqual(runtime.record.currentStep, .correct)
+    try apply(.submitCorrection("Corrected response"), to: &runtime, second: 7)
+    XCTAssertEqual(runtime.record.currentStep, .transfer)
+    try apply(.submitTransfer("A transfer example"), to: &runtime, second: 8)
+    XCTAssertEqual(runtime.record.currentStep, .scheduling)
+    XCTAssertEqual(runtime.lifecycleState, .scheduling)
+    XCTAssertEqual(runtime.currentEvent?.scheduledIntervalDays, 3)
+    try apply(.advance, to: &runtime, second: 9)
+
+    XCTAssertEqual(runtime.record.currentItemIndex, 1)
+    XCTAssertEqual(runtime.record.currentStep, .attempt)
+    XCTAssertNil(runtime.referenceAnswer)
+    try apply(.skip, to: &runtime, second: 10)
+    XCTAssertEqual(runtime.record.currentStep, .close)
+    XCTAssertEqual(runtime.lifecycleState, .closeout)
+    XCTAssertNil(runtime.referenceAnswer)
+    try apply(.finish, to: &runtime, second: 11)
+
+    XCTAssertEqual(runtime.record.status, .completed)
+    XCTAssertEqual(runtime.lifecycleState, .completed)
+    XCTAssertNotNil(runtime.record.completedAt)
+    XCTAssertEqual(runtime.record.checkpointSequence, 11)
+    XCTAssertEqual(runtime.allEvents.count, 2)
+    XCTAssertEqual(runtime.allReviewStates.count, 2)
+    XCTAssertEqual(runtime.allEvents[0].score, 0.5)
+    XCTAssertEqual(runtime.allEvents[1].scheduledIntervalDays, 1)
+    XCTAssertNotNil(runtime.allEvents[1].skippedAt)
+    XCTAssertFalse(runtime.allEvents[1].behavior.wasAnswerRevealed)
+  }
+
+  func testReferenceAnswerCannotAppearBeforeAttemptAndConfidence() throws {
+    var runtime = try makeRuntime()
+    XCTAssertNil(runtime.referenceAnswer)
+    try apply(.begin, to: &runtime, second: 1)
+    XCTAssertNil(runtime.referenceAnswer)
+    try apply(.submitActivation(""), to: &runtime, second: 2)
+    XCTAssertNil(runtime.referenceAnswer)
+    try apply(.continueLearning, to: &runtime, second: 3)
+    XCTAssertNil(runtime.referenceAnswer)
+    try apply(.submitAnswer("Attempt"), to: &runtime, second: 4)
+    XCTAssertNil(runtime.referenceAnswer)
+
+    try apply(.submitConfidence(50), to: &runtime, second: 5)
+
+    XCTAssertEqual(runtime.referenceAnswer, "Reference answer 1")
+  }
+
+  func testEncryptedDraftFieldsCheckpointWithoutAdvancingTheSession() throws {
+    var runtime = try makeRuntime()
+    let itemID = try XCTUnwrap(runtime.currentItem?.id)
+    try apply(.begin, to: &runtime, second: 1)
+
+    try applyDraft(.activation, text: "Partial prior knowledge", to: &runtime, second: 2)
+    XCTAssertEqual(runtime.record.currentStep, .activation)
+    XCTAssertEqual(runtime.record.activationText, "Partial prior knowledge")
+    runtime = try recovered(runtime)
+    XCTAssertEqual(runtime.record.activationText, "Partial prior knowledge")
+
+    try apply(.submitActivation("Partial prior knowledge"), to: &runtime, second: 3)
+    try apply(.continueLearning, to: &runtime, second: 4)
+    try applyDraft(.answer, text: "Unsubmitted partial answer", to: &runtime, second: 5)
+    XCTAssertEqual(runtime.record.currentStep, .attempt)
+    XCTAssertEqual(runtime.currentEvent?.answerText, "Unsubmitted partial answer")
+    XCTAssertNil(runtime.referenceAnswer)
+    runtime = try recovered(runtime)
+    XCTAssertEqual(runtime.record.currentStep, .attempt)
+    XCTAssertEqual(runtime.currentEvent?.answerText, "Unsubmitted partial answer")
+
+    try apply(.submitAnswer("Unsubmitted partial answer"), to: &runtime, second: 6)
+    try apply(.submitConfidence(50), to: &runtime, second: 7)
+    try apply(.submitSelfAssessment(.partial), to: &runtime, second: 8)
+    try applyDraft(.correction, text: "Unsubmitted correction", to: &runtime, second: 9)
+    XCTAssertEqual(runtime.record.currentStep, .correct)
+    runtime = try recovered(runtime)
+    XCTAssertEqual(runtime.currentEvent?.correctionText, "Unsubmitted correction")
+
+    try apply(.submitCorrection("Unsubmitted correction"), to: &runtime, second: 10)
+    try applyDraft(.transfer, text: "Unsubmitted transfer", to: &runtime, second: 11)
+    XCTAssertEqual(runtime.record.currentStep, .transfer)
+    runtime = try recovered(runtime)
+    XCTAssertEqual(runtime.currentEvent?.transferText, "Unsubmitted transfer")
+    XCTAssertEqual(runtime.currentItem?.id, itemID)
+  }
+
+  func testDraftForAnotherItemOrSessionIsRejected() throws {
+    var runtime = try makeRuntimeAtAttempt()
+    let itemID = try XCTUnwrap(runtime.currentItem?.id)
+
+    XCTAssertThrowsError(
+      try runtime.applyDraft(
+        SessionDraftUpdate(
+          sessionID: UUID(),
+          itemID: itemID,
+          field: .answer,
+          text: "Wrong session"
+        ),
+        at: date(4),
+        resumeToken: token(4)
+      )
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .invalidItemPlan)
+    }
+    XCTAssertThrowsError(
+      try runtime.applyDraft(
+        SessionDraftUpdate(
+          sessionID: runtime.record.id,
+          itemID: UUID(),
+          field: .answer,
+          text: "Wrong item"
+        ),
+        at: date(5),
+        resumeToken: token(5)
+      )
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .invalidItemPlan)
+    }
+    XCTAssertNil(runtime.currentEvent?.answerText)
+  }
+
+  func testConfidenceRequiresAttemptAndValidRange() throws {
+    var runtime = try makeRuntimeAtAttempt()
+
+    XCTAssertThrowsError(
+      try runtime.apply(.submitConfidence(50), at: date(4), resumeToken: token(4))
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .invalidStep)
+    }
+    XCTAssertThrowsError(
+      try runtime.apply(.submitAnswer("   "), at: date(4), resumeToken: token(4))
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .responseRequired)
+    }
+
+    try apply(.submitAnswer("Attempt"), to: &runtime, second: 4)
+    XCTAssertThrowsError(
+      try runtime.apply(.submitConfidence(101), at: date(5), resumeToken: token(5))
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .invalidConfidence)
+    }
+    XCTAssertNil(runtime.referenceAnswer)
+  }
+
+  func testPreviousNeverCrossesTheRevealBoundary() throws {
+    var runtime = try makeRuntimeAtAttempt()
+    try apply(.submitAnswer("First draft"), to: &runtime, second: 4)
+    try apply(.previous, to: &runtime, second: 5)
+    XCTAssertEqual(runtime.record.currentStep, .attempt)
+    XCTAssertNil(runtime.referenceAnswer)
+
+    try apply(.submitAnswer("Second draft"), to: &runtime, second: 6)
+    try apply(.submitConfidence(80), to: &runtime, second: 7)
+    XCTAssertThrowsError(
+      try runtime.apply(.previous, at: date(8), resumeToken: token(8))
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .invalidStep)
+    }
+    XCTAssertEqual(runtime.record.currentStep, .feedback)
+    XCTAssertEqual(runtime.referenceAnswer, "Reference answer 1")
+  }
+
+  func testPauseAndResumeKeepExactItemAndStep() throws {
+    var runtime = try makeRuntimeAtAttempt()
+    try apply(.submitAnswer("Attempt"), to: &runtime, second: 4)
+    let itemIndex = runtime.record.currentItemIndex
+    let step = runtime.record.currentStep
+
+    try apply(.pause, to: &runtime, second: 5)
+    XCTAssertEqual(runtime.record.status, .paused)
+    XCTAssertEqual(runtime.record.currentItemIndex, itemIndex)
+    XCTAssertEqual(runtime.record.currentStep, step)
+    XCTAssertThrowsError(
+      try runtime.apply(.submitConfidence(50), at: date(6), resumeToken: token(6))
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .invalidStatus)
+    }
+
+    try apply(.resume, to: &runtime, second: 7)
+    XCTAssertEqual(runtime.record.status, .active)
+    XCTAssertEqual(runtime.record.currentItemIndex, itemIndex)
+    XCTAssertEqual(runtime.record.currentStep, step)
+    XCTAssertNil(runtime.referenceAnswer)
+  }
+
+  func testSkipSchedulesWithoutRevealingOrInventingAnAnswer() throws {
+    var runtime = try makeRuntimeAtAttempt()
+    let skippedAt = date(4)
+
+    try runtime.apply(.skip, at: skippedAt, resumeToken: token(4))
+
+    XCTAssertEqual(runtime.record.currentStep, .close)
+    let event = try XCTUnwrap(runtime.allEvents.first)
+    XCTAssertNil(event.answerText)
+    XCTAssertNil(event.confidenceBeforeFeedback)
+    XCTAssertFalse(event.behavior.wasAnswerRevealed)
+    XCTAssertEqual(event.skippedAt, skippedAt)
+    XCTAssertEqual(event.scheduledIntervalDays, 1)
+    XCTAssertEqual(event.scheduledReviewAt, skippedAt.addingTimeInterval(86_400))
+  }
+
+  func testFixedSchedulingHandoffIsExplainableForEveryAssessment() throws {
+    let expectations: [(SessionSelfAssessment, Int, Double)] = [
+      (.incorrect, 1, 0),
+      (.partial, 3, 0.5),
+      (.correct, 7, 1),
+    ]
+
+    for (assessment, days, score) in expectations {
+      var runtime = try makeRuntimeAtAttempt()
+      try apply(.submitAnswer("Attempt"), to: &runtime, second: 4)
+      try apply(.submitConfidence(60), to: &runtime, second: 5)
+      try apply(.submitSelfAssessment(assessment), to: &runtime, second: 6)
+      try apply(.submitCorrection("Correction"), to: &runtime, second: 7)
+      try apply(.submitTransfer("Transfer"), to: &runtime, second: 8)
+
+      XCTAssertEqual(runtime.currentEvent?.scheduledIntervalDays, days)
+      XCTAssertEqual(runtime.currentEvent?.score, score)
+      XCTAssertEqual(runtime.allReviewStates.first?.intervalDays, days)
+      XCTAssertEqual(runtime.allReviewStates.first?.lapseCount, assessment == .incorrect ? 1 : 0)
+    }
+  }
+
+  func testNewSessionBuildsOnExistingReviewHistory() throws {
+    let base = try makeRuntime()
+    let item = try XCTUnwrap(base.currentItem)
+    let priorReview = ReviewState(
+      memoryItemID: item.id,
+      dueAt: date(-10),
+      intervalDays: 2,
+      lapseCount: 4,
+      lastPracticeEventID: UUID(),
+      updatedAt: date(-10)
+    )
+    var runtime = try SessionRuntimeState(
+      record: base.record,
+      items: base.items,
+      reviewStates: [priorReview],
+      context: base.context
+    )
+    try apply(.begin, to: &runtime, second: 1)
+    try apply(.submitActivation(""), to: &runtime, second: 2)
+    try apply(.continueLearning, to: &runtime, second: 3)
+    try apply(.submitAnswer("Attempt"), to: &runtime, second: 4)
+    try apply(.submitConfidence(60), to: &runtime, second: 5)
+    try apply(.submitSelfAssessment(.incorrect), to: &runtime, second: 6)
+    try apply(.submitCorrection("Correction"), to: &runtime, second: 7)
+    try apply(.submitTransfer("Transfer"), to: &runtime, second: 8)
+
+    XCTAssertEqual(runtime.allReviewStates.first?.lapseCount, 5)
+  }
+
+  func testCorrectionAndTransferAreRequiredBeforeScheduling() throws {
+    var runtime = try makeRuntimeAtAttempt()
+    try apply(.submitAnswer("Attempt"), to: &runtime, second: 4)
+    try apply(.submitConfidence(60), to: &runtime, second: 5)
+    try apply(.submitSelfAssessment(.correct), to: &runtime, second: 6)
+
+    XCTAssertThrowsError(
+      try runtime.apply(.submitCorrection(" "), at: date(7), resumeToken: token(7))
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .correctionRequired)
+    }
+    try apply(.submitCorrection("Correction"), to: &runtime, second: 8)
+    XCTAssertThrowsError(
+      try runtime.apply(.submitTransfer(""), at: date(9), resumeToken: token(9))
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .transferRequired)
+    }
+    XCTAssertEqual(runtime.record.currentStep, .transfer)
+    XCTAssertTrue(runtime.allReviewStates.isEmpty)
+  }
+
+  func testReschedulingTheSameEventDoesNotDoubleCountAndAssessmentChangesReconcileLapses()
+    throws
+  {
+    var runtime = try makeRuntimeAtAttempt()
+    try apply(.submitAnswer("Attempt"), to: &runtime, second: 4)
+    try apply(.submitConfidence(60), to: &runtime, second: 5)
+    try apply(.submitSelfAssessment(.incorrect), to: &runtime, second: 6)
+    try apply(.submitCorrection("Correction"), to: &runtime, second: 7)
+    try apply(.submitTransfer("Transfer"), to: &runtime, second: 8)
+    XCTAssertEqual(runtime.allReviewStates.first?.lapseCount, 1)
+
+    try apply(.previous, to: &runtime, second: 9)
+    try apply(.submitTransfer("Updated transfer"), to: &runtime, second: 10)
+    XCTAssertEqual(runtime.allReviewStates.first?.lapseCount, 1)
+
+    try apply(.previous, to: &runtime, second: 11)
+    try apply(.previous, to: &runtime, second: 12)
+    try apply(.previous, to: &runtime, second: 13)
+    try apply(.submitSelfAssessment(.correct), to: &runtime, second: 14)
+    try apply(.submitCorrection("Updated correction"), to: &runtime, second: 15)
+    try apply(.submitTransfer("Updated transfer"), to: &runtime, second: 16)
+
+    XCTAssertEqual(runtime.allReviewStates.first?.lapseCount, 0)
+    XCTAssertEqual(runtime.currentEvent?.scheduledIntervalDays, 7)
+  }
+
+  func testRecoveryRejectsRevealedAnswerWithoutAttemptAndConfidence() throws {
+    let base = try makeRuntimeAtAttempt()
+    let item = try XCTUnwrap(base.currentItem)
+    let invalidEvent = PracticeEvent(
+      sessionID: base.record.id,
+      memoryItemID: item.id,
+      occurredAt: date(3),
+      behavior: PracticeBehaviorMetadata(
+        inputMode: .keyboard,
+        responseLatencyMilliseconds: 0,
+        wasAnswerRevealed: true
+      )
+    )
+    var record = base.record
+    record.currentStep = .feedback
+
+    XCTAssertThrowsError(
+      try SessionRuntimeState(
+        record: record,
+        items: base.items,
+        events: [invalidEvent],
+        context: base.context
+      )
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .invalidRecoveredState)
+    }
+  }
+
+  func testAbandonIsTerminalAndPreservesCompletedWork() throws {
+    var runtime = try makeRuntimeAtAttempt()
+    try apply(.submitAnswer("Attempt"), to: &runtime, second: 4)
+    try apply(.abandon, to: &runtime, second: 5)
+
+    XCTAssertEqual(runtime.record.status, .abandoned)
+    XCTAssertEqual(runtime.currentEvent?.answerText, "Attempt")
+    XCTAssertNil(runtime.referenceAnswer)
+    XCTAssertThrowsError(
+      try runtime.apply(.resume, at: date(6), resumeToken: token(6))
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .invalidStatus)
+    }
+  }
+
+  private func makeRuntimeAtAttempt() throws -> SessionRuntimeState {
+    var runtime = try makeRuntime()
+    try apply(.begin, to: &runtime, second: 1)
+    try apply(.submitActivation(""), to: &runtime, second: 2)
+    try apply(.continueLearning, to: &runtime, second: 3)
+    return runtime
+  }
+
+  private func makeRuntime(itemCount: Int = 1) throws -> SessionRuntimeState {
+    let unitID = UUID(uuidString: "10000000-0000-0000-0000-000000000001")!
+    let items = (1...itemCount).map { index in
+      MemoryItem(
+        id: UUID(uuidString: String(format: "20000000-0000-0000-0000-%012d", index))!,
+        unitID: unitID,
+        prompt: "Prompt \(index)",
+        answer: "Reference answer \(index)",
+        importance: 0.5,
+        updatedAt: date(0)
+      )
+    }
+    let record = SessionRecord(
+      id: UUID(uuidString: "30000000-0000-0000-0000-000000000001")!,
+      profileID: UUID(uuidString: "40000000-0000-0000-0000-000000000001")!,
+      plannedItemIDs: items.map(\.id),
+      currentStep: .prepare,
+      status: .active,
+      startedAt: date(0),
+      resumeToken: token(0),
+      checkpointSequence: 0,
+      updatedAt: date(0),
+      packID: "phase07-pack",
+      packRevision: 1
+    )
+    return try SessionRuntimeState(
+      record: record,
+      items: items,
+      context: SessionLearningContext(
+        packTitle: "Phase 07 pack",
+        learningGoal: "Exercise every transition",
+        unitSummaries: ["A concise learning summary"]
+      )
+    )
+  }
+
+  private func apply(
+    _ action: SessionAction,
+    to runtime: inout SessionRuntimeState,
+    second: Int
+  ) throws {
+    try runtime.apply(action, at: date(second), resumeToken: token(second))
+  }
+
+  private func applyDraft(
+    _ field: SessionDraftUpdate.Field,
+    text: String,
+    to runtime: inout SessionRuntimeState,
+    second: Int
+  ) throws {
+    let itemID = try XCTUnwrap(runtime.currentItem?.id)
+    try runtime.applyDraft(
+      SessionDraftUpdate(
+        sessionID: runtime.record.id,
+        itemID: itemID,
+        field: field,
+        text: text
+      ),
+      at: date(second),
+      resumeToken: token(second)
+    )
+  }
+
+  private func recovered(_ runtime: SessionRuntimeState) throws -> SessionRuntimeState {
+    try SessionRuntimeState(
+      record: runtime.record,
+      items: runtime.items,
+      events: runtime.allEvents,
+      reviewStates: runtime.allReviewStates,
+      context: runtime.context
+    )
+  }
+
+  private func date(_ second: Int) -> Date {
+    Date(timeIntervalSince1970: 1_800_000_000 + Double(second))
+  }
+
+  private func token(_ second: Int) -> UUID {
+    UUID(uuidString: String(format: "50000000-0000-0000-0000-%012d", second + 1))!
+  }
+}

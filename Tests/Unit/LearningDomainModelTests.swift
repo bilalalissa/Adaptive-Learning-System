@@ -1,0 +1,117 @@
+import Foundation
+import XCTest
+
+@testable import AdaptiveLearning
+
+final class LearningDomainModelTests: XCTestCase {
+  func testRequiredDomainModelsRoundTripWithoutLosingSyntheticData() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+    let encoder = JSONEncoder()
+    let decoder = JSONDecoder()
+
+    XCTAssertEqual(
+      try decoder.decode(UserProfile.self, from: encoder.encode(fixtures.profile)), fixtures.profile
+    )
+    XCTAssertEqual(
+      try decoder.decode(LearningPack.self, from: encoder.encode(fixtures.pack)), fixtures.pack)
+    XCTAssertEqual(
+      try decoder.decode(LearningUnit.self, from: encoder.encode(fixtures.unit)), fixtures.unit)
+    XCTAssertEqual(
+      try decoder.decode(MemoryItem.self, from: encoder.encode(fixtures.item)), fixtures.item)
+    XCTAssertEqual(
+      try decoder.decode(SessionRecord.self, from: encoder.encode(fixtures.session)),
+      fixtures.session)
+    XCTAssertEqual(
+      try decoder.decode(PracticeEvent.self, from: encoder.encode(fixtures.event)), fixtures.event)
+    XCTAssertEqual(
+      try decoder.decode(ReviewState.self, from: encoder.encode(fixtures.review)), fixtures.review)
+    XCTAssertEqual(
+      try decoder.decode(InkArtifact.self, from: encoder.encode(fixtures.ink)), fixtures.ink)
+    XCTAssertEqual(
+      try decoder.decode(AppSettings.self, from: encoder.encode(fixtures.settings)),
+      fixtures.settings)
+  }
+
+  func testBehaviorMetadataCannotContainAnswerText() throws {
+    let event = Phase05SyntheticFixtures.make().event
+    let behaviorData = try JSONEncoder().encode(event.behavior)
+    let behaviorJSON = try XCTUnwrap(String(data: behaviorData, encoding: .utf8))
+    let behaviorObject = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: behaviorData) as? [String: Any]
+    )
+
+    XCTAssertNil(behaviorObject["answerText"])
+    XCTAssertFalse(behaviorJSON.contains("SYNTHETIC_PRACTICE_ANSWER_SENTINEL"))
+    XCTAssertEqual(event.answerText, "SYNTHETIC_PRACTICE_ANSWER_SENTINEL")
+  }
+
+  func testDomainInvariantsRejectInvalidAdaptiveState() {
+    var item = Phase05SyntheticFixtures.make().item
+    item.importance = 1.1
+    XCTAssertThrowsError(try item.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidImportance)
+    }
+
+    var settings = Phase05SyntheticFixtures.make().settings
+    settings.dailyStudyLimitMinutes = 0
+    XCTAssertThrowsError(try settings.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidStudyLimit)
+    }
+  }
+
+  func testPhaseFiveLearningPackPayloadDecodesWithoutPhaseSixOptionalFields() throws {
+    let original = Phase05SyntheticFixtures.make().pack
+    let encoded = try JSONEncoder().encode(original)
+    var object = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: encoded) as? [String: Any]
+    )
+    object.removeValue(forKey: "importedDocument")
+    object.removeValue(forKey: "libraryState")
+    let legacyData = try JSONSerialization.data(withJSONObject: object)
+
+    let decoded = try JSONDecoder().decode(LearningPack.self, from: legacyData)
+
+    XCTAssertEqual(decoded.packID, original.packID)
+    XCTAssertEqual(decoded.revision, original.revision)
+    XCTAssertNil(decoded.importedDocument)
+    XCTAssertNil(decoded.libraryState)
+  }
+
+  func testPhaseFiveSessionPayloadsDecodeWithoutPhaseSevenOptionalFields() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+
+    let sessionData = try removing(
+      keys: ["packID", "packRevision", "activationText"],
+      from: JSONEncoder().encode(fixtures.session)
+    )
+    let eventData = try removing(
+      keys: [
+        "selfAssessment", "correctionText", "transferText", "scheduledIntervalDays",
+        "scheduledReviewAt", "skippedAt",
+      ],
+      from: JSONEncoder().encode(fixtures.event)
+    )
+
+    let session = try JSONDecoder().decode(SessionRecord.self, from: sessionData)
+    let event = try JSONDecoder().decode(PracticeEvent.self, from: eventData)
+    XCTAssertEqual(session.id, fixtures.session.id)
+    XCTAssertNil(session.packID)
+    XCTAssertNil(session.packRevision)
+    XCTAssertNil(session.activationText)
+    XCTAssertEqual(event.id, fixtures.event.id)
+    XCTAssertNil(event.selfAssessment)
+    XCTAssertNil(event.correctionText)
+    XCTAssertNil(event.transferText)
+    XCTAssertNil(event.scheduledIntervalDays)
+    XCTAssertNil(event.scheduledReviewAt)
+    XCTAssertNil(event.skippedAt)
+  }
+
+  private func removing(keys: [String], from data: Data) throws -> Data {
+    var object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    for key in keys {
+      object.removeValue(forKey: key)
+    }
+    return try JSONSerialization.data(withJSONObject: object)
+  }
+}

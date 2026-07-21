@@ -6,6 +6,56 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 07 — 2026-07-20
+
+- Added the Phase 07 guided session state machine: preparation, activation, learning, recall,
+  pre-feedback confidence, feedback, self-assessment, correction, transfer, fixed scheduling
+  handoff, and closeout.
+- Added strict attempt-before-reveal enforcement, pause/resume, previous, skip, abandon, and
+  exact item/transition recovery after force-close.
+- Added atomic encrypted checkpoints containing the session, typed practice event, and review
+  state after every accepted transition; invalid or inconsistent recovery state fails closed.
+- Added encrypted in-progress draft checkpoints for activation, recall, correction, and transfer
+  text so an auto-lock or force-close does not discard unsubmitted writing. Software-keyboard
+  edits now count as activity for the bounded inactivity timer.
+- Added a bilingual one-task-per-screen Session interface with a persistent item/step location
+  indicator, independent content/answer direction, the native top destination control only,
+  and non-overlapping in-content previous/skip controls.
+- Labeled Phase 07 feedback as manual comparison and self-assessment so it cannot be mistaken
+  for semantic grading; structured intelligent assessment remains explicitly assigned to Phase 13.
+- Added exhaustive state-machine, encrypted repository reopen, rollback, compatibility, and
+  focused end-to-end UI coverage. Phase 09 remains responsible for adaptive scheduling; Phase 07
+  uses the documented fixed 1/3/7-day handoff.
+
+## Phase 06 — 2026-07-20
+
+- Added the strict public `LearningPack` v1 JSON Schema and canonical SHA-256 checksum contract.
+- Added Files/Share and manual-paste import paths with a pre-write preview and repairable schema, size, checksum, evidence, and revision-conflict errors.
+- Added atomic encrypted import, exact-duplicate no-op behavior, immutable revision history, and deterministic per-revision unit/item identifiers so prior attempts remain linked.
+- Added a bilingual Library with learning-state badges, unit/source/evidence inspection, links, and revision history.
+- Added fixed English, Arabic, mixed, newer-revision, and corrupted synthetic fixtures plus contract, repository, privacy, and end-to-end UI coverage.
+- Built, signed, installed, launched, and manually accepted the candidate on the real iPad after English, Arabic, mixed-direction, duplicate, revision-history, corrupted-pack, Files import, and force-close persistence checks passed.
+
+## Phase 05 — 2026-07-20
+
+- Added validated, codable domain models and repository contracts for `UserProfile`, `LearningPack`, `LearningUnit`, `MemoryItem`, `SessionRecord`, `PracticeEvent`, `ReviewState`, `InkArtifact`, and `AppSettings`.
+- Added a normalized, versioned SQLite store with foreign-key integrity, WAL journaling, full synchronous commits, transactional CRUD, and committed-write generations.
+- Protected record payloads with AES-GCM using a separate random 256-bit, device-only, non-synchronizing Keychain key and complete file protection.
+- Added atomic session checkpoints, force-close recovery, completed-session cleanup, protected local snapshot export, forward-only transactional migrations, and failed-step rollback.
+- Kept answer text outside typed behavior metadata and added privacy tests proving synthetic profile, prompt, answer, and ink sentinels are absent from database plaintext.
+- Added a bilingual Settings verification surface that creates, restores, exports, and deletes only fixed synthetic Phase 05 data.
+- Added CRUD, validation, migration, rollback, interruption, corruption, snapshot-key, recovery, Keychain, and force-close/relaunch coverage.
+- Built, signed, installed, and manually accepted the candidate on a real iPad after the developer verified schema 2 readiness, synthetic checkpoint and snapshot creation, unchanged state after force-close/reopen, and complete synthetic-data deletion.
+
+## Phase 04 — 2026-07-19
+
+- Selected the original Memory Mosaic identity after comparing seven design directions, and added iPadOS Light, Dark, and Tinted appearances with a matching accent color.
+- Added complete default, dark-review, and tinted-review macOS AppIcon catalogs for future companion-target use.
+- Added a matching circular Memory Mosaic lock mark to the secure launch experience.
+- Centralized stable SF Symbols for Today, Session, Library, Progress, Settings, Lock, Handwriting, Import, and Export with English and Arabic accessibility copy.
+- Added deterministic SVG production masters, generated-concept provenance, asset licensing notices, and asset-compiler validation coverage.
+- Regenerated and asset-compiler validated the selected production artwork, then built, signed, installed, launched, and manually accepted it on the real iPad across Home Screen, Spotlight, Settings, light/dark/tinted, and lock-screen appearance.
+
 ## Phase 03 — 2026-07-19
 
 - Added Apple device-owner authentication with biometric and system-passcode support, safe retryable errors, and no cloud account.

@@ -13,6 +13,24 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Adaptive Learning System" } }
       }
     },
+    "icon.export" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تصدير" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export" } }
+      }
+    },
+    "icon.handwriting" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الكتابة بخط اليد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Handwriting" } }
+      }
+    },
+    "icon.import" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استيراد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import" } }
+      }
+    },
     "app.offline_status" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "حالة عدم الاتصال: لا حاجة إلى شبكة" } },
@@ -121,6 +139,78 @@
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "معاينة المحتوى المختلط" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Mixed-content preview" } }
+      }
+    },
+    "settings.persistence.checkpoint" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نقطة الحفظ %@ • الحفظ %lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Checkpoint %@ • save %lld" } }
+      }
+    },
+    "settings.persistence.export" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تصدير لقطة اختبار مشفرة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export encrypted test snapshot" } }
+      }
+    },
+    "settings.persistence.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تستخدم أداة التحقق بيانات صناعية فقط لاختبار الحفظ بعد الإغلاق القسري. لا تتضمن بيانات تعلم شخصية." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This verifier uses synthetic data only to test persistence after force-close. It contains no personal learning data." } }
+      }
+    },
+    "settings.persistence.generation" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عمليات الكتابة المعتمدة: %lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Committed writes: %lld" } }
+      }
+    },
+    "settings.persistence.no_checkpoint" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد نقطة حفظ صناعية بعد." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No synthetic checkpoint saved yet." } }
+      }
+    },
+    "settings.persistence.preparing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جارٍ تجهيز التخزين المحلي المحمي…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preparing protected local storage…" } }
+      }
+    },
+    "settings.persistence.ready" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "SQLite المشفر جاهز • المخطط %lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Encrypted SQLite ready • schema %lld" } }
+      }
+    },
+    "settings.persistence.reset" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حذف نقطة الاختبار الصناعية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete synthetic checkpoint" } }
+      }
+    },
+    "settings.persistence.save" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حفظ نقطة اختبار صناعية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save synthetic checkpoint" } }
+      }
+    },
+    "settings.persistence.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الاستمرارية المحلية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Local persistence" } }
+      }
+    },
+    "settings.persistence.snapshot" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لقطة الاختبار: %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Test snapshot: %@" } }
+      }
+    },
+    "settings.persistence.unavailable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التخزين المحلي المحمي غير متاح. لم تُكتب بيانات خاصة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Protected local storage is unavailable. No private data was written." } }
       }
     },
     "settings.ui_language" : {
@@ -241,6 +331,756 @@
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "الوصول الآمن" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Secure access" } }
+      }
+    },
+    "library.cancel" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إلغاء" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }
+      }
+    },
+    "library.detail.evidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الأدلة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Evidence" } }
+      }
+    },
+    "library.detail.goal" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هدف التعلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning goal" } }
+      }
+    },
+    "library.detail.open_source" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "فتح رابط المصدر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open source link" } }
+      }
+    },
+    "library.detail.revisions" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سجل المراجعات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Revision history" } }
+      }
+    },
+    "library.detail.sources" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المصادر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sources" } }
+      }
+    },
+    "library.detail.units" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الوحدات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Units" } }
+      }
+    },
+    "library.empty.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استورد ملف LearningPack JSON من «الملفات» أو الصق حزمة للتحقق منها أولًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import a LearningPack JSON file from Files or paste a pack to validate it first." } }
+      }
+    },
+    "library.empty.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد حزم تعلم بعد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No LearningPacks yet" } }
+      }
+    },
+    "library.error.cannot_read" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذر قراءة الملف" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "File could not be read" } }
+      }
+    },
+    "library.error.checksum" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "البصمة لا تطابق المحتوى" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Checksum does not match" } }
+      }
+    },
+    "library.error.conflict" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعارض في المراجعة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Revision conflict" } }
+      }
+    },
+    "library.error.evidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مرجع دليل غير صالح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Evidence reference is invalid" } }
+      }
+    },
+    "library.error.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذر التحقق من الحزمة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "LearningPack validation failed" } }
+      }
+    },
+    "library.error.too_large" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الملف أكبر من الحد المسموح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "LearningPack is too large" } }
+      }
+    },
+    "library.import.action" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استيراد حزمة تعلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import LearningPack" } }
+      }
+    },
+    "library.import.files" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اختيار JSON من الملفات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose JSON from Files" } }
+      }
+    },
+    "library.import.paste" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لصق JSON يدويًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste JSON manually" } }
+      }
+    },
+    "library.notice.duplicate" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الحزمة موجودة دون تكرار" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Already imported — no duplicate created" } }
+      }
+    },
+    "library.notice.imported" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تم استيراد الحزمة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "LearningPack imported" } }
+      }
+    },
+    "library.pack.counts" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld عناصر • %2$lld مراجعات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld items • %2$lld revisions" } }
+      }
+    },
+    "library.pack.revision" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المراجعة %lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Revision %lld" } }
+      }
+    },
+    "library.paste.instructions" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ألصق LearningPack v1 كاملًا. لن تُكتب أي بيانات قبل نجاح المعاينة والتأكيد." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste a complete LearningPack v1. Nothing is written until preview validation succeeds and you confirm." } }
+      }
+    },
+    "library.paste.placeholder" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ألصق JSON هنا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste JSON here" } }
+      }
+    },
+    "library.paste.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لصق حزمة تعلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paste LearningPack" } }
+      }
+    },
+    "library.preview.action" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التحقق والمعاينة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Validate and preview" } }
+      }
+    },
+    "library.preview.checksum" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "البصمة %@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Checksum %@" } }
+      }
+    },
+    "library.preview.confirm" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تأكيد الاستيراد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirm import" } }
+      }
+    },
+    "library.preview.counts" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld وحدات • %2$lld عناصر • %3$lld مصادر • %4$lld أدلة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld units • %2$lld items • %3$lld sources • %4$lld evidence" } }
+      }
+    },
+    "library.preview.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "معاينة الحزمة المتحقق منها" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Validated LearningPack preview" } }
+      }
+    },
+    "library.recovery.cannot_read" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "انسخ الملف إلى تطبيق «الملفات»، وتحقق من صلاحية الوصول، ثم اختره مجددًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy the file into Files, confirm access, and choose it again." } }
+      }
+    },
+    "library.recovery.checksum" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أعد تصدير الحزمة أو أعد حساب SHA-256 بعد حذف حقل checksum أثناء الحساب." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Re-export the pack or recompute SHA-256 with the checksum field omitted during calculation." } }
+      }
+    },
+    "library.recovery.conflict" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استعد محتوى المراجعة الأصلية أو زد رقم revision للمحتوى الجديد." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore the original revision content or increase revision for the changed content." } }
+      }
+    },
+    "library.recovery.evidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أضف المصدر أو الدليل المفقود، ثم صحح evidenceIds وأعد حساب البصمة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add the missing source or evidence, repair evidenceIds, then recompute the checksum." } }
+      }
+    },
+    "library.recovery.generic" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "صحح الحقل المشار إليه وفق مخطط LearningPack v1 ثم أعد المحاولة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Repair the indicated field using the LearningPack v1 schema, then try again." } }
+      }
+    },
+    "library.recovery.too_large" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قسّم المحتوى إلى حزم أصغر من 5 ميغابايت مع معرفات مستقرة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Split the content into packs smaller than 5 MB while preserving stable identifiers." } }
+      }
+    },
+    "library.samples.arabic" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل عينة عربية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load Arabic sample" } }
+      }
+    },
+    "library.samples.corrupted" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل عينة تالفة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load corrupted sample" } }
+      }
+    },
+    "library.samples.english" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل عينة إنجليزية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load English sample" } }
+      }
+    },
+    "library.samples.mixed" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل عينة مختلطة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load mixed sample" } }
+      }
+    },
+    "library.samples.revision" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحميل المراجعة 2 المختلطة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Load mixed revision 2" } }
+      }
+    },
+    "library.samples.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عينات اصطناعية للاختبار" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Synthetic test samples" } }
+      }
+    },
+    "library.state.fragile" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هش" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fragile" } }
+      }
+    },
+    "library.state.learning" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قيد التعلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning" } }
+      }
+    },
+    "library.state.new" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جديد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New" } }
+      }
+    },
+    "library.state.paused" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "متوقف" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paused" } }
+      }
+    },
+    "library.state.stable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مستقر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stable" } }
+      }
+    },
+    "library.state.temporarily_complete" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مكتمل مؤقتًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Temporarily complete" } }
+      }
+    },
+    "library.state.transfer_needed" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يحتاج تطبيقًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transfer needed" } }
+      }
+    },
+    "session.abandoned.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حُفظت المحاولات المكتملة، وأُغلقت هذه الجلسة دون اعتبارها مكتملة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed attempts were kept, and this session was closed without marking it complete." } }
+      }
+    },
+    "session.abandoned.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "انتهت الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session ended" } }
+      }
+    },
+    "session.activation.placeholder" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اكتب ما تتذكره الآن، أو اتركه فارغًا إذا لم تكن متأكدًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write what you remember now, or leave this blank if you are unsure." } }
+      }
+    },
+    "session.activation.prompt" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قبل البدء، ماذا تعرف مسبقًا عن هذا الموضوع؟" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Before you begin, what do you already know about this topic?" } }
+      }
+    },
+    "session.attempt.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أجب من الذاكرة قبل مراجعة أي مرجع." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Answer from memory before checking any reference." } }
+      }
+    },
+    "session.answer.placeholder" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اكتب إجابتك من الذاكرة…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Type your answer from memory…" } }
+      }
+    },
+    "session.answer.submit" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إرسال المحاولة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Submit attempt" } }
+      }
+    },
+    "session.answer_hidden" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإجابة المرجعية مخفية حتى ترسل محاولتك وثقتك" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reference answer hidden until you submit an attempt and confidence" } }
+      }
+    },
+    "session.assessment.correct" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "صحيحة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Correct" } }
+      }
+    },
+    "session.assessment.incorrect" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "غير صحيحة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Incorrect" } }
+      }
+    },
+    "session.assessment.partial" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جزئية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Partial" } }
+      }
+    },
+    "session.begin" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بدء التهيئة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Begin preparation" } }
+      }
+    },
+    "session.cancel" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إلغاء" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }
+      }
+    },
+    "session.choose.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اختر حزمة مستوردة. تُحفظ كل خطوة محليًا ويمكن استئنافها بعد الإغلاق." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose an imported pack. Every transition is saved locally and can resume after closing." } }
+      }
+    },
+    "session.choose.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اختر حزمة للجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose a pack for the session" } }
+      }
+    },
+    "session.close.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اكتملت دورة المحاولة والثقة والتصحيح والتطبيق لكل عنصر." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The attempt, confidence, correction, and transfer cycle is complete for every item." } }
+      }
+    },
+    "session.close.summary" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld صحيحة • %2$lld جزئية • %3$lld غير صحيحة • %4$lld متخطاة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld correct • %2$lld partial • %3$lld incorrect • %4$lld skipped" } }
+      }
+    },
+    "session.completed.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حُفظت محاولاتك ومواعيد المراجعة محليًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your attempts and review dates were saved locally." } }
+      }
+    },
+    "session.completed.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اكتملت الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session complete" } }
+      }
+    },
+    "session.confidence.prompt" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ما مدى ثقتك بإجابتك قبل رؤية المرجع؟" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "How confident are you before seeing the reference answer?" } }
+      }
+    },
+    "session.confidence.scale" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "0 = تخمين، 100 = متأكد تمامًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "0 = guessing, 100 = completely certain" } }
+      }
+    },
+    "session.correction.placeholder" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اكتب الإجابة المصححة بكلماتك…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write the corrected answer in your own words…" } }
+      }
+    },
+    "session.correction.prompt" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ثبّت التصحيح: اكتب الإجابة الأدق بكلماتك." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Consolidate the correction: write the most accurate answer in your own words." } }
+      }
+    },
+    "session.correction.save" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حفظ التصحيح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save correction" } }
+      }
+    },
+    "session.done" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } }
+      }
+    },
+    "session.end" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إنهاء الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "End session" } }
+      }
+    },
+    "session.end.confirm.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ستبقى المحاولات المحفوظة، لكن الجلسة لن تُعد مكتملة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved attempts will remain, but the session will not be marked complete." } }
+      }
+    },
+    "session.end.confirm.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هل تريد إنهاء هذه الجلسة؟" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "End this session?" } }
+      }
+    },
+    "session.feedback.reference_answer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإجابة المرجعية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reference answer" } }
+      }
+    },
+    "session.feedback.manual.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا تقيّم هذه الخطوة إجابتك تلقائيًا. قارنها بالإجابة المرجعية، ثم سجّل تقييمك الذاتي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This step does not grade your answer automatically. Compare it with the reference, then record your own assessment." } }
+      }
+    },
+    "session.feedback.manual.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مقارنة يدوية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Manual comparison" } }
+      }
+    },
+    "session.feedback.self_assessment" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قارن المعنى، ثم قيّم محاولتك الأولى." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Compare the meaning, then assess your initial attempt." } }
+      }
+    },
+    "session.feedback.your_response" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إجابتك" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your response" } }
+      }
+    },
+    "session.finish" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إكمال الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Complete session" } }
+      }
+    },
+    "session.item_location" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "العنصر %1$lld من %2$lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Item %1$lld of %2$lld" } }
+      }
+    },
+    "session.learning.begin_recall" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "متابعة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } }
+      }
+    },
+    "session.learning.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "راجع سياق الوحدة. ستبقى إجابة العنصر نفسه مخفية حتى تحاول الاسترجاع." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review the unit context. The item’s reference answer remains hidden until you attempt recall." } }
+      }
+    },
+    "session.learning_goal" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هدف التعلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning goal" } }
+      }
+    },
+    "session.location" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الخطوة %1$lld من %2$lld" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Step %1$lld of %2$lld" } }
+      }
+    },
+    "session.next_item" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "العنصر التالي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Next item" } }
+      }
+    },
+    "session.no_packs.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استورد LearningPack صالحًا في المكتبة أولًا، ثم عد لبدء جلسة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import a valid LearningPack in Library first, then return to start a session." } }
+      }
+    },
+    "session.no_packs.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد حزمة قابلة للتدريب" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No pack available for practice" } }
+      }
+    },
+    "session.notice.action" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أكمل المتطلب الظاهر لهذه الخطوة قبل المتابعة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Complete the visible requirement for this step before continuing." } }
+      }
+    },
+    "session.notice.no_packs" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استورد حزمة صالحة قبل بدء الجلسة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import a valid pack before starting a session." } }
+      }
+    },
+    "session.notice.recovery" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذر التحقق من حالة الاستئناف بأمان، لذلك لم يُكشف أي محتوى. احتفظ ببيانات التطبيق وأبلغ عن المشكلة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The resume state could not be validated safely, so no content was revealed. Preserve app data and report the issue." } }
+      }
+    },
+    "session.notice.save" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لم تُحفظ الخطوة في المخزن المشفر. بقيت الحالة السابقة دون تغيير؛ حاول مجددًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The transition was not saved to encrypted storage. The previous state remains unchanged; try again." } }
+      }
+    },
+    "session.notice.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذر متابعة الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session could not continue" } }
+      }
+    },
+    "session.notice.unavailable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لم تعد مراجعة الحزمة المختارة متاحة. حدّث المكتبة واختر حزمة موجودة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The selected pack revision is no longer available. Refresh Library and choose an existing pack." } }
+      }
+    },
+    "session.open_closeout" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "فتح ملخص الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open session summary" } }
+      }
+    },
+    "session.pause" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إيقاف مؤقت" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pause" } }
+      }
+    },
+    "session.paused.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حُفظ موقعك بدقة. استأنف عندما تكون مستعدًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your exact position is saved. Resume when you are ready." } }
+      }
+    },
+    "session.paused.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الجلسة متوقفة مؤقتًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session paused" } }
+      }
+    },
+    "session.prepare.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ستعمل على مهمة واحدة كل مرة. لا تظهر الإجابة المرجعية قبل المحاولة والثقة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You will work on one task at a time. The reference answer cannot appear before an attempt and confidence." } }
+      }
+    },
+    "session.previous" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "السابق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Previous" } }
+      }
+    },
+    "session.resume" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استئناف الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Resume session" } }
+      }
+    },
+    "session.schedule.days" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مراجعة بعد %lld يوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review in %lld days" } }
+      }
+    },
+    "session.schedule.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هذه قاعدة ثابتة قابلة للتفسير للمرحلة 07؛ تأتي الجدولة التكيفية في المرحلة 09." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This is the fixed, explainable Phase 07 handoff; adaptive scheduling arrives in Phase 09." } }
+      }
+    },
+    "session.schedule.reason.correct" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قيّمت المحاولة بأنها صحيحة، لذلك اتسع الفاصل الأولي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You assessed the attempt as correct, so the initial interval is longer." } }
+      }
+    },
+    "session.schedule.reason.incorrect" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قيّمت المحاولة بأنها غير صحيحة، لذلك ستعود قريبًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You assessed the attempt as incorrect, so it returns soon." } }
+      }
+    },
+    "session.schedule.reason.partial" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قيّمت المحاولة بأنها جزئية، لذلك تستخدم مراجعة قريبة متوسطة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You assessed the attempt as partial, so it uses a moderate near-term review." } }
+      }
+    },
+    "session.schedule.reason.skipped" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تُعاد العناصر المتخطاة قريبًا دون كشف الإجابة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Skipped items return soon without revealing the answer." } }
+      }
+    },
+    "session.skip" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تخطي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip" } }
+      }
+    },
+    "session.start" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بدء" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start" } }
+      }
+    },
+    "session.step.activation" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تنشيط المعرفة السابقة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Activate prior knowledge" } }
+      }
+    },
+    "session.step.attempt" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "محاولة الاسترجاع" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recall attempt" } }
+      }
+    },
+    "session.step.close" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإغلاق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Closeout" } }
+      }
+    },
+    "session.step.confidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الثقة قبل التصحيح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pre-feedback confidence" } }
+      }
+    },
+    "session.step.correct" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التصحيح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Correction" } }
+      }
+    },
+    "session.step.feedback" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التغذية الراجعة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Feedback" } }
+      }
+    },
+    "session.step.learning" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعلم مصغر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Microlearning" } }
+      }
+    },
+    "session.step.prepare" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التهيئة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Prepare" } }
+      }
+    },
+    "session.step.scheduling" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "موعد المراجعة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review handoff" } }
+      }
+    },
+    "session.step.transfer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التطبيق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transfer" } }
+      }
+    },
+    "session.transfer.placeholder" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اكتب مثالًا أو حالة جديدة…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Write a new example or situation…" } }
+      }
+    },
+    "session.transfer.prompt" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "طبّق الفكرة على مثال جديد أو موقف عملي مختلف." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Apply the idea to a new example or a different practical situation." } }
+      }
+    },
+    "session.transfer.save" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حفظ التطبيق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save transfer response" } }
       }
     },
     "tab.library" : {

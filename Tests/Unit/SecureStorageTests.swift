@@ -53,4 +53,17 @@ final class SecureStorageTests: XCTestCase {
       XCTAssertEqual(attributes[.protectionKey] as? FileProtectionType, .complete)
     #endif
   }
+
+  func testDatabaseProtectionProviderCreatesAStableIndependentRecordKey() throws {
+    let service = "DatabaseProtectionProviderTests.\(UUID().uuidString)"
+    let keychain = KeychainStore(service: service)
+    let provider = KeychainDatabaseProtectionKeyProvider(keychain: keychain)
+    defer { try? keychain.delete(KeychainDatabaseProtectionKeyProvider.account) }
+
+    let firstKey = try provider.loadOrCreateKey()
+    let secondKey = try provider.loadOrCreateKey()
+
+    XCTAssertEqual(firstKey.count, 32)
+    XCTAssertEqual(secondKey, firstKey)
+  }
 }
