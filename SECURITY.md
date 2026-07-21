@@ -18,9 +18,11 @@ Adaptive Learning System stores potentially sensitive learning content, handwrit
 - Structured audit metadata for AI assessments without copying full answers into generic behavior logs.
 - Export and deletion controls for all personal data.
 
-## Current Phase 03 implementation
+## Approved Phase 05 controls
 
-The approved Phase 03 implementation uses device-owner authentication with `LAPolicy.deviceOwnerAuthentication`, in-memory-only unlock state, immediate background locking, bounded inactivity locking, a manual lock action, and an inactive-scene privacy shield. Future private files are rooted in a directory marked `NSFileProtectionComplete`; a random 256-bit protection value is stored as a non-synchronizing `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` Keychain item. No learning data exists yet, and no authentication secret or biometric result is logged or persisted.
+The approved secure-access layer uses `LAPolicy.deviceOwnerAuthentication`, in-memory-only unlock state, immediate background locking, bounded inactivity locking, a manual lock action, and an inactive-scene privacy shield. Phase 05 adds a versioned SQLite store under the `NSFileProtectionComplete` directory. Every domain record payload is sealed independently with CryptoKit AES-GCM and table/key associated data; the independent random 256-bit record key is stored as a non-synchronizing `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` Keychain item.
+
+SQLite relationship keys, ordering, state, and timestamps remain normalized for local queries. Profile names, learning text, answers, settings, recognition candidates, and ink bytes remain inside authenticated encrypted payloads. The store enables foreign keys, WAL, `synchronous=FULL`, secure deletion, integrity checks, transactional writes, atomic session autosave, and transactional schema migration. Failed migrations and interrupted checkpoints roll back. Snapshot export uses SQLite's backup API and complete file protection; snapshots remain encrypted with the original device key. The current user-facing verification surface creates synthetic fixtures only. No authentication secret, biometric result, answer text, or learning content is logged or transmitted.
 
 ## Repository prohibitions
 
@@ -31,6 +33,20 @@ Never commit:
 - device UDIDs, pairing records, or private certificates;
 - local databases, handwritten responses, audio answers, personal LearningPacks, or private vault content;
 - production API keys, `.env` secrets, access tokens, or private URLs.
+
+## Approved Phase 06 import boundary
+
+The approved importer accepts JSON documents up to 5 MB and validates strict v1 keys, types, bounds, identifiers, source/evidence references, and a canonical SHA-256 checksum before preview or persistence. Import is a single encrypted database transaction. The importer never fetches evidence URLs, executes imported content, or treats local file paths as evidence links. Exact duplicates perform no write; changed content cannot reuse an existing pack revision. Public tests and sample buttons contain fixed synthetic content only.
+
+## Phase 07 session boundary
+
+The approved Phase 07 implementation provides the core session as a typed state machine. Reference answers are not exposed to the view before a non-empty attempt and bounded pre-feedback confidence are committed. Back navigation cannot cross the reveal boundary, and skip schedules a retry without revealing or inventing an answer. Every accepted transition atomically commits the session record, typed practice event, review state, and autosave; an interrupted transaction rolls back all four. In-progress activation, recall, correction, and transfer drafts use the same authenticated encrypted checkpoint boundary without advancing the state or enabling answer reveal. Software-keyboard text changes count as activity, while backgrounding still locks immediately. Recovery validates item order, event ownership, reveal prerequisites, correction/transfer dependencies, and review linkage and fails closed when they disagree. Completed and abandoned sessions remove their autosave. Session content remains offline, encrypted, and absent from logs and telemetry.
+
+## Approved Phase 08 Today boundary
+
+The approved Phase 08 derives Today and Week presentation from encrypted `SessionRecord` state and explicit encrypted day preferences. One-tap Continue can resume only the already recovered active or paused session; it cannot select another record, cross the answer-reveal boundary, or synthesize progress. Session-depth choices restrict the existing immutable item plan to one, up to three, or all available items before the first checkpoint is created. Opening Today, choosing rest, or deferring a day never creates a session, attempt, review state, or completion. No Today or Week content is logged, transmitted, or placed in notifications.
+
+Protected-store recovery remains fail closed. A transient retry never replaces a key, removes a file, or resets a store. If the accessible device-only key cannot open an existing encrypted store, Settings may offer a separate destructive-styled action only for that failure category. The action requires explicit confirmation, releases the repository, moves the entire `NSFileProtectionComplete` directory to a sibling protected recovery archive, and only then initializes an empty active store. The archive is not automatically deleted or treated as readable; it remains recoverable only if its matching former key can later be restored.
 
 ## Development Renewal Bridge
 

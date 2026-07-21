@@ -1,0 +1,740 @@
+import CryptoKit
+import Foundation
+
+enum SessionLifecycleState: String, CaseIterable, Sendable {
+  case idle
+  case preparing
+  case activation
+  case learning
+  case recall
+  case confidence
+  case feedback
+  case correction
+  case transfer
+  case scheduling
+  case closeout
+  case completed
+  case paused
+  case abandoned
+}
+
+enum SessionSelfAssessment: String, Codable, CaseIterable, Identifiable, Sendable {
+  case incorrect
+  case partial
+  case correct
+
+  var id: Self { self }
+
+  var score: Double {
+    switch self {
+    case .incorrect: 0
+    case .partial: 0.5
+    case .correct: 1
+    }
+  }
+
+  /// Phase 07 uses a deliberately fixed, explainable handoff. The adaptive scheduler arrives in
+  /// Phase 09 after reliable attempt history exists.
+  var fixedIntervalDays: Int {
+    switch self {
+    case .incorrect: 1
+    case .partial: 3
+    case .correct: 7
+    }
+  }
+}
+
+extension SessionStep {
+  static let phase07Order: [SessionStep] = [
+    .prepare,
+    .activation,
+    .learning,
+    .attempt,
+    .confidence,
+    .feedback,
+    .correct,
+    .transfer,
+    .scheduling,
+    .close,
+  ]
+
+  var phase07Ordinal: Int {
+    Self.phase07Order.firstIndex(of: self).map { $0 + 1 } ?? 1
+  }
+
+  var permitsReferenceAnswer: Bool {
+    switch self {
+    case .feedback, .correct, .transfer, .scheduling:
+      true
+    case .prepare, .activation, .learning, .attempt, .confidence, .close:
+      false
+    }
+  }
+}
+
+enum SessionEngineError: Error, Equatable, Sendable {
+  case noItems
+  case invalidItemPlan
+  case invalidStatus
+  case invalidStep
+  case responseRequired
+  case confidenceRequired
+  case invalidConfidence
+  case attemptRequired
+  case answerRevealBlocked
+  case selfAssessmentRequired
+  case correctionRequired
+  case transferRequired
+  case scheduleRequired
+  case invalidRecoveredState
+}
+
+enum SessionAction: Equatable, Sendable {
+  case begin
+  case submitActivation(String)
+  case continueLearning
+  case submitAnswer(String)
+  case submitConfidence(Int)
+  case submitSelfAssessment(SessionSelfAssessment)
+  case submitCorrection(String)
+  case submitTransfer(String)
+  case advance
+  case previous
+  case skip
+  case pause
+  case resume
+  case finish
+  case abandon
+}
+
+struct SessionDraftUpdate: Equatable, Sendable {
+  enum Field: Equatable, Sendable {
+    case activation
+    case answer
+    case correction
+    case transfer
+  }
+
+  let sessionID: UUID
+  let itemID: UUID
+  let field: Field
+  let text: String
+}
+
+struct SessionLearningContext: Equatable, Sendable {
+  let packTitle: String
+  let learningGoal: String
+  let unitSummaries: [String]
+}
+
+struct SessionRuntimeState: Equatable, Sendable {
+  var record: SessionRecord
+  let items: [MemoryItem]
+  var eventsByItemID: [UUID: PracticeEvent]
+  var reviewStatesByItemID: [UUID: ReviewState]
+  let context: SessionLearningContext
+
+  init(
+    record: SessionRecord,
+    items: [MemoryItem],
+    events: [PracticeEvent] = [],
+    reviewStates: [ReviewState] = [],
+    context: SessionLearningContext
+  ) throws {
+    guard !items.isEmpty else { throw SessionEngineError.noItems }
+    guard items.map(\.id) == record.plannedItemIDs else {
+      throw SessionEngineError.invalidItemPlan
+    }
+
+    self.record = record
+    self.items = items
+    var mappedEvents: [UUID: PracticeEvent] = [:]
+    for event in events {
+      guard mappedEvents[event.memoryItemID] == nil else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+      mappedEvents[event.memoryItemID] = event
+    }
+    eventsByItemID = mappedEvents
+
+    var mappedReviews: [UUID: ReviewState] = [:]
+    for reviewState in reviewStates {
+      guard record.plannedItemIDs.contains(reviewState.memoryItemID),
+        mappedReviews[reviewState.memoryItemID] == nil
+      else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+      mappedReviews[reviewState.memoryItemID] = reviewState
+    }
+    reviewStatesByItemID = mappedReviews
+    self.context = context
+    try validateForRecovery()
+  }
+
+  var currentItem: MemoryItem? {
+    guard items.indices.contains(record.currentItemIndex) else { return nil }
+    return items[record.currentItemIndex]
+  }
+
+  var lifecycleState: SessionLifecycleState {
+    switch record.status {
+    case .paused: return .paused
+    case .completed: return .completed
+    case .abandoned: return .abandoned
+    case .active:
+      switch record.currentStep {
+      case .prepare: return .preparing
+      case .activation: return .activation
+      case .learning: return .learning
+      case .attempt: return .recall
+      case .confidence: return .confidence
+      case .feedback: return .feedback
+      case .correct: return .correction
+      case .transfer: return .transfer
+      case .scheduling: return .scheduling
+      case .close: return .closeout
+      }
+    }
+  }
+
+  var currentEvent: PracticeEvent? {
+    guard let itemID = currentItem?.id else { return nil }
+    return eventsByItemID[itemID]
+  }
+
+  var referenceAnswer: String? {
+    guard record.currentStep.permitsReferenceAnswer,
+      let item = currentItem,
+      let event = eventsByItemID[item.id],
+      event.behavior.wasAnswerRevealed,
+      nonempty(event.answerText) != nil,
+      event.confidenceBeforeFeedback != nil
+    else {
+      return nil
+    }
+    return item.answer
+  }
+
+  var allEvents: [PracticeEvent] {
+    eventsByItemID.values.sorted { left, right in
+      let leftIndex = record.plannedItemIDs.firstIndex(of: left.memoryItemID) ?? .max
+      let rightIndex = record.plannedItemIDs.firstIndex(of: right.memoryItemID) ?? .max
+      return leftIndex < rightIndex
+    }
+  }
+
+  var allReviewStates: [ReviewState] {
+    reviewStatesByItemID.values.sorted { left, right in
+      let leftIndex = record.plannedItemIDs.firstIndex(of: left.memoryItemID) ?? .max
+      let rightIndex = record.plannedItemIDs.firstIndex(of: right.memoryItemID) ?? .max
+      return leftIndex < rightIndex
+    }
+  }
+
+  var canGoPrevious: Bool {
+    guard record.status == .active else { return false }
+    switch record.currentStep {
+    case .prepare, .feedback:
+      return false
+    case .activation, .learning, .confidence, .correct, .transfer, .scheduling, .close:
+      return true
+    case .attempt:
+      return true
+    }
+  }
+
+  var canSkip: Bool {
+    record.status == .active && record.currentStep == .attempt
+  }
+
+  mutating func apply(
+    _ action: SessionAction,
+    at date: Date,
+    resumeToken: UUID
+  ) throws {
+    switch action {
+    case .pause:
+      guard record.status == .active else { throw SessionEngineError.invalidStatus }
+      record.status = .paused
+      checkpoint(at: date, resumeToken: resumeToken)
+      return
+    case .resume:
+      guard record.status == .paused else { throw SessionEngineError.invalidStatus }
+      record.status = .active
+      checkpoint(at: date, resumeToken: resumeToken)
+      return
+    case .abandon:
+      guard record.status == .active || record.status == .paused else {
+        throw SessionEngineError.invalidStatus
+      }
+      record.status = .abandoned
+      record.completedAt = date
+      checkpoint(at: date, resumeToken: resumeToken)
+      return
+    default:
+      guard record.status == .active else { throw SessionEngineError.invalidStatus }
+    }
+
+    switch action {
+    case .begin:
+      try require(step: .prepare)
+      record.currentStep = .activation
+
+    case .submitActivation(let text):
+      try require(step: .activation)
+      record.activationText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      record.currentStep = .learning
+
+    case .continueLearning:
+      try require(step: .learning)
+      _ = try ensureCurrentEvent(at: date)
+      record.currentStep = .attempt
+
+    case .submitAnswer(let text):
+      try require(step: .attempt)
+      let answer = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !answer.isEmpty else { throw SessionEngineError.responseRequired }
+      var event = try ensureCurrentEvent(at: date)
+      guard !event.behavior.wasAnswerRevealed else {
+        throw SessionEngineError.answerRevealBlocked
+      }
+      event.answerText = answer
+      event.confidenceBeforeFeedback = nil
+      event.selfAssessment = nil
+      event.correctionText = nil
+      event.transferText = nil
+      event.scheduledIntervalDays = nil
+      event.scheduledReviewAt = nil
+      event.skippedAt = nil
+      event.score = nil
+      event.behavior.responseLatencyMilliseconds = Self.milliseconds(
+        from: event.occurredAt,
+        to: date
+      )
+      eventsByItemID[event.memoryItemID] = event
+      record.currentStep = .confidence
+
+    case .submitConfidence(let confidence):
+      try require(step: .confidence)
+      guard (0...100).contains(confidence) else {
+        throw SessionEngineError.invalidConfidence
+      }
+      guard var event = currentEvent, nonempty(event.answerText) != nil else {
+        throw SessionEngineError.attemptRequired
+      }
+      guard !event.behavior.wasAnswerRevealed else {
+        throw SessionEngineError.answerRevealBlocked
+      }
+      event.confidenceBeforeFeedback = confidence
+      event.behavior.wasAnswerRevealed = true
+      eventsByItemID[event.memoryItemID] = event
+      record.currentStep = .feedback
+
+    case .submitSelfAssessment(let assessment):
+      try require(step: .feedback)
+      guard var event = currentEvent,
+        event.behavior.wasAnswerRevealed,
+        event.confidenceBeforeFeedback != nil
+      else {
+        throw SessionEngineError.answerRevealBlocked
+      }
+      if let priorAssessment = event.selfAssessment,
+        priorAssessment != assessment,
+        var reviewState = reviewStatesByItemID[event.memoryItemID],
+        reviewState.lastPracticeEventID == event.id
+      {
+        if priorAssessment == .incorrect {
+          reviewState.lapseCount = max(reviewState.lapseCount - 1, 0)
+        }
+        if assessment == .incorrect {
+          reviewState.lapseCount += 1
+        }
+        reviewStatesByItemID[event.memoryItemID] = reviewState
+      }
+      event.selfAssessment = assessment
+      event.score = assessment.score
+      eventsByItemID[event.memoryItemID] = event
+      record.currentStep = .correct
+
+    case .submitCorrection(let text):
+      try require(step: .correct)
+      let correction = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !correction.isEmpty else { throw SessionEngineError.correctionRequired }
+      guard var event = currentEvent, event.selfAssessment != nil else {
+        throw SessionEngineError.selfAssessmentRequired
+      }
+      event.correctionText = correction
+      eventsByItemID[event.memoryItemID] = event
+      record.currentStep = .transfer
+
+    case .submitTransfer(let text):
+      try require(step: .transfer)
+      let transfer = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !transfer.isEmpty else { throw SessionEngineError.transferRequired }
+      guard var event = currentEvent,
+        let assessment = event.selfAssessment,
+        nonempty(event.correctionText) != nil
+      else {
+        throw SessionEngineError.correctionRequired
+      }
+      event.transferText = transfer
+      schedule(
+        event: &event,
+        intervalDays: assessment.fixedIntervalDays,
+        at: date,
+        incrementLapse: assessment == .incorrect
+      )
+      eventsByItemID[event.memoryItemID] = event
+      record.currentStep = .scheduling
+
+    case .advance:
+      try require(step: .scheduling)
+      guard let event = currentEvent,
+        event.scheduledIntervalDays != nil,
+        event.scheduledReviewAt != nil
+      else {
+        throw SessionEngineError.scheduleRequired
+      }
+      try advanceToNextItemOrClose(at: date)
+
+    case .previous:
+      try movePrevious()
+
+    case .skip:
+      try require(step: .attempt)
+      var event = try ensureCurrentEvent(at: date)
+      guard !event.behavior.wasAnswerRevealed else {
+        throw SessionEngineError.answerRevealBlocked
+      }
+      event.answerText = nil
+      event.confidenceBeforeFeedback = nil
+      event.score = nil
+      event.selfAssessment = nil
+      event.correctionText = nil
+      event.transferText = nil
+      event.skippedAt = date
+      schedule(event: &event, intervalDays: 1, at: date, incrementLapse: false)
+      eventsByItemID[event.memoryItemID] = event
+      try advanceToNextItemOrClose(at: date)
+
+    case .finish:
+      try require(step: .close)
+      record.status = .completed
+      record.completedAt = date
+
+    case .pause, .resume, .abandon:
+      preconditionFailure("Handled before the active-session transition switch")
+    }
+
+    checkpoint(at: date, resumeToken: resumeToken)
+    try validateForRecovery()
+  }
+
+  mutating func applyDraft(
+    _ update: SessionDraftUpdate,
+    at date: Date,
+    resumeToken: UUID
+  ) throws {
+    guard record.status == .active else { throw SessionEngineError.invalidStatus }
+    guard record.id == update.sessionID, currentItem?.id == update.itemID else {
+      throw SessionEngineError.invalidItemPlan
+    }
+
+    let draft = nonempty(update.text) == nil ? nil : update.text
+    switch update.field {
+    case .activation:
+      try require(step: .activation)
+      record.activationText = draft
+    case .answer:
+      try require(step: .attempt)
+      var event = try ensureCurrentEvent(at: date)
+      guard !event.behavior.wasAnswerRevealed else {
+        throw SessionEngineError.answerRevealBlocked
+      }
+      event.answerText = draft
+      eventsByItemID[event.memoryItemID] = event
+    case .correction:
+      try require(step: .correct)
+      guard var event = currentEvent, event.selfAssessment != nil else {
+        throw SessionEngineError.selfAssessmentRequired
+      }
+      event.correctionText = draft
+      eventsByItemID[event.memoryItemID] = event
+    case .transfer:
+      try require(step: .transfer)
+      guard var event = currentEvent, nonempty(event.correctionText) != nil else {
+        throw SessionEngineError.correctionRequired
+      }
+      event.transferText = draft
+      eventsByItemID[event.memoryItemID] = event
+    }
+
+    checkpoint(at: date, resumeToken: resumeToken)
+    try validateForRecovery()
+  }
+
+  func validateForRecovery() throws {
+    do {
+      try record.validate()
+    } catch {
+      throw SessionEngineError.invalidRecoveredState
+    }
+
+    guard !items.isEmpty,
+      items.map(\.id) == record.plannedItemIDs,
+      items.indices.contains(record.currentItemIndex)
+    else {
+      throw SessionEngineError.invalidRecoveredState
+    }
+
+    let plannedIDs = Set(record.plannedItemIDs)
+    for reviewState in reviewStatesByItemID.values {
+      do {
+        try reviewState.validate()
+      } catch {
+        throw SessionEngineError.invalidRecoveredState
+      }
+      guard plannedIDs.contains(reviewState.memoryItemID) else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+    }
+    for event in eventsByItemID.values {
+      do {
+        try event.validate()
+      } catch {
+        throw SessionEngineError.invalidRecoveredState
+      }
+      guard event.sessionID == record.id, plannedIDs.contains(event.memoryItemID) else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+      if event.behavior.wasAnswerRevealed {
+        guard nonempty(event.answerText) != nil, event.confidenceBeforeFeedback != nil else {
+          throw SessionEngineError.invalidRecoveredState
+        }
+      }
+      if event.skippedAt != nil {
+        guard !event.behavior.wasAnswerRevealed, event.answerText == nil else {
+          throw SessionEngineError.invalidRecoveredState
+        }
+      }
+      if event.selfAssessment != nil, !event.behavior.wasAnswerRevealed {
+        throw SessionEngineError.invalidRecoveredState
+      }
+      if nonempty(event.correctionText) != nil, event.selfAssessment == nil {
+        throw SessionEngineError.invalidRecoveredState
+      }
+      if nonempty(event.transferText) != nil, nonempty(event.correctionText) == nil {
+        throw SessionEngineError.invalidRecoveredState
+      }
+      if event.scheduledReviewAt != nil || event.scheduledIntervalDays != nil {
+        let hasCompletedTransfer = nonempty(event.transferText) != nil
+        guard hasCompletedTransfer || event.skippedAt != nil,
+          event.scheduledReviewAt != nil,
+          event.scheduledIntervalDays != nil,
+          reviewStatesByItemID[event.memoryItemID]?.lastPracticeEventID == event.id
+        else {
+          throw SessionEngineError.invalidRecoveredState
+        }
+      }
+    }
+
+    for priorIndex in 0..<record.currentItemIndex {
+      let priorItemID = record.plannedItemIDs[priorIndex]
+      guard let priorEvent = eventsByItemID[priorItemID],
+        priorEvent.scheduledReviewAt != nil,
+        priorEvent.scheduledIntervalDays != nil
+      else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+    }
+
+    guard let event = currentEvent else {
+      switch record.currentStep {
+      case .prepare, .activation, .learning:
+        guard record.currentItemIndex == 0 else {
+          throw SessionEngineError.invalidRecoveredState
+        }
+        return
+      case .attempt, .confidence, .feedback, .correct, .transfer, .scheduling, .close:
+        throw SessionEngineError.invalidRecoveredState
+      }
+    }
+
+    switch record.currentStep {
+    case .prepare, .activation, .learning:
+      guard record.currentItemIndex == 0, !event.behavior.wasAnswerRevealed else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+    case .attempt:
+      guard !event.behavior.wasAnswerRevealed else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+    case .confidence:
+      guard nonempty(event.answerText) != nil, !event.behavior.wasAnswerRevealed else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+    case .feedback:
+      guard event.behavior.wasAnswerRevealed, event.confidenceBeforeFeedback != nil else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+    case .correct:
+      guard event.selfAssessment != nil, referenceAnswer != nil else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+    case .transfer:
+      guard nonempty(event.correctionText) != nil, referenceAnswer != nil else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+    case .scheduling:
+      guard nonempty(event.transferText) != nil,
+        event.scheduledReviewAt != nil,
+        event.scheduledIntervalDays != nil,
+        referenceAnswer != nil
+      else {
+        throw SessionEngineError.invalidRecoveredState
+      }
+    case .close:
+      for itemID in record.plannedItemIDs {
+        guard let completedEvent = eventsByItemID[itemID],
+          completedEvent.scheduledReviewAt != nil,
+          completedEvent.scheduledIntervalDays != nil
+        else {
+          throw SessionEngineError.invalidRecoveredState
+        }
+      }
+    }
+  }
+
+  private mutating func ensureCurrentEvent(at date: Date) throws -> PracticeEvent {
+    guard let item = currentItem else { throw SessionEngineError.invalidItemPlan }
+    if let event = eventsByItemID[item.id] {
+      return event
+    }
+    let event = PracticeEvent(
+      id: SessionStableIdentifier.practiceEventID(sessionID: record.id, itemID: item.id),
+      sessionID: record.id,
+      memoryItemID: item.id,
+      occurredAt: date,
+      behavior: PracticeBehaviorMetadata(
+        inputMode: .keyboard,
+        responseLatencyMilliseconds: 0
+      )
+    )
+    eventsByItemID[item.id] = event
+    return event
+  }
+
+  private mutating func schedule(
+    event: inout PracticeEvent,
+    intervalDays: Int,
+    at date: Date,
+    incrementLapse: Bool
+  ) {
+    let dueAt = date.addingTimeInterval(TimeInterval(intervalDays * 86_400))
+    event.scheduledIntervalDays = intervalDays
+    event.scheduledReviewAt = dueAt
+
+    let existing = reviewStatesByItemID[event.memoryItemID]
+    let alreadyScheduledByThisEvent = existing?.lastPracticeEventID == event.id
+    let review = ReviewState(
+      id: existing?.id ?? SessionStableIdentifier.reviewStateID(itemID: event.memoryItemID),
+      memoryItemID: event.memoryItemID,
+      dueAt: dueAt,
+      intervalDays: intervalDays,
+      lapseCount: (existing?.lapseCount ?? 0)
+        + (incrementLapse && !alreadyScheduledByThisEvent ? 1 : 0),
+      lastPracticeEventID: event.id,
+      updatedAt: date
+    )
+    reviewStatesByItemID[event.memoryItemID] = review
+  }
+
+  private mutating func advanceToNextItemOrClose(at date: Date) throws {
+    if record.currentItemIndex + 1 < items.count {
+      record.currentItemIndex += 1
+      record.currentStep = .attempt
+      _ = try ensureCurrentEvent(at: date)
+    } else {
+      record.currentStep = .close
+    }
+  }
+
+  private mutating func movePrevious() throws {
+    switch record.currentStep {
+    case .prepare, .feedback:
+      throw SessionEngineError.invalidStep
+    case .activation:
+      record.currentStep = .prepare
+    case .learning:
+      record.currentStep = .activation
+    case .attempt:
+      if record.currentItemIndex > 0 {
+        record.currentItemIndex -= 1
+        record.currentStep = .scheduling
+      } else {
+        record.currentStep = .learning
+      }
+    case .confidence:
+      guard currentEvent?.behavior.wasAnswerRevealed == false else {
+        throw SessionEngineError.answerRevealBlocked
+      }
+      record.currentStep = .attempt
+    case .correct:
+      record.currentStep = .feedback
+    case .transfer:
+      record.currentStep = .correct
+    case .scheduling:
+      record.currentStep = .transfer
+    case .close:
+      record.currentItemIndex = max(items.count - 1, 0)
+      record.currentStep = .scheduling
+    }
+  }
+
+  private func require(step: SessionStep) throws {
+    guard record.currentStep == step else { throw SessionEngineError.invalidStep }
+  }
+
+  private mutating func checkpoint(at date: Date, resumeToken: UUID) {
+    record.resumeToken = resumeToken
+    record.checkpointSequence += 1
+    record.updatedAt = date
+  }
+
+  private static func milliseconds(from start: Date, to end: Date) -> Int {
+    let raw = max(0, end.timeIntervalSince(start) * 1_000)
+    return Int(min(raw, Double(Int.max)))
+  }
+}
+
+private func nonempty(_ value: String?) -> String? {
+  guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty
+  else {
+    return nil
+  }
+  return trimmed
+}
+
+enum SessionStableIdentifier {
+  static func practiceEventID(sessionID: UUID, itemID: UUID) -> UUID {
+    uuid(input: "Session|\(sessionID.uuidString)|PracticeEvent|\(itemID.uuidString)")
+  }
+
+  static func reviewStateID(itemID: UUID) -> UUID {
+    uuid(input: "ReviewState|\(itemID.uuidString)")
+  }
+
+  private static func uuid(input: String) -> UUID {
+    var bytes = Array(SHA256.hash(data: Data(input.utf8)).prefix(16))
+    bytes[6] = (bytes[6] & 0x0F) | 0x50
+    bytes[8] = (bytes[8] & 0x3F) | 0x80
+    return UUID(
+      uuid: (
+        bytes[0], bytes[1], bytes[2], bytes[3],
+        bytes[4], bytes[5], bytes[6], bytes[7],
+        bytes[8], bytes[9], bytes[10], bytes[11],
+        bytes[12], bytes[13], bytes[14], bytes[15]
+      )
+    )
+  }
+}

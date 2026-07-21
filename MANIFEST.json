@@ -1,6 +1,6 @@
 {
   "package": "Adaptive-Learning-System-Planning-Package",
-  "generated": "2026-07-19",
+  "generated": "2026-07-20",
   "files": [
     {
       "path": ".gitignore",
@@ -14,18 +14,18 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 2600,
-      "sha256": "73fe5cda8a19003df859304284738e6e58c9fd32a04b1743d1d66e7c7673be98"
+      "bytes": 8949,
+      "sha256": "62a860cbe311d602d5a5931896efaef0d1508c34f4d701044d53b3cc1a6109e7"
     },
     {
       "path": "HELP.ar.md",
-      "bytes": 8453,
-      "sha256": "e36d27e6c8dfcb199ac20c1e91eab1940d3793ee46b32604dc14911f8bf58eca"
+      "bytes": 22196,
+      "sha256": "31a01f22e5b576046db7f4fa139a9e23382c021b23040c33c09c80adac54a6a9"
     },
     {
       "path": "HELP.md",
-      "bytes": 5820,
-      "sha256": "0eb95ca1a3a1259008b1349ba3fd8776579e210252b2488e77e4eab161b039ba"
+      "bytes": 14672,
+      "sha256": "1f05db294c0aefb35f49e89df6c5e7772a676cf3900ac8085c01060940106b8e"
     },
     {
       "path": "LICENSE",
@@ -34,28 +34,28 @@
     },
     {
       "path": "NOTICE.md",
-      "bytes": 774,
-      "sha256": "668ae622fae91345126307d206313a8ddfa79547e47451cd217a1788a6433fea"
+      "bytes": 1950,
+      "sha256": "9bbdcbaf87e453d8fa2d086cc460d4b88106e50a81f90e6391788a489047da3e"
     },
     {
       "path": "PRIVACY.md",
-      "bytes": 2633,
-      "sha256": "b79b460354d1bfb4e665248b5b43fcd1d8fd078695b980fdcff4dcc3e2524a9f"
+      "bytes": 5222,
+      "sha256": "b406479f017a626d657b9eeb76bb0a968e39d22db8fd0331a07cb2891d3d1737"
     },
     {
       "path": "README.ar.md",
-      "bytes": 5095,
-      "sha256": "c06fe8aee3513031e634228221ae8523f4a08b189a6240206d78b1f055c40dcc"
+      "bytes": 5259,
+      "sha256": "e002605646e135b4ac77ae0856ae1ebeb916fe84d0490ff0fc22dbe2c372f780"
     },
     {
       "path": "README.md",
-      "bytes": 3650,
-      "sha256": "346c4646be1bba4891bd75b727c37a4e4211a60e1e7107b5e88e317ab04af925"
+      "bytes": 3767,
+      "sha256": "e5c5e41a3b6bde568a8356b84847f45c7679b84f2fbbbc97ee2e9225190a0064"
     },
     {
       "path": "SECURITY.md",
-      "bytes": 3390,
-      "sha256": "f2de6f7311f539424031eefa47f4b70a07ef103add1544d32a531de0d3185394"
+      "bytes": 7124,
+      "sha256": "6f869097ab6300aa0050fb874c792704dac5fc2c71a6180aa70e15c26792ca0d"
     },
     {
       "path": "docs/CODEX_MASTER_INSTRUCTION_AR.md",

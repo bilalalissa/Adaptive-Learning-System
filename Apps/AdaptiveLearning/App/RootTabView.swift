@@ -6,7 +6,7 @@ struct RootTabView: View {
 
   var body: some View {
     TabView(selection: $selection) {
-      TodayView(buildInfo: .current)
+      TodayView(buildInfo: .current, selection: $selection)
         .tabItem {
           Label(
             AppSection.today.title(language: languageSettings.uiLocale),
@@ -14,7 +14,6 @@ struct RootTabView: View {
           )
         }
         .tag(AppSection.today)
-        .accessibilityIdentifier(AppSection.today.tabIdentifier)
 
       SessionView()
         .tabItem {
@@ -24,7 +23,6 @@ struct RootTabView: View {
           )
         }
         .tag(AppSection.session)
-        .accessibilityIdentifier(AppSection.session.tabIdentifier)
 
       LibraryView()
         .tabItem {
@@ -34,7 +32,6 @@ struct RootTabView: View {
           )
         }
         .tag(AppSection.library)
-        .accessibilityIdentifier(AppSection.library.tabIdentifier)
 
       ProgressView()
         .tabItem {
@@ -44,7 +41,6 @@ struct RootTabView: View {
           )
         }
         .tag(AppSection.progress)
-        .accessibilityIdentifier(AppSection.progress.tabIdentifier)
 
       SettingsView()
         .tabItem {
@@ -54,7 +50,7 @@ struct RootTabView: View {
           )
         }
         .tag(AppSection.settings)
-        .accessibilityIdentifier(AppSection.settings.tabIdentifier)
     }
+    .toolbar(.hidden, for: .tabBar)
   }
 }

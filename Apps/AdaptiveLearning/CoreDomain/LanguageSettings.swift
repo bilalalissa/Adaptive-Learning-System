@@ -45,6 +45,13 @@ final class LanguageSettings: ObservableObject {
     }
   }
 
+  func apply(_ settings: AppSettings) {
+    uiLocale = settings.interfaceLanguage
+    contentLanguage = settings.contentLanguage
+    answerLanguage = settings.answerLanguage
+    feedbackLanguage = settings.feedbackLanguage
+  }
+
   private static func restore(_ key: StorageKey, defaults: UserDefaults) -> AppLanguage {
     guard
       let storedValue = defaults.string(forKey: key.rawValue),

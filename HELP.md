@@ -2,9 +2,85 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
-## Current Phase 03
+## Approved Phase 08
 
-Phase 03 retains the approved bilingual shell and adds secure local access. The app starts locked and uses Apple's device-owner authentication, which supports Face ID or Touch ID with the system device-passcode fallback. It locks immediately after entering the background, can be locked manually, and auto-locks after a bounded inactivity interval. Personal content is replaced by a privacy shield whenever the app is inactive. The phase passed real-iPad testing and is published. Feature areas still contain placeholders; no learning content or personal data is stored yet.
+The approved Phase 08 adds a real **Today** surface. Its seven-day path uses six explicit states: complete, partial, planned rest, deferred, recovery, and upcoming. Only a completed guided session marks meaningful completion; opening the app does not. A missed day becomes a calm recovery state and never erases progress or creates a debt.
+
+When a session is active or paused, Today shows the exact day, session, step, and item location and replaces all session-start choices with one dominant **Continue exactly where you stopped** action. Selecting it resumes a paused session and opens the existing encrypted checkpoint in one tap without changing the item, step, draft, content language, or answer-reveal boundary.
+
+When no session is resumable, Today offers exactly three primary choices:
+
+- **Micro:** one item, approximately 3 minutes.
+- **Normal:** up to three items, approximately 10 minutes.
+- **Deep:** every item in the selected LearningPack revision, approximately 20 minutes.
+
+These are transparent size choices, not adaptive scheduling. If more than one pack exists, select the pack from the secondary menu before choosing a depth. Multiple sessions may be completed sequentially on the same day, while the secure one-active-session checkpoint invariant remains unchanged.
+
+Use **Day options** to mark today as planned rest or deferred without penalty, and use the same menu to return to learning. The choice is stored in the encrypted settings record and survives relaunch. Completing a real session shows calm encouragement; rest, deferral, recovery, app launch, or navigation alone never fabricates completion.
+
+If Settings reports that an existing encrypted store cannot be opened, **Retry protected storage** is safe and does not alter it. Only the separately confirmed **Archive unreadable store and start fresh** action moves the complete protected-data directory into a protected recovery archive and creates an empty active store. It does not delete the archive, but its records remain unavailable unless the matching former key can later be recovered. Re-import a LearningPack only after Settings reports **Encrypted SQLite ready**.
+
+## Approved Phase 07
+
+Phases 00 through 07 are approved and published. Phase 07 adds the complete offline guided session. It checkpoints every accepted transition and each in-progress text draft into the encrypted local store, then resumes at the exact item, step, and draft after auto-lock or force-close. Software-keyboard edits count as user activity. The reference answer is unavailable until both a typed attempt and a confidence rating are saved. Adaptive scheduling remains Phase 09 work; Phase 07 uses an explicit fixed handoff of 1, 3, or 7 days based on self-assessment.
+
+## Core session workflow
+
+Import a fixed synthetic LearningPack in **Library**, then open **Session** and select it:
+
+1. Review the goal, record optional prior knowledge, and read the short learning summary.
+2. Answer the prompt from memory. The reference answer must remain hidden.
+3. Submit confidence from 0 to 100. Only then compare the response with the reference answer.
+4. Mark the response incorrect, partial, or correct; write a correction and a transfer example.
+5. Review the fixed scheduling handoff, continue to the next item, or use **Skip** before revealing an answer.
+6. Use **Pause** and **Resume** at any step. Type an answer without submitting it, then allow auto-lock or force-close and reopen; the exact item, step, and partial text must return without an early answer reveal.
+7. Confirm there is no duplicate bottom destination bar and the in-content **Previous**/**Skip** strip does not cover the session task, then finish closeout. Completed and abandoned sessions are terminal and no longer offered as resumable autosaves.
+
+**Previous** may revisit valid nearby steps but never crosses from revealed feedback back into recall or confidence. A missing attempt after restart, a changed item/step, an answer visible before saved confidence, or a resumed completed/abandoned session blocks Phase 07 acceptance.
+
+Phase 07 feedback is a **manual comparison**: it displays the learner's response and the imported reference answer, then records the learner's own assessment. It does not automatically judge correctness or overrule an inaccurate self-rating. Structured semantic feedback—matched and missing points, misconceptions, unsupported claims, score, evidence, and confidence—is Phase 13 work.
+
+The approved implementation allows one active or paused session at a time. Completed sessions and their attempts remain encrypted in the database, but there is no history browser yet. Phase 08 owns multiple planned sessions and one-tap continuation; Phase 10 owns browsable session history and analytics drill-down.
+
+## Approved Phase 06
+
+Phases 00 through 06 are approved and published. Phase 06 adds the strict `LearningPack` v1 contract, offline Files/Share and manual-paste import, pre-write preview and validation, idempotent encrypted storage, immutable revision history, and the bilingual Library. It passed automated coverage and real-iPad English, Arabic, mixed-direction, duplicate, revision, corrupted-pack, Files-import, and force-close persistence acceptance. The complete guided learning workflow arrives later.
+
+## LearningPack import
+
+The approved Phase 06 Library implements `LearningPack` v1 import. The accepted synthetic verification path uses no personal data:
+
+1. Open **Library**, choose **Import**, then **Paste JSON**.
+2. Select each fixed sample—English, Arabic, mixed, and corrupted—and choose **Preview LearningPack**.
+3. For a valid sample, inspect its title, goal, counts, checksum prefix, and units, then choose **Import**.
+4. Import the same English sample again. The app must report an existing duplicate and must show only one English pack.
+5. Import mixed revision 1 followed by mixed revision 2. Open the mixed pack and confirm both revisions remain visible.
+6. Preview the corrupted sample. It must be rejected before import with a checksum repair message.
+7. Force-close and reopen the app, authenticate, and confirm all imported packs and both mixed revisions remain.
+
+To test a file, choose **Import → Files** and select a JSON document matching [LearningPack v1](Contracts/LearningPack/README.md). Opening or sharing a registered JSON document to the app follows the same validation and preview path. Do not use a personal pack for development acceptance.
+
+An invalid field path, unsupported schema, file larger than 5 MB, broken evidence reference, checksum mismatch, or reused revision with changed content is rejected without a partial database write. The message identifies a repair action. Evidence URLs are never fetched during import; choosing **Open source** is an explicit external action.
+
+## Local persistence verification
+
+Open **Settings → Local persistence** after unlocking the app:
+
+1. Confirm that the protected encrypted store reports schema version 2.
+2. Choose **Save synthetic checkpoint** and note the short resume token and save number.
+3. Force-close the app from the iPad app switcher, reopen it, and authenticate.
+4. Return to **Settings → Local persistence** and confirm that the same token and save number remain.
+5. Choose **Export encrypted test snapshot** and confirm the protected snapshot filename appears.
+6. Choose **Delete synthetic checkpoint** and confirm that the checkpoint disappears.
+
+These controls never create personal content. A persistence-unavailable warning, a changed token after force-close without another save, lost settings, or a failure to delete is a Phase 05 release blocker.
+
+## Brand and icons
+
+- The app icon is text-free and represents five learning tiles arranged around open space, with a saffron recall tile providing focus.
+- iPadOS chooses the committed Light, Dark, or Tinted icon input based on the Home Screen appearance.
+- Apple applies the icon mask; the source artwork intentionally has square corners.
+- In-app semantic symbols appear with text labels. Any future icon-only control must use the localized label provided by the semantic-icon registry.
 
 ## Installing the development build
 
@@ -21,7 +97,7 @@ The development path uses a free Apple Account and an Xcode Personal Team.
 
 ## Secure access
 
-Phase 03 supports:
+The approved secure-access layer supports:
 
 - Face ID or Touch ID where available;
 - device passcode fallback through Apple system authentication;
@@ -50,11 +126,11 @@ Shows the current daily plan, weekly adherence, remaining reviews, expected time
 
 ### Session
 
-Guides the learner through activation, recall, confidence rating, feedback, correction, transfer, and scheduling. The answer remains hidden until an attempt is made or the learner explicitly asks to reveal it.
+Guides the learner through activation, learning, recall, confidence, feedback, self-assessment, correction, transfer, scheduling handoff, and closeout. The answer remains hidden until both an attempt and pre-feedback confidence are saved.
 
 ### Library
 
-Stores imported LearningPacks, topics, evidence links, progress state, due items, and revision history.
+Imports validated LearningPacks, groups immutable revisions, and displays the latest learning state, units, evidence sources, evidence excerpts, and source links. Session progress and due-item behavior arrive in later phases.
 
 ### Progress
 
@@ -87,8 +163,14 @@ Core sessions work offline. Cloud AI is optional and must follow the user's sele
 - **Secure access is unavailable:** verify that the iPad has a device passcode. Enroll Face ID or Touch ID if desired; the Apple prompt provides the system passcode fallback.
 - **Authentication was cancelled:** select **Unlock** and retry. The app does not expose its feature screens after cancellation or failure.
 - **The app locked while in use:** unlock it, then choose a longer bounded inactivity interval under **Settings → Secure access** if appropriate.
+- **A partial session answer disappeared:** stop testing and report the field and last visible text. Activation, recall, correction, and transfer drafts must survive auto-lock, backgrounding, force-close, and relaunch.
+- **Navigation covers session content:** stop testing and attach a screenshot with the iPad orientation. Only the native top destination control should appear; session controls must stay inside content and never overlay the active task.
 - **Imported pack duplicates:** do not delete data manually; report the pack ID and revision. Import is required to be idempotent.
+- **Pack rejected before preview:** follow the displayed JSON path and repair guidance, regenerate the checksum, then import again. Do not bypass validation or edit the encrypted database.
+- **Revision conflict:** assign a new positive revision to changed content and regenerate its checksum. An existing pack ID and revision are immutable.
 - **Session did not resume:** stop testing, preserve the database, and report the last visible phase/item. Resume failures are release blockers.
+- **Local persistence is unavailable:** do not reinstall or clear the app container; record the last action and report the warning so the protected store can be inspected.
+- **Synthetic checkpoint changed after force-close:** report both displayed tokens and save numbers. Do not press Save again before reporting.
 - **Handwriting recognition is wrong:** correct the proposed text before assessment, or choose self-assessment.
 
 ## Developer feedback format

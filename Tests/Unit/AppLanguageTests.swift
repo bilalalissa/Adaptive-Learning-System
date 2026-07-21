@@ -13,4 +13,19 @@ final class AppLanguageTests: XCTestCase {
     XCTAssertEqual(AppLanguage.english.textAlignment, .leading)
     XCTAssertEqual(AppLanguage.arabic.textAlignment, .leading)
   }
+
+  func testContentDirectionUsesTheFirstStrongScriptInsteadOfInterfaceLanguage() {
+    XCTAssertEqual(
+      AppLanguage.inferredContentLanguage(for: "Evidence • دليل", fallback: .arabic),
+      .english
+    )
+    XCTAssertEqual(
+      AppLanguage.inferredContentLanguage(for: "دليل • Evidence", fallback: .english),
+      .arabic
+    )
+    XCTAssertEqual(
+      AppLanguage.inferredContentLanguage(for: "123", fallback: .arabic),
+      .arabic
+    )
+  }
 }
