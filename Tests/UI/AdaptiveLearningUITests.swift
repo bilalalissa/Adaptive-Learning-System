@@ -354,6 +354,10 @@ final class AdaptiveLearningUITests: XCTestCase {
       identifiedElement(in: app, identifier: "session.schedule.interval")
         .waitForExistence(timeout: 5)
     )
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.schedule.reasons")
+        .waitForExistence(timeout: 5)
+    )
     app.buttons["session.schedule.advance"].tap()
 
     XCTAssertTrue(attemptStep.waitForExistence(timeout: 5))
@@ -387,9 +391,13 @@ final class AdaptiveLearningUITests: XCTestCase {
     tabButton(in: app, label: "Today").tap()
 
     XCTAssertTrue(identifiedElement(in: app, identifier: "today.week").waitForExistence(timeout: 5))
+    let plan = identifiedElement(in: app, identifier: "today.plan")
+    scrollToElement(plan, in: app)
+    XCTAssertTrue(plan.waitForExistence(timeout: 5))
+    let choices = identifiedElement(in: app, identifier: "today.sessionChoices")
+    scrollToElement(choices, in: app)
     XCTAssertTrue(
-      identifiedElement(in: app, identifier: "today.sessionChoices")
-        .waitForExistence(timeout: 5)
+      choices.waitForExistence(timeout: 5)
     )
     let microAction = identifiedElement(in: app, identifier: "today.primaryAction.micro")
     scrollToElement(microAction, in: app)
@@ -447,6 +455,95 @@ final class AdaptiveLearningUITests: XCTestCase {
     XCTAssertTrue(attempt.waitForExistence(timeout: 5))
     XCTAssertEqual(app.textViews["session.answer.editor"].value as? String, draft)
     XCTAssertFalse(identifiedElement(in: app, identifier: "session.answer.reference").exists)
+  }
+
+  func testPhaseNineDailyPlanEnergyIsVisibleAndPersists() {
+    let app = launchResetApp()
+    tabButton(in: app, label: "Library").tap()
+    importSyntheticPack("english", in: app)
+    tabButton(in: app, label: "Today").tap()
+
+    let plan = identifiedElement(in: app, identifier: "today.plan")
+    scrollToElement(plan, in: app)
+    XCTAssertTrue(plan.waitForExistence(timeout: 5))
+    let lowEnergy = app.buttons["Low"]
+    XCTAssertTrue(lowEnergy.waitForExistence(timeout: 5))
+    lowEnergy.tap()
+    expectation(
+      for: NSPredicate(format: "isSelected == true"),
+      evaluatedWith: lowEnergy
+    )
+    waitForExpectations(timeout: 5)
+
+    app.terminate()
+    app.launchArguments = [
+      "--ui-testing-authentication-succeeds",
+      "--reset-security-settings",
+      "--reset-language-settings",
+    ]
+    launchInForeground(app)
+
+    let restoredPlan = identifiedElement(in: app, identifier: "today.plan")
+    scrollToElement(restoredPlan, in: app)
+    XCTAssertTrue(restoredPlan.waitForExistence(timeout: 5))
+    let restoredLowEnergy = app.buttons["Low"]
+    XCTAssertTrue(restoredLowEnergy.waitForExistence(timeout: 5))
+    expectation(
+      for: NSPredicate(format: "isSelected == true"),
+      evaluatedWith: restoredLowEnergy
+    )
+    waitForExpectations(timeout: 5)
+  }
+
+  func testAbandoningDeepSessionBeforeLearningKeepsTodayPlanAvailable() {
+    let app = launchResetApp()
+    tabButton(in: app, label: "Library").tap()
+    importSyntheticPack("english", in: app)
+    tabButton(in: app, label: "Today").tap()
+
+    let plan = identifiedElement(in: app, identifier: "today.plan")
+    scrollToElement(plan, in: app)
+    XCTAssertTrue(plan.waitForExistence(timeout: 5))
+
+    let deep = identifiedElement(in: app, identifier: "today.primaryAction.deep")
+    scrollToElement(deep, in: app)
+    XCTAssertTrue(deep.waitForExistence(timeout: 5))
+    deep.tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.prepare")
+        .waitForExistence(timeout: 5)
+    )
+
+    let toolbarEnd = app.buttons["session.end"]
+    if toolbarEnd.exists {
+      toolbarEnd.tap()
+    } else {
+      let more = app.buttons["OverflowBarButtonItem"]
+      XCTAssertTrue(more.waitForExistence(timeout: 5))
+      more.tap()
+      element(in: app, label: "End session").tap()
+    }
+    let confirmEnd = app.buttons["End session"]
+    XCTAssertTrue(confirmEnd.waitForExistence(timeout: 5))
+    confirmEnd.tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.abandoned")
+        .waitForExistence(timeout: 5)
+    )
+    app.buttons["session.done"].tap()
+
+    tabButton(in: app, label: "Today").tap()
+    let restoredPlan = identifiedElement(in: app, identifier: "today.plan")
+    scrollToElement(restoredPlan, in: app)
+    XCTAssertTrue(restoredPlan.waitForExistence(timeout: 5))
+    XCTAssertFalse(identifiedElement(in: app, identifier: "today.plan.empty").exists)
+
+    let restoredChoices = identifiedElement(in: app, identifier: "today.sessionChoices")
+    scrollToElement(restoredChoices, in: app)
+    XCTAssertTrue(restoredChoices.waitForExistence(timeout: 5))
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "today.primaryAction.deep").exists
+    )
   }
 
   private func launchResetApp() -> XCUIApplication {

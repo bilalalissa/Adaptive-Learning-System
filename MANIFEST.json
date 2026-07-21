@@ -1,6 +1,6 @@
 {
   "package": "Adaptive-Learning-System-Planning-Package",
-  "generated": "2026-07-20",
+  "generated": "2026-07-21",
   "files": [
     {
       "path": ".gitignore",
@@ -14,18 +14,18 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 8949,
-      "sha256": "62a860cbe311d602d5a5931896efaef0d1508c34f4d701044d53b3cc1a6109e7"
+      "bytes": 10325,
+      "sha256": "99de94e84f6e21e7aedf3e676a55c217bb5175e861e65cd3daaa9ae5bd35ddcc"
     },
     {
       "path": "HELP.ar.md",
-      "bytes": 22196,
-      "sha256": "31a01f22e5b576046db7f4fa139a9e23382c021b23040c33c09c80adac54a6a9"
+      "bytes": 24776,
+      "sha256": "fc0e5d44d5350c81a8eda9e7d3cb853eb4b832fe575a11f0a093a73fef5b1baa"
     },
     {
       "path": "HELP.md",
-      "bytes": 14672,
-      "sha256": "1f05db294c0aefb35f49e89df6c5e7772a676cf3900ac8085c01060940106b8e"
+      "bytes": 16352,
+      "sha256": "f670d833421555926d59234aa9fa2b220f39c68c703adb83106af991c4cca543"
     },
     {
       "path": "LICENSE",
@@ -39,23 +39,23 @@
     },
     {
       "path": "PRIVACY.md",
-      "bytes": 5222,
-      "sha256": "b406479f017a626d657b9eeb76bb0a968e39d22db8fd0331a07cb2891d3d1737"
+      "bytes": 5882,
+      "sha256": "8dc1e11ef62a3b94894b049b464d20dc81e287a7f07bd77f36b9713aa62ddf97"
     },
     {
       "path": "README.ar.md",
-      "bytes": 5259,
-      "sha256": "e002605646e135b4ac77ae0856ae1ebeb916fe84d0490ff0fc22dbe2c372f780"
+      "bytes": 5202,
+      "sha256": "b6c5ce78f2109dd96b13ebdcb090a984a4be5a27ea74dbc9b27cab6a0bed45d0"
     },
     {
       "path": "README.md",
-      "bytes": 3767,
-      "sha256": "e5c5e41a3b6bde568a8356b84847f45c7679b84f2fbbbc97ee2e9225190a0064"
+      "bytes": 3761,
+      "sha256": "3052ee3b3eba3a87b9139db4e44ec79b27fe7da64acfb450cfc25bc729efad0d"
     },
     {
       "path": "SECURITY.md",
-      "bytes": 7124,
-      "sha256": "6f869097ab6300aa0050fb874c792704dac5fc2c71a6180aa70e15c26792ca0d"
+      "bytes": 8227,
+      "sha256": "747a20d3d288654ed1c8eec5128f8945dfd43d8696ae7013ea82f211c35d1503"
     },
     {
       "path": "docs/CODEX_MASTER_INSTRUCTION_AR.md",

@@ -239,6 +239,48 @@ final class SessionPersistenceTests: XCTestCase {
     }
   }
 
+  func testPhaseNinePlanningLimitsAndEnergySurviveEncryptedRepositoryReopen() async throws {
+    let store = try Phase07TemporaryStore()
+    defer { store.remove() }
+    let energyDateKey = "2099-12-30"
+    let settings = AppSettings(
+      dailyStudyLimitMinutes: 45,
+      dailyNewItemLimit: 5,
+      dailyReviewItemLimit: 20,
+      studyDayEnergyPreferences: [
+        StudyDayEnergyPreference(
+          dateKey: energyDateKey,
+          energy: .low,
+          updatedAt: date(2)
+        )
+      ],
+      updatedAt: date(2)
+    )
+
+    do {
+      let repository = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+      try await repository.saveAppSettings(settings)
+    }
+
+    let reopened = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+    let recovered = try await reopened.appSettings(id: settings.id)
+    XCTAssertEqual(recovered?.dailyStudyLimitMinutes, 45)
+    XCTAssertEqual(recovered?.dailyNewItemLimit, 5)
+    XCTAssertEqual(recovered?.dailyReviewItemLimit, 20)
+    XCTAssertEqual(recovered?.studyDayEnergyPreferences, settings.studyDayEnergyPreferences)
+
+    let files = try FileManager.default.contentsOfDirectory(
+      at: store.directoryURL,
+      includingPropertiesForKeys: [.isRegularFileKey]
+    )
+    for file in files
+    where (try file.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true {
+      let bytes = try Data(contentsOf: file)
+      XCTAssertNil(bytes.range(of: Data(energyDateKey.utf8)))
+      XCTAssertNil(bytes.range(of: Data("low".utf8)))
+    }
+  }
+
   private func makeFixture() -> (
     profile: UserProfile,
     pack: LearningPack,

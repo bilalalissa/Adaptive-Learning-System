@@ -57,6 +57,20 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertThrowsError(try settings.validate()) { error in
       XCTAssertEqual(error as? DomainValidationError, .invalidStudyLimit)
     }
+
+    settings.dailyStudyLimitMinutes = 30
+    settings.dailyNewItemLimit = -1
+    XCTAssertThrowsError(try settings.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidDailyPlanLimits)
+    }
+
+    var event = Phase05SyntheticFixtures.make().event
+    event.learningCompletedAt = event.occurredAt
+    event.scheduledIntervalDays = nil
+    event.scheduledReviewAt = nil
+    XCTAssertThrowsError(try event.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidSchedulingDecision)
+    }
   }
 
   func testPhaseFiveLearningPackPayloadDecodesWithoutPhaseSixOptionalFields() throws {
@@ -120,6 +134,29 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertEqual(settings.id, fixtures.settings.id)
     XCTAssertNil(settings.preferredSessionDepth)
     XCTAssertNil(settings.studyDayOverrides)
+  }
+
+  func testOlderSettingsPayloadDecodesWithoutPhaseNinePlanningFields() throws {
+    var original = Phase05SyntheticFixtures.make().settings
+    original.dailyNewItemLimit = 3
+    original.dailyReviewItemLimit = 10
+    original.studyDayEnergyPreferences = [
+      StudyDayEnergyPreference(
+        dateKey: "2026-07-21",
+        energy: .steady,
+        updatedAt: original.updatedAt
+      )
+    ]
+    let legacyData = try removing(
+      keys: ["dailyNewItemLimit", "dailyReviewItemLimit", "studyDayEnergyPreferences"],
+      from: JSONEncoder().encode(original)
+    )
+
+    let decoded = try JSONDecoder().decode(AppSettings.self, from: legacyData)
+
+    XCTAssertNil(decoded.dailyNewItemLimit)
+    XCTAssertNil(decoded.dailyReviewItemLimit)
+    XCTAssertNil(decoded.studyDayEnergyPreferences)
   }
 
   private func removing(keys: [String], from data: Data) throws -> Data {

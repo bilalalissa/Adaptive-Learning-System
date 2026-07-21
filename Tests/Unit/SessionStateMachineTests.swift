@@ -43,6 +43,9 @@ final class SessionStateMachineTests: XCTestCase {
     XCTAssertEqual(runtime.record.currentStep, .scheduling)
     XCTAssertEqual(runtime.lifecycleState, .scheduling)
     XCTAssertEqual(runtime.currentEvent?.scheduledIntervalDays, 3)
+    XCTAssertEqual(runtime.currentEvent?.schedulerVersion, AdaptiveSchedulingDecision.version)
+    XCTAssertEqual(runtime.currentEvent?.schedulerGrade, .developing)
+    XCTAssertEqual(runtime.currentEvent?.learningCompletedAt, date(8))
     try apply(.advance, to: &runtime, second: 9)
 
     XCTAssertEqual(runtime.record.currentItemIndex, 1)
@@ -63,6 +66,7 @@ final class SessionStateMachineTests: XCTestCase {
     XCTAssertEqual(runtime.allEvents[0].score, 0.5)
     XCTAssertEqual(runtime.allEvents[1].scheduledIntervalDays, 1)
     XCTAssertNotNil(runtime.allEvents[1].skippedAt)
+    XCTAssertEqual(runtime.allEvents[1].learningCompletedAt, date(10))
     XCTAssertFalse(runtime.allEvents[1].behavior.wasAnswerRevealed)
   }
 
@@ -223,7 +227,12 @@ final class SessionStateMachineTests: XCTestCase {
     var runtime = try makeRuntimeAtAttempt()
     let skippedAt = date(4)
 
-    try runtime.apply(.skip, at: skippedAt, resumeToken: token(4))
+    try runtime.apply(
+      .skip,
+      at: skippedAt,
+      resumeToken: token(4),
+      calendar: utcCalendar()
+    )
 
     XCTAssertEqual(runtime.record.currentStep, .close)
     let event = try XCTUnwrap(runtime.allEvents.first)
@@ -231,15 +240,25 @@ final class SessionStateMachineTests: XCTestCase {
     XCTAssertNil(event.confidenceBeforeFeedback)
     XCTAssertFalse(event.behavior.wasAnswerRevealed)
     XCTAssertEqual(event.skippedAt, skippedAt)
+    XCTAssertEqual(event.learningCompletedAt, skippedAt)
     XCTAssertEqual(event.scheduledIntervalDays, 1)
-    XCTAssertEqual(event.scheduledReviewAt, skippedAt.addingTimeInterval(86_400))
+    XCTAssertEqual(
+      event.scheduledReviewAt,
+      utcCalendar().date(
+        byAdding: .day,
+        value: 1,
+        to: utcCalendar().startOfDay(for: skippedAt)
+      )
+    )
+    XCTAssertEqual(event.schedulerGrade, .skipped)
+    XCTAssertEqual(event.schedulingReasonCodes, [.skipped])
   }
 
-  func testFixedSchedulingHandoffIsExplainableForEveryAssessment() throws {
+  func testAdaptiveSchedulingHandoffIsExplainableForEveryAssessment() throws {
     let expectations: [(SessionSelfAssessment, Int, Double)] = [
       (.incorrect, 1, 0),
       (.partial, 3, 0.5),
-      (.correct, 7, 1),
+      (.correct, 14, 1),
     ]
 
     for (assessment, days, score) in expectations {
@@ -254,6 +273,7 @@ final class SessionStateMachineTests: XCTestCase {
       XCTAssertEqual(runtime.currentEvent?.score, score)
       XCTAssertEqual(runtime.allReviewStates.first?.intervalDays, days)
       XCTAssertEqual(runtime.allReviewStates.first?.lapseCount, assessment == .incorrect ? 1 : 0)
+      XCTAssertFalse(try XCTUnwrap(runtime.currentEvent?.schedulingReasonCodes).isEmpty)
     }
   }
 
@@ -317,10 +337,18 @@ final class SessionStateMachineTests: XCTestCase {
     try apply(.submitCorrection("Correction"), to: &runtime, second: 7)
     try apply(.submitTransfer("Transfer"), to: &runtime, second: 8)
     XCTAssertEqual(runtime.allReviewStates.first?.lapseCount, 1)
+    let firstDecision = runtime.currentEvent?.scheduledIntervalDays
+    let firstDueDate = runtime.currentEvent?.scheduledReviewAt
+    let firstCompletionDate = runtime.currentEvent?.learningCompletedAt
+    let firstReasons = runtime.currentEvent?.schedulingReasonCodes
 
     try apply(.previous, to: &runtime, second: 9)
     try apply(.submitTransfer("Updated transfer"), to: &runtime, second: 10)
     XCTAssertEqual(runtime.allReviewStates.first?.lapseCount, 1)
+    XCTAssertEqual(runtime.currentEvent?.scheduledIntervalDays, firstDecision)
+    XCTAssertEqual(runtime.currentEvent?.scheduledReviewAt, firstDueDate)
+    XCTAssertEqual(runtime.currentEvent?.learningCompletedAt, firstCompletionDate)
+    XCTAssertEqual(runtime.currentEvent?.schedulingReasonCodes, firstReasons)
 
     try apply(.previous, to: &runtime, second: 11)
     try apply(.previous, to: &runtime, second: 12)
@@ -330,7 +358,7 @@ final class SessionStateMachineTests: XCTestCase {
     try apply(.submitTransfer("Updated transfer"), to: &runtime, second: 16)
 
     XCTAssertEqual(runtime.allReviewStates.first?.lapseCount, 0)
-    XCTAssertEqual(runtime.currentEvent?.scheduledIntervalDays, 7)
+    XCTAssertEqual(runtime.currentEvent?.scheduledIntervalDays, 14)
   }
 
   func testRecoveryRejectsRevealedAnswerWithoutAttemptAndConfidence() throws {
@@ -425,7 +453,12 @@ final class SessionStateMachineTests: XCTestCase {
     to runtime: inout SessionRuntimeState,
     second: Int
   ) throws {
-    try runtime.apply(action, at: date(second), resumeToken: token(second))
+    try runtime.apply(
+      action,
+      at: date(second),
+      resumeToken: token(second),
+      calendar: utcCalendar()
+    )
   }
 
   private func applyDraft(
@@ -463,5 +496,11 @@ final class SessionStateMachineTests: XCTestCase {
 
   private func token(_ second: Int) -> UUID {
     UUID(uuidString: String(format: "50000000-0000-0000-0000-%012d", second + 1))!
+  }
+
+  private func utcCalendar() -> Calendar {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+    return calendar
   }
 }

@@ -48,6 +48,12 @@ The approved Phase 08 derives Today and Week presentation from encrypted `Sessio
 
 Protected-store recovery remains fail closed. A transient retry never replaces a key, removes a file, or resets a store. If the accessible device-only key cannot open an existing encrypted store, Settings may offer a separate destructive-styled action only for that failure category. The action requires explicit confirmation, releases the repository, moves the entire `NSFileProtectionComplete` directory to a sibling protected recovery archive, and only then initializes an empty active store. The archive is not automatically deleted or treated as readable; it remains recoverable only if its matching former key can later be restored.
 
+## Approved Phase 09 scheduling boundary
+
+The approved scheduler and daily planner execute entirely on device. Scheduler inputs, prior-state snapshots, interval/date results, reason codes, daily minutes, item caps, and date-keyed energy choices are stored only inside existing authenticated encrypted record payloads. Stable SQLite relationship keys remain unchanged, so no destructive migration or plaintext planning table is introduced. Viewing or refreshing a plan never creates an attempt, review state, lapse, or completion. Starting or abandoning a session does not consume plan capacity; only an encrypted persisted study/review completion paired with a scheduling decision does.
+
+Planning preference updates are fail-closed: if the encrypted settings transaction fails, the in-memory selection is rolled back and the safe Today failure is shown. Rest and defer do not mutate review history or create debt. Calendar-day calculations use the local calendar rather than fixed seconds. The planner performs no network request, opens no imported evidence URL, and emits no telemetry or answer text.
+
 ## Development Renewal Bridge
 
 The renewal bridge must:

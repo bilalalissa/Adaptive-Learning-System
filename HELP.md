@@ -2,6 +2,16 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
+## Approved Phase 09
+
+The approved Phase 09 replaces the fixed scheduling handoff with an explainable local scheduler. Its base ladder is 1, 3, 7, 14, and 30 calendar days. Accuracy and prior interval establish the starting rung; confidence, hints, answer latency, repeated lapses, and item importance may move it. The Scheduling step shows the selected date and every factor used. A skipped item returns the next calendar day without adding a lapse.
+
+Today now builds a deterministic queue from encrypted local history. **Fragile** work comes first, followed by **Due**, **Transfer**, and **New** items. Choose Low, Steady, or High energy to use 50%, 75%, or 100% of the configured study minutes. Open **Settings → Daily planning** to set study minutes and the new-item/review caps. These limits bound the planner; missed days never expand today's capacity or create debt.
+
+Micro, Normal, and Deep now take 1, up to 3, or all available items from the selected pack's prioritized daily queue. Planned rest and defer pause the queue without changing review history. Energy, limits, and day choices are stored inside the authenticated encrypted settings record and survive relaunch. The planner remains offline and creates no attempt merely by being viewed.
+
+Starting or abandoning a session before completing an item does not consume that item or mark the plan complete. Capacity is consumed only after the app persistently records a genuine study/review completion and its scheduling decision, including an explicit skip.
+
 ## Approved Phase 08
 
 The approved Phase 08 adds a real **Today** surface. Its seven-day path uses six explicit states: complete, partial, planned rest, deferred, recovery, and upcoming. Only a completed guided session marks meaningful completion; opening the app does not. A missed day becomes a calm recovery state and never erases progress or creates a debt.
@@ -14,7 +24,7 @@ When no session is resumable, Today offers exactly three primary choices:
 - **Normal:** up to three items, approximately 10 minutes.
 - **Deep:** every item in the selected LearningPack revision, approximately 20 minutes.
 
-These are transparent size choices, not adaptive scheduling. If more than one pack exists, select the pack from the secondary menu before choosing a depth. Multiple sessions may be completed sequentially on the same day, while the secure one-active-session checkpoint invariant remains unchanged.
+In approved Phase 09 these remain transparent size choices, but they take the highest-priority items from the daily plan rather than the original pack order. If more than one planned pack exists, select it from the secondary menu before choosing a depth. Multiple sessions may be completed sequentially on the same day, while the secure one-active-session checkpoint invariant remains unchanged.
 
 Use **Day options** to mark today as planned rest or deferred without penalty, and use the same menu to return to learning. The choice is stored in the encrypted settings record and survives relaunch. Completing a real session shows calm encouragement; rest, deferral, recovery, app launch, or navigation alone never fabricates completion.
 
@@ -22,7 +32,7 @@ If Settings reports that an existing encrypted store cannot be opened, **Retry p
 
 ## Approved Phase 07
 
-Phases 00 through 07 are approved and published. Phase 07 adds the complete offline guided session. It checkpoints every accepted transition and each in-progress text draft into the encrypted local store, then resumes at the exact item, step, and draft after auto-lock or force-close. Software-keyboard edits count as user activity. The reference answer is unavailable until both a typed attempt and a confidence rating are saved. Adaptive scheduling remains Phase 09 work; Phase 07 uses an explicit fixed handoff of 1, 3, or 7 days based on self-assessment.
+Phases 00 through 07 are approved and published. Phase 07 adds the complete offline guided session. It checkpoints every accepted transition and each in-progress text draft into the encrypted local store, then resumes at the exact item, step, and draft after auto-lock or force-close. Software-keyboard edits count as user activity. The reference answer is unavailable until both a typed attempt and a confidence rating are saved. Approved Phase 09 replaces Phase 07's fixed handoff with the explainable adaptive ladder described above.
 
 ## Core session workflow
 
@@ -32,7 +42,7 @@ Import a fixed synthetic LearningPack in **Library**, then open **Session** and 
 2. Answer the prompt from memory. The reference answer must remain hidden.
 3. Submit confidence from 0 to 100. Only then compare the response with the reference answer.
 4. Mark the response incorrect, partial, or correct; write a correction and a transfer example.
-5. Review the fixed scheduling handoff, continue to the next item, or use **Skip** before revealing an answer.
+5. Review the scheduled date and its explicit factors, continue to the next item, or use **Skip** before revealing an answer.
 6. Use **Pause** and **Resume** at any step. Type an answer without submitting it, then allow auto-lock or force-close and reopen; the exact item, step, and partial text must return without an early answer reveal.
 7. Confirm there is no duplicate bottom destination bar and the in-content **Previous**/**Skip** strip does not cover the session task, then finish closeout. Completed and abandoned sessions are terminal and no longer offered as resumable autosaves.
 
@@ -130,7 +140,7 @@ Guides the learner through activation, learning, recall, confidence, feedback, s
 
 ### Library
 
-Imports validated LearningPacks, groups immutable revisions, and displays the latest learning state, units, evidence sources, evidence excerpts, and source links. Session progress and due-item behavior arrive in later phases.
+Imports validated LearningPacks, groups immutable revisions, and displays the latest learning state, units, evidence sources, evidence excerpts, and source links. Phase 09 uses the latest revision's items in the local daily plan while preserving older revisions and their attempt history.
 
 ### Progress
 

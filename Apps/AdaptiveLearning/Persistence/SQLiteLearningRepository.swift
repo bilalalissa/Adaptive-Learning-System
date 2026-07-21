@@ -322,6 +322,16 @@ actor SQLiteLearningRepository: LearningRepository {
     )
   }
 
+  func practiceEvents(memoryItemID: UUID) async throws -> [PracticeEvent] {
+    try fetchMany(
+      PracticeEvent.self,
+      table: .practiceEvents,
+      sql:
+        "SELECT record_key, payload FROM practice_events WHERE item_key = ? ORDER BY occurred_at",
+      bindings: [.text(memoryItemID.uuidString)]
+    )
+  }
+
   func deletePracticeEvent(id: UUID) async throws {
     try delete(table: .practiceEvents, recordKey: id.uuidString, operation: "delete_practice_event")
   }

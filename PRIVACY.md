@@ -24,6 +24,8 @@ Approved Phase 07 stores optional prior-knowledge text, typed recall answers, pr
 
 Approved Phase 08 reads those local session records to present the current day/week state and exact resume position. A selected micro, normal, or deep depth is stored with the session record; planned-rest and deferred choices are stored as optional date-keyed entries inside the encrypted settings payload. These choices contain no answer or learning content. Opening the app, viewing Today, resting, or deferring cannot create an attempt or completion. Today performs no network request and adds no telemetry.
 
+Approved Phase 09 derives explainable review dates and a bounded daily queue from local encrypted items, attempts, review state, settings, and session records. Scheduler version, grade, prior-state snapshot, resulting date, reason codes, and the optional genuine-completion timestamp remain inside the encrypted practice-event payload. Daily minutes, new/review caps, and date-keyed energy choices remain inside the encrypted settings payload. A missed, rested, deferred, started, or abandoned day/session creates no debt, score change, lapse, synthetic attempt, or consumed plan capacity. No planning or scheduling data is transmitted or added to telemetry.
+
 An explicit synthetic-test action can create a protected local SQLite snapshot for recovery verification. The snapshot remains encrypted with the same device key, stays inside the protected app container, is never uploaded, and can be removed from Settings with its synthetic checkpoint. Portable user export and full-data deletion interfaces remain required later-phase work.
 
 ## Authentication

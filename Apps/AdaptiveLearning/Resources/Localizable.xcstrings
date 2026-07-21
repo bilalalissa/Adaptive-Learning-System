@@ -171,8 +171,8 @@
     },
     "today.choose.footer" : {
       "localizations" : {
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هذه اختيارات ثابتة وواضحة؛ تتولى المرحلة 09 التخطيط التكيفي." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "These are fixed, transparent choices; adaptive planning arrives in Phase 09." } }
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يختار كل عمق أول العناصر ذات الأولوية ضمن خطة اليوم." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Each depth takes the highest-priority items from today's plan." } }
       }
     },
     "today.pack_picker" : {
@@ -305,6 +305,156 @@
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "لم تتغير الجلسة. حاول مرة أخرى بعد فتح التخزين المحلي." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "The session was not changed. Try again after local storage is available." } }
+      }
+    },
+    "today.plan.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "خطة اليوم التكيفية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Today's adaptive plan" } }
+      }
+    },
+    "today.plan.summary" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld من %2$lld دقيقة • %3$lld عنصر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld min • %3$lld items" } }
+      }
+    },
+    "today.plan.item_minutes" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%lld د" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld min" } }
+      }
+    },
+    "today.plan.energy" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "طاقة اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Energy today" } }
+      }
+    },
+    "today.energy.low" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "منخفضة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Low" } }
+      }
+    },
+    "today.energy.steady" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "معتدلة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Steady" } }
+      }
+    },
+    "today.energy.high" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مرتفعة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "High" } }
+      }
+    },
+    "today.plan.priority.fragile" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هش" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fragile" } }
+      }
+    },
+    "today.plan.priority.due" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مستحق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Due" } }
+      }
+    },
+    "today.plan.priority.transfer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تطبيق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transfer" } }
+      }
+    },
+    "today.plan.priority.new" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جديد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New" } }
+      }
+    },
+    "today.plan.empty.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اكتملت خطة اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Today's plan is complete" } }
+      }
+    },
+    "today.plan.empty.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا يوجد عمل إضافي ضمن وقتك وحدودك الحالية. يمكنك تعديل الحدود في الإعدادات." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No more work fits your current time and limits. You can adjust them in Settings." } }
+      }
+    },
+    "today.plan.reason.overdue" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مراجعة فائتة بلا عقوبة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Overdue review, without penalty" } }
+      }
+    },
+    "today.plan.reason.due_today" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مستحق اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Due today" } }
+      }
+    },
+    "today.plan.reason.fragile_lapses" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يحتاج تعزيزًا بعد تعثر سابق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Needs reinforcement after a prior lapse" } }
+      }
+    },
+    "today.plan.reason.fragile_performance" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الأداء الأخير كان جزئيًا أو غير صحيح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recent performance was partial or incorrect" } }
+      }
+    },
+    "today.plan.reason.transfer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جاهز للتطبيق في سياق جديد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ready to apply in a new context" } }
+      }
+    },
+    "today.plan.reason.new" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عنصر جديد ضمن الحد اليومي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New item within today's limit" } }
+      }
+    },
+    "today.plan.reason.importance" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أهمية عالية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "High importance" } }
+      }
+    },
+    "settings.planning.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التخطيط اليومي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Daily planning" } }
+      }
+    },
+    "settings.planning.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هذه حدود قصوى وليست أهدافًا إلزامية؛ لا تتراكم الأيام الفائتة كدين." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "These are maximums, not obligations; missed days never accumulate as debt." } }
+      }
+    },
+    "settings.planning.minutes" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "دقائق الدراسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Study minutes" } }
+      }
+    },
+    "settings.planning.new_items" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حد العناصر الجديدة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New-item limit" } }
+      }
+    },
+    "settings.planning.reviews" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حد المراجعات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review limit" } }
       }
     },
     "sample.content.arabic" : {
@@ -1251,10 +1401,100 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Review in %lld days" } }
       }
     },
+    "session.scheduler.reason.first_review" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هذه أول مراجعة مجدولة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This is the first scheduled review." } }
+      }
+    },
+    "session.scheduler.reason.prior_history" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استُخدم سجل المراجعات السابق." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Prior review history was used." } }
+      }
+    },
+    "session.scheduler.reason.incorrect" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإجابة غير الصحيحة تقرّب المراجعة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "An incorrect answer brings the review closer." } }
+      }
+    },
+    "session.scheduler.reason.partial" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإجابة الجزئية تستخدم فاصلًا أقصر." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A partial answer uses a shorter interval." } }
+      }
+    },
+    "session.scheduler.reason.correct" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإجابة الصحيحة توسّع الفاصل." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A correct answer expands the interval." } }
+      }
+    },
+    "session.scheduler.reason.confident_recall" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الاسترجاع الصحيح والواثق يوسّع الفاصل." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Correct, confident recall expands the interval." } }
+      }
+    },
+    "session.scheduler.reason.confident_error" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الثقة العالية مع خطأ تُبقي المراجعة قريبة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "High confidence with an error keeps review close." } }
+      }
+    },
+    "session.scheduler.reason.low_confidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الثقة المنخفضة تقصّر الفاصل." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Low confidence shortens the interval." } }
+      }
+    },
+    "session.scheduler.reason.hints_used" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استخدام التلميحات يقصّر الفاصل." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Using hints shortens the interval." } }
+      }
+    },
+    "session.scheduler.reason.fast_recall" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الاسترجاع السريع يوسّع الفاصل." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fast recall expands the interval." } }
+      }
+    },
+    "session.scheduler.reason.slow_recall" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الاسترجاع البطيء يقصّر الفاصل." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Slow recall shortens the interval." } }
+      }
+    },
+    "session.scheduler.reason.repeated_lapses" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التعثرات المتكررة تقرّب المراجعة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Repeated lapses bring the review closer." } }
+      }
+    },
+    "session.scheduler.reason.high_importance" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الأهمية العالية تقرّب المراجعة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "High importance brings the review closer." } }
+      }
+    },
+    "session.scheduler.reason.low_importance" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الأهمية المنخفضة تسمح بفاصل أطول بعد إجابة صحيحة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Low importance allows a longer interval after a correct answer." } }
+      }
+    },
+    "session.scheduler.reason.skipped" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يعود العنصر المتخطى غدًا دون إضافة تعثر." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A skipped item returns tomorrow without adding a lapse." } }
+      }
+    },
     "session.schedule.message" : {
       "localizations" : {
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هذه قاعدة ثابتة قابلة للتفسير للمرحلة 07؛ تأتي الجدولة التكيفية في المرحلة 09." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "This is the fixed, explainable Phase 07 handoff; adaptive scheduling arrives in Phase 09." } }
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تشرح العوامل أدناه سبب اختيار موعد المراجعة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The factors below explain why this review date was selected." } }
       }
     },
     "session.schedule.reason.correct" : {

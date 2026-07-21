@@ -551,10 +551,19 @@ private struct SessionActiveView: View {
           .foregroundStyle(.secondary)
           .accessibilityIdentifier("session.schedule.date")
 
-        Text(scheduleReason(event))
         Text(L10n.string(.sessionScheduleMessage, language: languageSettings.uiLocale))
           .font(.footnote)
           .foregroundStyle(.secondary)
+
+        if let reasons = event.schedulingReasonCodes {
+          VStack(alignment: .leading, spacing: 6) {
+            ForEach(reasons, id: \.rawValue) { reason in
+              Label(scheduleReason(reason), systemImage: "info.circle")
+                .font(.subheadline)
+            }
+          }
+          .accessibilityIdentifier("session.schedule.reasons")
+        }
 
         primaryButton(
           runtime.record.currentItemIndex + 1 < runtime.items.count
@@ -680,17 +689,24 @@ private struct SessionActiveView: View {
     }
   }
 
-  private func scheduleReason(_ event: PracticeEvent) -> String {
+  private func scheduleReason(_ reason: SchedulingReasonCode) -> String {
     let key: LocalizedCopy
-    if event.skippedAt != nil {
-      key = .sessionScheduleReasonSkipped
-    } else {
-      switch event.selfAssessment {
-      case .incorrect: key = .sessionScheduleReasonIncorrect
-      case .partial: key = .sessionScheduleReasonPartial
-      case .correct: key = .sessionScheduleReasonCorrect
-      case nil: key = .sessionScheduleReasonSkipped
-      }
+    switch reason {
+    case .firstReview: key = .schedulerReasonFirstReview
+    case .priorHistory: key = .schedulerReasonPriorHistory
+    case .incorrect: key = .schedulerReasonIncorrect
+    case .partial: key = .schedulerReasonPartial
+    case .correct: key = .schedulerReasonCorrect
+    case .confidentRecall: key = .schedulerReasonConfidentRecall
+    case .confidentError: key = .schedulerReasonConfidentError
+    case .lowConfidence: key = .schedulerReasonLowConfidence
+    case .hintsUsed: key = .schedulerReasonHintsUsed
+    case .fastRecall: key = .schedulerReasonFastRecall
+    case .slowRecall: key = .schedulerReasonSlowRecall
+    case .repeatedLapses: key = .schedulerReasonRepeatedLapses
+    case .highImportance: key = .schedulerReasonHighImportance
+    case .lowImportance: key = .schedulerReasonLowImportance
+    case .skipped: key = .schedulerReasonSkipped
     }
     return L10n.string(key, language: languageSettings.uiLocale)
   }

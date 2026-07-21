@@ -18,6 +18,9 @@ struct TodayView: View {
         LazyVStack(spacing: 20) {
           identityHeader
           weekCard
+          if let plan = persistenceController.dailyPlan {
+            dailyPlanCard(plan)
+          }
           if let progress = snapshot.spatialProgress {
             spatialProgressCard(progress)
           } else if snapshot.plannedItemsToday > 0 {
@@ -42,6 +45,9 @@ struct TodayView: View {
       Task { await persistenceController.reloadToday() }
     }
     .onChange(of: persistenceController.libraryPacks) { _, _ in
+      selectDefaultPackIfNeeded()
+    }
+    .onChange(of: persistenceController.dailyPlan) { _, _ in
       selectDefaultPackIfNeeded()
     }
     .onReceive(todayClock) { date in
@@ -197,6 +203,96 @@ struct TodayView: View {
     .shadow(color: .black.opacity(0.05), radius: 10, y: 3)
   }
 
+  private func dailyPlanCard(_ plan: DailyPlanSnapshot) -> some View {
+    VStack(alignment: .leading, spacing: 14) {
+      HStack {
+        Text(L10n.string(.todayPlanTitle, language: languageSettings.uiLocale))
+          .font(.headline)
+        Spacer()
+        Text(
+          String(
+            format: L10n.string(.todayPlanSummary, language: languageSettings.uiLocale),
+            plan.usedMinutes + plan.plannedMinutes,
+            plan.capacityMinutes,
+            plan.items.count
+          )
+        )
+        .font(.subheadline.monospacedDigit())
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("today.plan.summary")
+      }
+
+      Picker(
+        L10n.string(.todayPlanEnergy, language: languageSettings.uiLocale),
+        selection: todayEnergyBinding
+      ) {
+        ForEach(StudyEnergyLevel.allCases) { energy in
+          Text(energyLabel(energy)).tag(energy)
+        }
+      }
+      .pickerStyle(.segmented)
+      .disabled(plan.isPausedByDayChoice || snapshot.resumableSessionID != nil)
+      .accessibilityIdentifier("today.plan.energy")
+
+      HStack(spacing: 8) {
+        planCount(.fragile, count: plan.items.filter { $0.priority == .fragile }.count)
+        planCount(.due, count: plan.items.filter { $0.priority == .due }.count)
+        planCount(.transfer, count: plan.items.filter { $0.priority == .transfer }.count)
+        planCount(.new, count: plan.newItemCount)
+      }
+
+      ForEach(Array(plan.items.prefix(4))) { item in
+        Divider()
+        HStack(alignment: .top, spacing: 12) {
+          Image(systemName: prioritySymbol(item.priority))
+            .foregroundStyle(priorityColor(item.priority))
+          VStack(alignment: .leading, spacing: 3) {
+            DirectionalText(
+              text: item.prompt,
+              language: AppLanguage.inferredContentLanguage(
+                for: item.prompt,
+                fallback: languageSettings.contentLanguage
+              ),
+              identifier: "today.plan.prompt.\(item.itemID.uuidString)"
+            )
+            .lineLimit(2)
+            if let reason = item.reasons.first {
+              Text(planReason(reason))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+          }
+          Spacer()
+          Text(
+            String(
+              format: L10n.string(.todayPlanItemMinutes, language: languageSettings.uiLocale),
+              item.estimatedMinutes
+            )
+          )
+          .font(.caption.monospacedDigit())
+          .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("today.plan.item.\(item.itemID.uuidString)")
+      }
+    }
+    .padding(18)
+    .background(.background, in: RoundedRectangle(cornerRadius: 20))
+    .shadow(color: .black.opacity(0.05), radius: 10, y: 3)
+    .accessibilityIdentifier("today.plan")
+  }
+
+  private func planCount(_ priority: DailyPlanPriority, count: Int) -> some View {
+    VStack(spacing: 3) {
+      Text("\(count)").font(.headline.monospacedDigit())
+      Text(priorityLabel(priority)).font(.caption2)
+    }
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, 8)
+    .background(priorityColor(priority).opacity(0.1), in: RoundedRectangle(cornerRadius: 10))
+    .accessibilityElement(children: .combine)
+  }
+
   private func locationValue(
     key: LocalizedCopy,
     value: String,
@@ -298,6 +394,8 @@ struct TodayView: View {
       .controlSize(.large)
       .disabled(persistenceController.isSessionWorking)
       .accessibilityIdentifier("today.primaryAction.continue")
+    } else if snapshot.todayOverride != nil {
+      EmptyView()
     } else if persistenceController.libraryPacks.isEmpty {
       ContentUnavailableView {
         Label(
@@ -313,8 +411,18 @@ struct TodayView: View {
         .buttonStyle(.borderedProminent)
         .accessibilityIdentifier("today.primaryAction.import")
       }
-    } else {
+    } else if persistenceController.dailyPlan?.items.isEmpty == false {
       sessionChoiceCard
+    } else {
+      ContentUnavailableView {
+        Label(
+          L10n.string(.todayPlanEmptyTitle, language: languageSettings.uiLocale),
+          systemImage: "checkmark.circle"
+        )
+      } description: {
+        Text(L10n.string(.todayPlanEmptyMessage, language: languageSettings.uiLocale))
+      }
+      .accessibilityIdentifier("today.plan.empty")
     }
   }
 
@@ -326,12 +434,12 @@ struct TodayView: View {
       Text(L10n.string(.todayChooseMessage, language: languageSettings.uiLocale))
         .foregroundStyle(.secondary)
 
-      if persistenceController.libraryPacks.count > 1 {
+      if plannedPacks.count > 1 {
         Picker(
           L10n.string(.todayPackPicker, language: languageSettings.uiLocale),
           selection: selectedPackBinding
         ) {
-          ForEach(persistenceController.libraryPacks) { pack in
+          ForEach(plannedPacks) { pack in
             Text(pack.latest.title).tag(pack.id)
           }
         }
@@ -423,13 +531,20 @@ struct TodayView: View {
   }
 
   private var selectedPack: LibraryPackSummary? {
-    persistenceController.libraryPacks.first { $0.id == selectedPackID }
-      ?? persistenceController.libraryPacks.first
+    plannedPacks.first { $0.id == selectedPackID }
+      ?? plannedPacks.first
+  }
+
+  private var plannedPacks: [LibraryPackSummary] {
+    guard let plan = persistenceController.dailyPlan else { return [] }
+    return persistenceController.libraryPacks.filter { pack in
+      !plan.items(packID: pack.latest.packID, revision: pack.latest.revision).isEmpty
+    }
   }
 
   private var selectedPackBinding: Binding<String> {
     Binding(
-      get: { selectedPackID ?? persistenceController.libraryPacks.first?.id ?? "" },
+      get: { selectedPackID ?? plannedPacks.first?.id ?? "" },
       set: { selectedPackID = $0 }
     )
   }
@@ -447,11 +562,11 @@ struct TodayView: View {
 
   private func selectDefaultPackIfNeeded() {
     if let selectedPackID,
-      persistenceController.libraryPacks.contains(where: { $0.id == selectedPackID })
+      plannedPacks.contains(where: { $0.id == selectedPackID })
     {
       return
     }
-    selectedPackID = persistenceController.libraryPacks.first?.id
+    selectedPackID = plannedPacks.first?.id
   }
 
   private func start(depth: TodaySessionDepth) {
@@ -523,12 +638,80 @@ struct TodayView: View {
 
   private func depthDetail(_ depth: TodaySessionDepth) -> String {
     guard let pack = selectedPack else { return "" }
-    let itemCount = depth.plannedItemCount(availableItemCount: pack.itemCount)
+    let plannedItems =
+      persistenceController.dailyPlan?.items(
+        packID: pack.latest.packID,
+        revision: pack.latest.revision
+      ) ?? []
+    let itemCount = depth.plannedItemCount(availableItemCount: plannedItems.count)
+    let minutes = plannedItems.prefix(itemCount).reduce(0) { $0 + $1.estimatedMinutes }
     return String(
       format: L10n.string(.todayDepthDetail, language: languageSettings.uiLocale),
       itemCount,
-      depth.nominalMinutes
+      minutes
     )
+  }
+
+  private var todayEnergyBinding: Binding<StudyEnergyLevel> {
+    Binding(
+      get: { persistenceController.dailyPlan?.energy ?? .steady },
+      set: { energy in
+        Task { await persistenceController.setTodayEnergy(energy) }
+      }
+    )
+  }
+
+  private func energyLabel(_ energy: StudyEnergyLevel) -> String {
+    let key: LocalizedCopy
+    switch energy {
+    case .low: key = .todayEnergyLow
+    case .steady: key = .todayEnergySteady
+    case .high: key = .todayEnergyHigh
+    }
+    return L10n.string(key, language: languageSettings.uiLocale)
+  }
+
+  private func priorityLabel(_ priority: DailyPlanPriority) -> String {
+    let key: LocalizedCopy
+    switch priority {
+    case .fragile: key = .todayPlanFragile
+    case .due: key = .todayPlanDue
+    case .transfer: key = .todayPlanTransfer
+    case .new: key = .todayPlanNew
+    }
+    return L10n.string(key, language: languageSettings.uiLocale)
+  }
+
+  private func planReason(_ reason: DailyPlanReasonCode) -> String {
+    let key: LocalizedCopy
+    switch reason {
+    case .overdue: key = .todayPlanReasonOverdue
+    case .dueToday: key = .todayPlanReasonDueToday
+    case .fragileLapses: key = .todayPlanReasonFragileLapses
+    case .fragilePerformance: key = .todayPlanReasonFragilePerformance
+    case .transferPractice: key = .todayPlanReasonTransfer
+    case .newItem: key = .todayPlanReasonNew
+    case .highImportance: key = .todayPlanReasonImportance
+    }
+    return L10n.string(key, language: languageSettings.uiLocale)
+  }
+
+  private func prioritySymbol(_ priority: DailyPlanPriority) -> String {
+    switch priority {
+    case .fragile: "exclamationmark.triangle"
+    case .due: "calendar.badge.clock"
+    case .transfer: "arrow.triangle.branch"
+    case .new: "sparkles"
+    }
+  }
+
+  private func priorityColor(_ priority: DailyPlanPriority) -> Color {
+    switch priority {
+    case .fragile: .orange
+    case .due: .blue
+    case .transfer: .purple
+    case .new: .teal
+    }
   }
 
   private func depthSymbol(_ depth: TodaySessionDepth) -> String {

@@ -32,16 +32,6 @@ enum SessionSelfAssessment: String, Codable, CaseIterable, Identifiable, Sendabl
     case .correct: 1
     }
   }
-
-  /// Phase 07 uses a deliberately fixed, explainable handoff. The adaptive scheduler arrives in
-  /// Phase 09 after reliable attempt history exists.
-  var fixedIntervalDays: Int {
-    switch self {
-    case .incorrect: 1
-    case .partial: 3
-    case .correct: 7
-    }
-  }
 }
 
 extension SessionStep {
@@ -250,7 +240,8 @@ struct SessionRuntimeState: Equatable, Sendable {
   mutating func apply(
     _ action: SessionAction,
     at date: Date,
-    resumeToken: UUID
+    resumeToken: UUID,
+    calendar: Calendar = .autoupdatingCurrent
   ) throws {
     switch action {
     case .pause:
@@ -306,6 +297,12 @@ struct SessionRuntimeState: Equatable, Sendable {
       event.scheduledIntervalDays = nil
       event.scheduledReviewAt = nil
       event.skippedAt = nil
+      event.learningCompletedAt = nil
+      event.schedulerVersion = nil
+      event.schedulerGrade = nil
+      event.schedulingReasonCodes = nil
+      event.schedulerPreviousIntervalDays = nil
+      event.schedulerPreviousLapseCount = nil
       event.score = nil
       event.behavior.responseLatencyMilliseconds = Self.milliseconds(
         from: event.occurredAt,
@@ -338,19 +335,6 @@ struct SessionRuntimeState: Equatable, Sendable {
       else {
         throw SessionEngineError.answerRevealBlocked
       }
-      if let priorAssessment = event.selfAssessment,
-        priorAssessment != assessment,
-        var reviewState = reviewStatesByItemID[event.memoryItemID],
-        reviewState.lastPracticeEventID == event.id
-      {
-        if priorAssessment == .incorrect {
-          reviewState.lapseCount = max(reviewState.lapseCount - 1, 0)
-        }
-        if assessment == .incorrect {
-          reviewState.lapseCount += 1
-        }
-        reviewStatesByItemID[event.memoryItemID] = reviewState
-      }
       event.selfAssessment = assessment
       event.score = assessment.score
       eventsByItemID[event.memoryItemID] = event
@@ -372,18 +356,13 @@ struct SessionRuntimeState: Equatable, Sendable {
       let transfer = text.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !transfer.isEmpty else { throw SessionEngineError.transferRequired }
       guard var event = currentEvent,
-        let assessment = event.selfAssessment,
+        event.selfAssessment != nil,
         nonempty(event.correctionText) != nil
       else {
         throw SessionEngineError.correctionRequired
       }
       event.transferText = transfer
-      schedule(
-        event: &event,
-        intervalDays: assessment.fixedIntervalDays,
-        at: date,
-        incrementLapse: assessment == .incorrect
-      )
+      try schedule(event: &event, at: date, calendar: calendar)
       eventsByItemID[event.memoryItemID] = event
       record.currentStep = .scheduling
 
@@ -413,7 +392,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       event.correctionText = nil
       event.transferText = nil
       event.skippedAt = date
-      schedule(event: &event, intervalDays: 1, at: date, incrementLapse: false)
+      try schedule(event: &event, at: date, calendar: calendar)
       eventsByItemID[event.memoryItemID] = event
       try advanceToNextItemOrClose(at: date)
 
@@ -626,23 +605,47 @@ struct SessionRuntimeState: Equatable, Sendable {
 
   private mutating func schedule(
     event: inout PracticeEvent,
-    intervalDays: Int,
     at date: Date,
-    incrementLapse: Bool
-  ) {
-    let dueAt = date.addingTimeInterval(TimeInterval(intervalDays * 86_400))
-    event.scheduledIntervalDays = intervalDays
-    event.scheduledReviewAt = dueAt
-
+    calendar: Calendar
+  ) throws {
+    guard let item = items.first(where: { $0.id == event.memoryItemID }) else {
+      throw SessionEngineError.invalidItemPlan
+    }
     let existing = reviewStatesByItemID[event.memoryItemID]
-    let alreadyScheduledByThisEvent = existing?.lastPracticeEventID == event.id
+    if event.schedulerVersion == nil {
+      if existing?.lastPracticeEventID == event.id {
+        event.schedulerPreviousIntervalDays = nil
+        event.schedulerPreviousLapseCount = max(
+          (existing?.lapseCount ?? 0) - (event.selfAssessment == .incorrect ? 1 : 0),
+          0
+        )
+      } else {
+        event.schedulerPreviousIntervalDays = existing?.intervalDays
+        event.schedulerPreviousLapseCount = existing?.lapseCount ?? 0
+      }
+    }
+
+    let decision = try AdaptiveScheduler().decision(
+      item: item,
+      event: event,
+      previousIntervalDays: event.schedulerPreviousIntervalDays,
+      previousLapseCount: event.schedulerPreviousLapseCount ?? 0,
+      at: event.occurredAt,
+      calendar: calendar
+    )
+    event.schedulerVersion = AdaptiveSchedulingDecision.version
+    event.schedulerGrade = decision.grade
+    event.schedulingReasonCodes = decision.reasons
+    event.scheduledIntervalDays = decision.intervalDays
+    event.scheduledReviewAt = decision.dueAt
+    event.learningCompletedAt = event.learningCompletedAt ?? date
+
     let review = ReviewState(
       id: existing?.id ?? SessionStableIdentifier.reviewStateID(itemID: event.memoryItemID),
       memoryItemID: event.memoryItemID,
-      dueAt: dueAt,
-      intervalDays: intervalDays,
-      lapseCount: (existing?.lapseCount ?? 0)
-        + (incrementLapse && !alreadyScheduledByThisEvent ? 1 : 0),
+      dueAt: decision.dueAt,
+      intervalDays: decision.intervalDays,
+      lapseCount: decision.resultingLapseCount,
       lastPracticeEventID: event.id,
       updatedAt: date
     )

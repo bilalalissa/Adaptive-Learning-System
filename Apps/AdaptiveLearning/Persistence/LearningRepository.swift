@@ -43,6 +43,7 @@ protocol PracticeEventRepository: Sendable {
   func savePracticeEvent(_ event: PracticeEvent) async throws
   func practiceEvent(id: UUID) async throws -> PracticeEvent?
   func practiceEvents(sessionID: UUID) async throws -> [PracticeEvent]
+  func practiceEvents(memoryItemID: UUID) async throws -> [PracticeEvent]
   func deletePracticeEvent(id: UUID) async throws
 }
 

@@ -244,6 +244,12 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
   var scheduledIntervalDays: Int?
   var scheduledReviewAt: Date?
   var skippedAt: Date?
+  var learningCompletedAt: Date?
+  var schedulerVersion: String?
+  var schedulerGrade: SchedulerGrade?
+  var schedulingReasonCodes: [SchedulingReasonCode]?
+  var schedulerPreviousIntervalDays: Int?
+  var schedulerPreviousLapseCount: Int?
 
   init(
     id: UUID = UUID(),
@@ -259,7 +265,13 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     transferText: String? = nil,
     scheduledIntervalDays: Int? = nil,
     scheduledReviewAt: Date? = nil,
-    skippedAt: Date? = nil
+    skippedAt: Date? = nil,
+    learningCompletedAt: Date? = nil,
+    schedulerVersion: String? = nil,
+    schedulerGrade: SchedulerGrade? = nil,
+    schedulingReasonCodes: [SchedulingReasonCode]? = nil,
+    schedulerPreviousIntervalDays: Int? = nil,
+    schedulerPreviousLapseCount: Int? = nil
   ) {
     self.id = id
     self.sessionID = sessionID
@@ -275,6 +287,12 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     self.scheduledIntervalDays = scheduledIntervalDays
     self.scheduledReviewAt = scheduledReviewAt
     self.skippedAt = skippedAt
+    self.learningCompletedAt = learningCompletedAt
+    self.schedulerVersion = schedulerVersion
+    self.schedulerGrade = schedulerGrade
+    self.schedulingReasonCodes = schedulingReasonCodes
+    self.schedulerPreviousIntervalDays = schedulerPreviousIntervalDays
+    self.schedulerPreviousLapseCount = schedulerPreviousLapseCount
   }
 }
 
@@ -360,6 +378,9 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
   var feedbackLanguage: AppLanguage
   var autoLockInterval: AutoLockInterval
   var dailyStudyLimitMinutes: Int
+  var dailyNewItemLimit: Int?
+  var dailyReviewItemLimit: Int?
+  var studyDayEnergyPreferences: [StudyDayEnergyPreference]?
   var preferredSessionDepth: TodaySessionDepth?
   var studyDayOverrides: [StudyDayOverride]?
   var updatedAt: Date
@@ -372,6 +393,9 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
     feedbackLanguage: AppLanguage = .english,
     autoLockInterval: AutoLockInterval = .oneMinute,
     dailyStudyLimitMinutes: Int = 30,
+    dailyNewItemLimit: Int? = nil,
+    dailyReviewItemLimit: Int? = nil,
+    studyDayEnergyPreferences: [StudyDayEnergyPreference]? = nil,
     preferredSessionDepth: TodaySessionDepth? = nil,
     studyDayOverrides: [StudyDayOverride]? = nil,
     updatedAt: Date = Date()
@@ -383,6 +407,9 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
     self.feedbackLanguage = feedbackLanguage
     self.autoLockInterval = autoLockInterval
     self.dailyStudyLimitMinutes = dailyStudyLimitMinutes
+    self.dailyNewItemLimit = dailyNewItemLimit
+    self.dailyReviewItemLimit = dailyReviewItemLimit
+    self.studyDayEnergyPreferences = studyDayEnergyPreferences
     self.preferredSessionDepth = preferredSessionDepth
     self.studyDayOverrides = studyDayOverrides
     self.updatedAt = updatedAt
@@ -401,8 +428,10 @@ enum DomainValidationError: Error, Equatable {
   case invalidScore
   case invalidConfidence
   case invalidReviewInterval
+  case invalidSchedulingDecision
   case invalidRecognitionConfidence
   case invalidStudyLimit
+  case invalidDailyPlanLimits
 }
 
 extension LearningPack {
@@ -458,6 +487,19 @@ extension PracticeEvent {
     if let scheduledIntervalDays, scheduledIntervalDays <= 0 {
       throw DomainValidationError.invalidReviewInterval
     }
+    if let schedulerPreviousLapseCount, schedulerPreviousLapseCount < 0 {
+      throw DomainValidationError.invalidSchedulingDecision
+    }
+    if learningCompletedAt != nil,
+      scheduledIntervalDays == nil || scheduledReviewAt == nil
+    {
+      throw DomainValidationError.invalidSchedulingDecision
+    }
+    if schedulerVersion != nil,
+      schedulerGrade == nil || schedulingReasonCodes?.isEmpty != false
+    {
+      throw DomainValidationError.invalidSchedulingDecision
+    }
   }
 }
 
@@ -481,6 +523,12 @@ extension AppSettings {
   func validate() throws {
     guard (1...1_440).contains(dailyStudyLimitMinutes) else {
       throw DomainValidationError.invalidStudyLimit
+    }
+    if let dailyNewItemLimit, !(0...100).contains(dailyNewItemLimit) {
+      throw DomainValidationError.invalidDailyPlanLimits
+    }
+    if let dailyReviewItemLimit, !(0...500).contains(dailyReviewItemLimit) {
+      throw DomainValidationError.invalidDailyPlanLimits
     }
   }
 }

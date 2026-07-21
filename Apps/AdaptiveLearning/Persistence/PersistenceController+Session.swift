@@ -47,7 +47,8 @@ extension PersistenceController {
   func startSession(
     packID: String,
     revision: Int,
-    depth: TodaySessionDepth? = nil
+    depth: TodaySessionDepth? = nil,
+    plannedItemIDs requestedItemIDs: [UUID]? = nil
   ) async {
     guard let repository, state == .ready, !isSessionWorking else { return }
     guard sessionRuntime == nil else {
@@ -78,10 +79,22 @@ extension PersistenceController {
           )
         }
       }
+      let selectableItemIDs: [UUID]
+      if let requestedItemIDs {
+        let availableSet = Set(availableItemIDs)
+        guard Set(requestedItemIDs).count == requestedItemIDs.count,
+          requestedItemIDs.allSatisfy(availableSet.contains)
+        else {
+          throw SessionEngineError.invalidItemPlan
+        }
+        selectableItemIDs = requestedItemIDs
+      } else {
+        selectableItemIDs = availableItemIDs
+      }
       let plannedItemCount =
-        depth?.plannedItemCount(availableItemCount: availableItemIDs.count)
-        ?? availableItemIDs.count
-      let plannedItemIDs = Array(availableItemIDs.prefix(plannedItemCount))
+        depth?.plannedItemCount(availableItemCount: selectableItemIDs.count)
+        ?? selectableItemIDs.count
+      let plannedItemIDs = Array(selectableItemIDs.prefix(plannedItemCount))
       guard !plannedItemIDs.isEmpty else { throw SessionEngineError.noItems }
 
       var items: [MemoryItem] = []

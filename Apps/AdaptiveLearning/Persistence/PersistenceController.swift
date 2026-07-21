@@ -35,6 +35,11 @@ final class PersistenceController: ObservableObject {
   @Published var sessionNotice: SessionNotice?
   @Published var isSessionWorking = false
   @Published var todaySessions: [SessionRecord] = []
+  @Published var dailyPlan: DailyPlanSnapshot?
+  @Published var dailyStudyLimitMinutes = 30
+  @Published var dailyNewItemLimit = 3
+  @Published var dailyReviewItemLimit = 10
+  @Published var studyDayEnergyPreferences: [StudyDayEnergyPreference] = []
   @Published var preferredSessionDepth: TodaySessionDepth = .normal
   @Published var studyDayOverrides: [StudyDayOverride] = []
   @Published var todayNotice: TodayNotice?
@@ -91,6 +96,10 @@ final class PersistenceController: ObservableObject {
       if let persistedSettings = try await repository.appSettings(id: "current") {
         languageSettings.apply(persistedSettings)
         securitySettings.apply(persistedSettings)
+        dailyStudyLimitMinutes = persistedSettings.dailyStudyLimitMinutes
+        dailyNewItemLimit = persistedSettings.dailyNewItemLimit ?? 3
+        dailyReviewItemLimit = persistedSettings.dailyReviewItemLimit ?? 10
+        studyDayEnergyPreferences = persistedSettings.studyDayEnergyPreferences ?? []
         preferredSessionDepth = persistedSettings.preferredSessionDepth ?? .normal
         studyDayOverrides = persistedSettings.studyDayOverrides ?? []
       } else {
@@ -291,7 +300,10 @@ final class PersistenceController: ObservableObject {
       answerLanguage: languageSettings.answerLanguage,
       feedbackLanguage: languageSettings.feedbackLanguage,
       autoLockInterval: securitySettings.autoLockInterval,
-      dailyStudyLimitMinutes: 30,
+      dailyStudyLimitMinutes: dailyStudyLimitMinutes,
+      dailyNewItemLimit: dailyNewItemLimit,
+      dailyReviewItemLimit: dailyReviewItemLimit,
+      studyDayEnergyPreferences: studyDayEnergyPreferences,
       preferredSessionDepth: preferredSessionDepth,
       studyDayOverrides: studyDayOverrides,
       updatedAt: Date()
@@ -331,6 +343,11 @@ final class PersistenceController: ObservableObject {
     sessionNotice = nil
     isSessionWorking = false
     todaySessions = []
+    dailyPlan = nil
+    dailyStudyLimitMinutes = 30
+    dailyNewItemLimit = 3
+    dailyReviewItemLimit = 10
+    studyDayEnergyPreferences = []
     preferredSessionDepth = .normal
     studyDayOverrides = []
     todayNotice = nil

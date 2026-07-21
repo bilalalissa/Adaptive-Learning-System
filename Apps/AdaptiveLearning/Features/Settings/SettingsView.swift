@@ -44,6 +44,8 @@ struct SettingsView: View {
           Text(L10n.string(.learningLanguagesFooter, language: languageSettings.uiLocale))
         }
 
+        dailyPlanningSection
+
         Section {
           Picker(
             L10n.string(.autoLockPicker, language: languageSettings.uiLocale),
@@ -99,6 +101,74 @@ struct SettingsView: View {
       .navigationTitle(AppSection.settings.title(language: languageSettings.uiLocale))
       .accessibilityIdentifier(AppSection.settings.screenIdentifier)
     }
+  }
+
+  private var dailyPlanningSection: some View {
+    Section {
+      planningPicker(
+        title: .dailyStudyMinutes,
+        values: [10, 20, 30, 45, 60],
+        selection: dailyStudyMinutesBinding,
+        identifier: "settings.planning.minutes"
+      )
+      planningPicker(
+        title: .dailyNewItems,
+        values: [0, 1, 3, 5, 10],
+        selection: dailyNewItemsBinding,
+        identifier: "settings.planning.newItems"
+      )
+      planningPicker(
+        title: .dailyReviews,
+        values: [0, 3, 5, 10, 20],
+        selection: dailyReviewsBinding,
+        identifier: "settings.planning.reviews"
+      )
+    } header: {
+      Text(L10n.string(.dailyPlanningSection, language: languageSettings.uiLocale))
+    } footer: {
+      Text(L10n.string(.dailyPlanningFooter, language: languageSettings.uiLocale))
+    }
+  }
+
+  private func planningPicker(
+    title: LocalizedCopy,
+    values: [Int],
+    selection: Binding<Int>,
+    identifier: String
+  ) -> some View {
+    Picker(L10n.string(title, language: languageSettings.uiLocale), selection: selection) {
+      ForEach(values, id: \.self) { value in
+        Text("\(value)").tag(value)
+      }
+    }
+    .accessibilityIdentifier(identifier)
+  }
+
+  private var dailyStudyMinutesBinding: Binding<Int> {
+    Binding(
+      get: { persistenceController.dailyStudyLimitMinutes },
+      set: { value in
+        Task { await persistenceController.setDailyPlanningLimits(minutes: value) }
+      }
+    )
+  }
+
+  private var dailyNewItemsBinding: Binding<Int> {
+    Binding(
+      get: { persistenceController.dailyNewItemLimit },
+      set: { value in
+        Task { await persistenceController.setDailyPlanningLimits(newItems: value) }
+      }
+    )
+  }
+
+  private var dailyReviewsBinding: Binding<Int> {
+    Binding(
+      get: { persistenceController.dailyReviewItemLimit },
+      set: { value in
+        Task { await persistenceController.setDailyPlanningLimits(reviews: value) }
+      }
+    )
   }
 
   @ViewBuilder

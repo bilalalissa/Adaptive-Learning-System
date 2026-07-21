@@ -6,7 +6,7 @@ Adaptive Learning System is a local-first, native iPadOS learning coach designed
 
 ## Current implementation status
 
-Phases 00 through 08 are approved and published. Phase 08 replaces the Today placeholder with a real day/week path, visible day/session/step/item position, one-tap exact resume, micro/normal/deep session choice, reversible rest and defer states, non-punitive recovery, and calm post-completion encouragement. Phase 09 remains responsible for adaptive scheduling and due-item prioritization; Phase 08 does not claim those behaviors.
+Phases 00 through 09 are approved and published. Phase 09 adds an explainable local scheduler using the 1/3/7/14/30-day ladder, an energy- and time-bounded daily plan, due/fragile/transfer/new priorities, persistent new/review limits, and bilingual reasons for every selected item and review date. Only genuinely completed study or review work consumes today's plan capacity; merely starting or abandoning a session does not.
 
 ## Core principles
 

@@ -6,6 +6,17 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 09 — 2026-07-21
+
+- Added the explainable local `adaptive-v1` scheduler with a 1/3/7/14/30 calendar-day ladder and explicit effects from accuracy, confidence, hints, latency, lapses, and importance.
+- Added encrypted scheduler audit fields and bilingual reason display for every review decision, including non-punitive next-day skip behavior and idempotent rescheduling from an immutable prior-state snapshot.
+- Added a deterministic daily planner that prioritizes fragile, due, transfer, and new items within persisted study-minute, energy, new-item, and review limits.
+- Updated Today so Micro, Normal, and Deep use the planner's exact priority order; rest/defer pause planning without debt, and only a persisted study/review completion consumes today's capacity.
+- Added bilingual Daily planning settings plus encrypted persistence for limits and date-keyed energy choices with rollback on failed writes.
+- Added deterministic scheduler/planner, daylight-saving/timezone, limits, rest/defer/recovery, compatibility, encrypted reopen, repository relationship, and focused UI coverage.
+- Prevented a started or abandoned session from marking its planned items complete; added persisted completion evidence and end-to-end Deep-session cancellation coverage.
+- Built, signed, installed, launched, and manually accepted the final Phase 09 candidate on the real iPad.
+
 ## Phase 08 — 2026-07-21
 
 - Replaced the Today placeholder with a real offline day and week surface whose complete, partial,
