@@ -43,6 +43,12 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Arabic" } }
       }
     },
+    "language.automatic" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تلقائي (اكتشاف اللغة)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Auto Detect" } }
+      }
+    },
     "language.english" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإنجليزية" } },
@@ -503,8 +509,8 @@
     },
     "settings.learning_languages.footer" : {
       "localizations" : {
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تُحفظ هذه الخيارات بصورة مستقلة على الجهاز." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "These preferences are stored independently on this device." } }
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يكتشف الخيار التلقائي لغة كل نص واتجاهه محليًا. وتُحفظ هذه الخيارات بصورة مستقلة على الجهاز." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Auto Detect determines each text block's language and direction locally. These preferences are stored independently on this device." } }
       }
     },
     "settings.learning_languages.section" : {
@@ -1195,6 +1201,114 @@
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "تُحفظ الخطوط والمعاينة مشفّرتين. لا يجري تحويل الكتابة إلى نص أو تقييمها آليًا في هذه المرحلة." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Strokes and preview are stored encrypted. This phase does not convert handwriting to text or assess it automatically." } }
+      }
+    },
+    "session.ink.content_type" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نوع المحتوى المكتوب" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ink content type" } }
+      }
+    },
+    "session.ink.type.unknown" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "غير محدد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not sure" } }
+      }
+    },
+    "session.ink.type.text" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نص" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Text" } }
+      }
+    },
+    "session.ink.type.equation" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "معادلة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Equation" } }
+      }
+    },
+    "session.ink.type.drawing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "رسم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Drawing" } }
+      }
+    },
+    "session.ink.recognition.private" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يجري التعرّف محليًا على الجهاز. لا تُرسل كتابتك إلى شبكة، ولن يُستخدم النص قبل موافقتك الصريحة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recognition runs locally on this device. Your ink is not sent to a network, and no text is used until you explicitly approve it." } }
+      }
+    },
+    "session.ink.recognize" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التعرّف على النص محليًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recognize text on device" } }
+      }
+    },
+    "session.ink.recognizing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جارٍ التعرّف على الكتابة…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recognizing handwriting…" } }
+      }
+    },
+    "session.ink.candidates" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "النتائج المحتملة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recognition candidates" } }
+      }
+    },
+    "session.ink.confidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ثقة %d٪" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d%% confidence" } }
+      }
+    },
+    "session.ink.edit_recognized" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "راجع النص وعدّله قبل الموافقة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Review and edit before approval" } }
+      }
+    },
+    "session.ink.recognized_placeholder" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "النص الذي تقصده" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The text you intended" } }
+      }
+    },
+    "session.ink.recognition_failed" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لم ينتج التعرّف المحلي نصًا موثوقًا. عدّل النوع أو استخدم التقييم الذاتي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Local recognition did not produce reliable text. Change the type or use self-assessment." } }
+      }
+    },
+    "session.ink.non_text_message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سيبقى الرسم أو المعادلة كحبر، ولن يُحوّل إلى نص غير موثوق. تابع بالتقييم الذاتي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The drawing or equation remains ink and will not be flattened into unreliable text. Continue with self-assessment." } }
+      }
+    },
+    "session.ink.approve" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الموافقة على النص والمتابعة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Approve text and continue" } }
+      }
+    },
+    "session.ink.manual_fallback" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المتابعة بالتقييم الذاتي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue with self-assessment" } }
+      }
+    },
+    "session.ink.approved_text" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "النص الذي وافقت عليه" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your approved text" } }
+      }
+    },
+    "session.ink.manual_used" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اخترتَ مقارنة الحبر بنفسك؛ لم يعتمد التطبيق نصًا متعرّفًا عليه." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You chose to compare the ink yourself; the app did not adopt recognized text." } }
       }
     },
     "session.ink.deleted" : {

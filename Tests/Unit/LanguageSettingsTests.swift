@@ -38,17 +38,60 @@ final class LanguageSettingsTests: XCTestCase {
   func testAllLanguageChoicesPersistAndRestore() {
     var settings: LanguageSettings? = LanguageSettings(defaults: defaults)
     settings?.uiLocale = .arabic
-    settings?.contentLanguage = .english
-    settings?.answerLanguage = .arabic
-    settings?.feedbackLanguage = .arabic
+    settings?.contentLanguage = .automatic
+    settings?.answerLanguage = .automatic
+    settings?.feedbackLanguage = .automatic
     settings = nil
 
     let restored = LanguageSettings(defaults: defaults)
 
     XCTAssertEqual(restored.uiLocale, .arabic)
-    XCTAssertEqual(restored.contentLanguage, .english)
-    XCTAssertEqual(restored.answerLanguage, .arabic)
-    XCTAssertEqual(restored.feedbackLanguage, .arabic)
+    XCTAssertEqual(restored.contentLanguage, .automatic)
+    XCTAssertEqual(restored.answerLanguage, .automatic)
+    XCTAssertEqual(restored.feedbackLanguage, .automatic)
+  }
+
+  func testAutomaticPreferencesResolveTextDirectionFeedbackAndRecognitionLocally() {
+    let settings = LanguageSettings(defaults: defaults)
+    settings.contentLanguage = .automatic
+    settings.answerLanguage = .automatic
+    settings.feedbackLanguage = .automatic
+
+    XCTAssertEqual(settings.resolvedContentLanguage(for: "English first"), .english)
+    XCTAssertEqual(settings.resolvedContentLanguage(for: "العربية أولًا"), .arabic)
+    XCTAssertEqual(
+      settings.resolvedAnswerLanguage(for: "", contentText: "سؤال عربي"),
+      .arabic
+    )
+    XCTAssertEqual(
+      settings.resolvedAnswerLanguage(for: "English answer", contentText: "سؤال عربي"),
+      .english
+    )
+    XCTAssertEqual(
+      settings.resolvedFeedbackLanguage(answerText: "إجابة", contentText: "Question"),
+      .arabic
+    )
+    XCTAssertEqual(settings.recognitionLanguages, [.english, .arabic])
+
+    settings.contentLanguage = .english
+    XCTAssertEqual(
+      settings.resolvedContentLanguage(for: "محتوى عربي داخل حزمة مختلطة"),
+      .arabic,
+      "Explicit learning preference must not reverse an imported mixed-language block"
+    )
+
+    settings.contentLanguage = .arabic
+    XCTAssertEqual(settings.recognitionLanguages, [.arabic, .english])
+  }
+
+  func testExistingEnglishAndArabicPreferenceValuesRemainCompatible() {
+    defaults.set("ar", forKey: LanguageSettings.StorageKey.contentLanguage.rawValue)
+    defaults.set("en", forKey: LanguageSettings.StorageKey.answerLanguage.rawValue)
+
+    let settings = LanguageSettings(defaults: defaults)
+
+    XCTAssertEqual(settings.contentLanguage, .arabic)
+    XCTAssertEqual(settings.answerLanguage, .english)
   }
 
   func testInvalidStoredValuesFallBackToEnglish() {

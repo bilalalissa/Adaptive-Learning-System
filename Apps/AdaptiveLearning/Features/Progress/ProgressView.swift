@@ -270,10 +270,7 @@ struct ProgressDashboardView: View {
               VStack(alignment: .leading, spacing: 4) {
                 DirectionalText(
                   text: concept.prompt,
-                  language: AppLanguage.inferredContentLanguage(
-                    for: concept.prompt,
-                    fallback: languageSettings.contentLanguage
-                  ),
+                  language: languageSettings.resolvedContentLanguage(for: concept.prompt),
                   identifier: "progress.concept.prompt.\(concept.itemID.uuidString)"
                 )
                 .lineLimit(2)
@@ -475,10 +472,7 @@ private struct ConceptProgressDetailView: View {
       Section {
         DirectionalText(
           text: concept.prompt,
-          language: AppLanguage.inferredContentLanguage(
-            for: concept.prompt,
-            fallback: languageSettings.contentLanguage
-          ),
+          language: languageSettings.resolvedContentLanguage(for: concept.prompt),
           identifier: "progress.detail.prompt"
         )
         Text("\(concept.packTitle) • \(concept.unitTitle)")

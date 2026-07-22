@@ -141,7 +141,16 @@ final class SessionStateMachineTests: XCTestCase {
       previewData: Data("PHASE11_PREVIEW".utf8),
       isEmpty: false,
       language: .arabic,
-      retentionPolicy: .keepWithAttempt
+      retentionPolicy: .keepWithAttempt,
+      contentKind: .text,
+      recognitionCandidates: [
+        InkRecognitionCandidate(text: "إجابة معتمدة", confidence: 0.82)
+      ],
+      selectedText: "إجابة معتمدة",
+      recognitionConfidence: 0.82,
+      recognitionProvider: "test-local",
+      recognitionReviewStatus: .approved,
+      recognitionApprovedAt: date(4)
     )
 
     try runtime.applyInkDraft(draft, at: date(4), resumeToken: token(4))
@@ -149,6 +158,7 @@ final class SessionStateMachineTests: XCTestCase {
     XCTAssertEqual(runtime.currentEvent?.inkArtifactID, artifactID)
     XCTAssertEqual(runtime.currentEvent?.behavior.inputMode, .handwriting)
     XCTAssertNil(runtime.currentEvent?.answerText)
+    XCTAssertEqual(runtime.currentEvent?.approvedRecognitionText, "إجابة معتمدة")
 
     try apply(.submitHandwriting(artifactID), to: &runtime, second: 5)
     XCTAssertEqual(runtime.record.currentStep, .confidence)
@@ -159,6 +169,62 @@ final class SessionStateMachineTests: XCTestCase {
     let recoveredRuntime = try recovered(runtime)
     XCTAssertEqual(recoveredRuntime.currentEvent?.inkArtifactID, artifactID)
     XCTAssertEqual(recoveredRuntime.currentEvent?.behavior.inputMode, .handwriting)
+    XCTAssertEqual(recoveredRuntime.currentEvent?.approvedRecognitionText, "إجابة معتمدة")
+  }
+
+  func testHandwritingCannotReachAssessmentUntilRecognitionIsApprovedOrBypassed() throws {
+    var runtime = try makeRuntimeAtAttempt()
+    let itemID = try XCTUnwrap(runtime.currentItem?.id)
+    let artifactID = SessionStableIdentifier.inkArtifactID(
+      sessionID: runtime.record.id,
+      itemID: itemID
+    )
+    let unreviewed = SessionInkDraftUpdate(
+      sessionID: runtime.record.id,
+      itemID: itemID,
+      artifactID: artifactID,
+      inkData: Data([1]),
+      previewData: Data([2]),
+      isEmpty: false,
+      language: .english,
+      retentionPolicy: .keepWithAttempt,
+      contentKind: .text,
+      recognitionCandidates: [InkRecognitionCandidate(text: "candidate", confidence: 0.4)],
+      selectedText: "candidate",
+      recognitionConfidence: 0.4,
+      recognitionProvider: "test-local",
+      recognitionReviewStatus: .candidate
+    )
+    try runtime.applyInkDraft(unreviewed, at: date(4), resumeToken: token(4))
+
+    XCTAssertThrowsError(
+      try runtime.apply(.submitHandwriting(artifactID), at: date(5), resumeToken: token(5))
+    ) { error in
+      XCTAssertEqual(error as? SessionEngineError, .handwritingReviewRequired)
+    }
+    XCTAssertEqual(runtime.record.currentStep, .attempt)
+
+    let fallback = SessionInkDraftUpdate(
+      sessionID: runtime.record.id,
+      itemID: itemID,
+      artifactID: artifactID,
+      inkData: Data([1]),
+      previewData: Data([2]),
+      isEmpty: false,
+      language: .english,
+      retentionPolicy: .keepWithAttempt,
+      contentKind: .drawing,
+      recognitionProvider: "manual-self-assessment",
+      recognitionReviewStatus: .manualFallback,
+      recognitionApprovedAt: date(6)
+    )
+    try runtime.applyInkDraft(fallback, at: date(6), resumeToken: token(6))
+    try runtime.apply(.submitHandwriting(artifactID), at: date(7), resumeToken: token(7))
+
+    XCTAssertEqual(runtime.record.currentStep, .confidence)
+    XCTAssertEqual(runtime.currentEvent?.handwritingContentKind, .drawing)
+    XCTAssertEqual(runtime.currentEvent?.handwritingReviewStatus, .manualFallback)
+    XCTAssertNil(runtime.currentEvent?.approvedRecognitionText)
   }
 
   func testConfirmedCanvasClearRemovesUnsubmittedInkLink() throws {

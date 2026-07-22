@@ -166,6 +166,25 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertNil(settings.studyDayOverrides)
   }
 
+  func testAutomaticLearningLanguagePreferencesRoundTripWithoutChangingInterfaceLanguage() throws {
+    let settings = AppSettings(
+      interfaceLanguage: .arabic,
+      contentLanguage: .automatic,
+      answerLanguage: .automatic,
+      feedbackLanguage: .automatic
+    )
+
+    let decoded = try JSONDecoder().decode(
+      AppSettings.self,
+      from: JSONEncoder().encode(settings)
+    )
+
+    XCTAssertEqual(decoded.interfaceLanguage, .arabic)
+    XCTAssertEqual(decoded.contentLanguage, .automatic)
+    XCTAssertEqual(decoded.answerLanguage, .automatic)
+    XCTAssertEqual(decoded.feedbackLanguage, .automatic)
+  }
+
   func testOlderSettingsPayloadDecodesWithoutPhaseNinePlanningFields() throws {
     var original = Phase05SyntheticFixtures.make().settings
     original.dailyNewItemLimit = 3
@@ -187,6 +206,53 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertNil(decoded.dailyNewItemLimit)
     XCTAssertNil(decoded.dailyReviewItemLimit)
     XCTAssertNil(decoded.studyDayEnergyPreferences)
+  }
+
+  func testPhaseElevenHandwritingPayloadsDecodeWithoutRecognitionReviewFields() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+    let eventData = try removing(
+      keys: [
+        "approvedRecognitionText", "handwritingContentKind", "handwritingReviewStatus",
+      ],
+      from: JSONEncoder().encode(fixtures.event)
+    )
+    let artifactData = try removing(
+      keys: [
+        "recognitionCandidateDetails", "contentKind", "recognitionProvider",
+        "recognitionReviewStatus", "recognitionApprovedAt",
+      ],
+      from: JSONEncoder().encode(fixtures.ink)
+    )
+
+    let event = try JSONDecoder().decode(PracticeEvent.self, from: eventData)
+    let artifact = try JSONDecoder().decode(InkArtifact.self, from: artifactData)
+
+    XCTAssertNil(event.approvedRecognitionText)
+    XCTAssertNil(event.handwritingContentKind)
+    XCTAssertNil(event.handwritingReviewStatus)
+    XCTAssertNil(artifact.recognitionCandidateDetails)
+    XCTAssertNil(artifact.contentKind)
+    XCTAssertNil(artifact.recognitionReviewStatus)
+  }
+
+  func testRecognitionReviewValidationRejectsFlattenedDrawingAndUnapprovedText() throws {
+    var artifact = Phase05SyntheticFixtures.make().ink
+    artifact.contentKind = .drawing
+    artifact.selectedText = "unreliable flattening"
+    artifact.recognitionReviewStatus = .approved
+    artifact.recognitionApprovedAt = Date()
+    XCTAssertThrowsError(try artifact.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidRecognitionReview)
+    }
+
+    var event = Phase05SyntheticFixtures.make().event
+    event.inkArtifactID = artifact.id
+    event.handwritingContentKind = .text
+    event.handwritingReviewStatus = .approved
+    event.approvedRecognitionText = nil
+    XCTAssertThrowsError(try event.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidRecognitionReview)
+    }
   }
 
   private func removing(keys: [String], from data: Data) throws -> Data {

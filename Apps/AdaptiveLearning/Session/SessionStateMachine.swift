@@ -71,6 +71,7 @@ enum SessionEngineError: Error, Equatable, Sendable {
   case confidenceRequired
   case invalidConfidence
   case attemptRequired
+  case handwritingReviewRequired
   case answerRevealBlocked
   case selfAssessmentRequired
   case correctionRequired
@@ -121,6 +122,47 @@ struct SessionInkDraftUpdate: Equatable, Sendable {
   let isEmpty: Bool
   let language: AppLanguage
   let retentionPolicy: InkRetentionPolicy
+  let contentKind: InkContentKind?
+  let recognitionCandidates: [InkRecognitionCandidate]
+  let selectedText: String?
+  let recognitionConfidence: Double?
+  let recognitionProvider: String?
+  let recognitionReviewStatus: InkRecognitionReviewStatus?
+  let recognitionApprovedAt: Date?
+
+  init(
+    sessionID: UUID,
+    itemID: UUID,
+    artifactID: UUID,
+    inkData: Data,
+    previewData: Data?,
+    isEmpty: Bool,
+    language: AppLanguage,
+    retentionPolicy: InkRetentionPolicy,
+    contentKind: InkContentKind? = nil,
+    recognitionCandidates: [InkRecognitionCandidate] = [],
+    selectedText: String? = nil,
+    recognitionConfidence: Double? = nil,
+    recognitionProvider: String? = nil,
+    recognitionReviewStatus: InkRecognitionReviewStatus? = nil,
+    recognitionApprovedAt: Date? = nil
+  ) {
+    self.sessionID = sessionID
+    self.itemID = itemID
+    self.artifactID = artifactID
+    self.inkData = inkData
+    self.previewData = previewData
+    self.isEmpty = isEmpty
+    self.language = language
+    self.retentionPolicy = retentionPolicy
+    self.contentKind = contentKind
+    self.recognitionCandidates = recognitionCandidates
+    self.selectedText = selectedText
+    self.recognitionConfidence = recognitionConfidence
+    self.recognitionProvider = recognitionProvider
+    self.recognitionReviewStatus = recognitionReviewStatus
+    self.recognitionApprovedAt = recognitionApprovedAt
+  }
 }
 
 struct SessionLearningContext: Equatable, Sendable {
@@ -303,6 +345,9 @@ struct SessionRuntimeState: Equatable, Sendable {
       }
       event.answerText = answer
       event.inkArtifactID = nil
+      event.approvedRecognitionText = nil
+      event.handwritingContentKind = nil
+      event.handwritingReviewStatus = nil
       event.behavior.inputMode = .keyboard
       event.confidenceBeforeFeedback = nil
       event.selfAssessment = nil
@@ -330,6 +375,19 @@ struct SessionRuntimeState: Equatable, Sendable {
       var event = try ensureCurrentEvent(at: date)
       guard !event.behavior.wasAnswerRevealed else {
         throw SessionEngineError.answerRevealBlocked
+      }
+      guard event.inkArtifactID == artifactID,
+        event.handwritingReviewStatus == .approved
+          || event.handwritingReviewStatus == .manualFallback
+      else {
+        throw SessionEngineError.handwritingReviewRequired
+      }
+      if event.handwritingReviewStatus == .approved {
+        guard event.handwritingContentKind == .text,
+          nonempty(event.approvedRecognitionText) != nil
+        else {
+          throw SessionEngineError.handwritingReviewRequired
+        }
       }
       event.answerText = nil
       event.inkArtifactID = artifactID
@@ -431,6 +489,9 @@ struct SessionRuntimeState: Equatable, Sendable {
       }
       event.answerText = nil
       event.inkArtifactID = nil
+      event.approvedRecognitionText = nil
+      event.handwritingContentKind = nil
+      event.handwritingReviewStatus = nil
       event.confidenceBeforeFeedback = nil
       event.score = nil
       event.selfAssessment = nil
@@ -476,6 +537,10 @@ struct SessionRuntimeState: Equatable, Sendable {
         throw SessionEngineError.answerRevealBlocked
       }
       event.answerText = draft
+      event.inkArtifactID = nil
+      event.approvedRecognitionText = nil
+      event.handwritingContentKind = nil
+      event.handwritingReviewStatus = nil
       event.behavior.inputMode = .keyboard
       eventsByItemID[event.memoryItemID] = event
     case .correction:
@@ -514,6 +579,12 @@ struct SessionRuntimeState: Equatable, Sendable {
     }
     event.answerText = nil
     event.inkArtifactID = update.artifactID
+    event.approvedRecognitionText =
+      update.recognitionReviewStatus == .approved
+      ? nonempty(update.selectedText)
+      : nil
+    event.handwritingContentKind = update.contentKind
+    event.handwritingReviewStatus = update.recognitionReviewStatus
     event.behavior.inputMode = .handwriting
     eventsByItemID[event.memoryItemID] = event
     checkpoint(at: date, resumeToken: resumeToken)
@@ -536,6 +607,9 @@ struct SessionRuntimeState: Equatable, Sendable {
       throw SessionEngineError.answerRevealBlocked
     }
     event.inkArtifactID = nil
+    event.approvedRecognitionText = nil
+    event.handwritingContentKind = nil
+    event.handwritingReviewStatus = nil
     if nonempty(event.answerText) == nil {
       event.behavior.inputMode = .keyboard
     }

@@ -2,13 +2,13 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
-## Phase 11 handwriting
+## Approved Phase 12 handwriting recognition
 
-Phase 11 adds **Keyboard** and **Handwriting** choices to the recall step. Handwriting uses PencilKit and supports pen, vector eraser, lasso, undo, redo, and a confirmed full-canvas clear. Each stroke update stores the native PencilKit drawing and a local preview inside the authenticated encrypted session checkpoint. Force-closing, locking, or relaunching at the recall step restores the canvas without revealing the reference answer.
+Choose **Handwriting** in recall to use PencilKit pen, vector eraser, lasso, undo, redo, and confirmed clear. Native ink and a bounded preview remain inside the authenticated encrypted checkpoint and recover after lock, force-close, or relaunch without revealing the reference answer.
 
-Choose whether to retain handwriting until manual deletion, with the attempt, or only until self-assessment. A saved preview can be explicitly deleted after submission. Handwriting remains a first-class ink artifact linked to the exact practice event; it is not flattened into text. Phase 11 performs no OCR, recognition, semantic comparison, or automatic scoring. Confidence still precedes the reference answer, and the learner completes the existing manual self-assessment.
+Classify the ink as **Text**, **Equation**, **Drawing**, or **Not sure**. For text, choose **Recognize text on device**. The app runs Apple Vision locally, displays up to five English/Arabic candidates with recognition confidence, and lets you select and edit the intended text. Recognition confidence describes OCR certainty only; it is not a correctness score. Select **Approve text and continue** before the session can advance. Equations, drawings, unreliable recognition, and unsupported cases use **Continue with self-assessment** and never invent an answer.
 
-Ink and preview payloads are bounded to protect local storage and memory. If an unusually large canvas reaches the safe limit, the app keeps the last durable checkpoint and asks the learner to erase or clear part of the canvas before trying again.
+Choose whether to retain handwriting until manual deletion, with the attempt, or only until assessment. Editing strokes invalidates an earlier candidate. Recognition review and ink save atomically with the session; the reference answer remains hidden until the approved text or explicit fallback and the learner's confidence are committed. Semantic answer comparison remains Phase 13.
 
 ## Approved Phase 10
 
@@ -170,16 +170,11 @@ Controls interface language, answer and feedback languages, secure access, auto-
 
 ## Languages
 
-Arabic and English are supported as interface languages. Open Settings to select the interface language and separate content, answer, and feedback languages. Switching the interface takes effect immediately and persists after relaunch. English content remains left-to-right and Arabic content remains right-to-left; the switch does not translate, rewrite, or lose learning content.
+Arabic and English are supported as interface languages. Open Settings to select the explicit interface language and separate content, answer, and feedback preferences. The three learning-language preferences also offer **Auto Detect**, which determines each text block's English/Arabic direction locally and persists after relaunch. Switching the interface takes effect immediately. It never translates, rewrites, or loses learning content.
 
 ## Handwriting
 
-The handwriting workflow has two stages:
-
-1. Phase 11 captures and preserves PencilKit ink with encrypted recovery, preview, retention/deletion, and self-assessment.
-2. Phase 12 may add optional recognition, followed by mandatory user review before any recognized text is used.
-
-Drawings and equations are preserved as ink artifacts and are not flattened into unreliable plain text automatically.
+Phase 11 capture and Phase 12 recognition are both approved. PencilKit ink has encrypted recovery, preview, retention/deletion, and manual self-assessment. Optional local recognition proposes editable English/Arabic text, but the learner must explicitly approve it before assessment. Drawings and equations remain ink artifacts and are never automatically flattened into unreliable plain text.
 
 ## Privacy
 

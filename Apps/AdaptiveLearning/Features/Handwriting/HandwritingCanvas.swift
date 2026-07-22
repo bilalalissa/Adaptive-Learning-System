@@ -111,14 +111,14 @@ final class HandwritingCanvasModel: ObservableObject {
 
   static func previewImage(for drawing: PKDrawing) -> UIImage? {
     guard !drawing.strokes.isEmpty else { return nil }
-    let bounds = drawing.bounds.insetBy(dx: -16, dy: -16)
+    let bounds = drawing.bounds.insetBy(dx: -32, dy: -32)
     guard bounds.width.isFinite, bounds.height.isFinite,
       bounds.width > 0, bounds.height > 0
     else {
       return nil
     }
     let maximumDimension: CGFloat = 2_048
-    let scale = min(2, maximumDimension / max(bounds.width, bounds.height))
+    let scale = min(4, maximumDimension / max(bounds.width, bounds.height))
     guard scale.isFinite, scale > 0 else { return nil }
     return drawing.image(from: bounds, scale: scale)
   }
@@ -133,13 +133,13 @@ struct HandwritingCanvas: UIViewRepresentable {
 
   func makeUIView(context: Context) -> PKCanvasView {
     let canvasView = PKCanvasView()
-    canvasView.delegate = context.coordinator
     canvasView.drawingPolicy = .anyInput
     canvasView.backgroundColor = .secondarySystemBackground
     canvasView.isOpaque = true
     canvasView.alwaysBounceVertical = false
     canvasView.accessibilityIdentifier = "session.handwriting.canvas"
     model.attach(canvasView)
+    canvasView.delegate = context.coordinator
     return canvasView
   }
 

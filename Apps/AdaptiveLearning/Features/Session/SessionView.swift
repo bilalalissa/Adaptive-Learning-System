@@ -259,6 +259,7 @@ private struct SessionActiveView: View {
   @State private var showsClearConfirmation = false
   @State private var showsDeleteConfirmation = false
   @StateObject private var handwritingModel: HandwritingCanvasModel
+  @StateObject private var recognitionModel: HandwritingRecognitionModel
 
   init(
     runtime: SessionRuntimeState,
@@ -289,6 +290,9 @@ private struct SessionActiveView: View {
     _retentionPolicy = State(initialValue: inkArtifact?.retentionPolicy ?? .keepWithAttempt)
     _handwritingModel = StateObject(
       wrappedValue: HandwritingCanvasModel(inkData: inkArtifact?.inkData)
+    )
+    _recognitionModel = StateObject(
+      wrappedValue: HandwritingRecognitionModel(artifact: inkArtifact)
     )
   }
 
@@ -444,7 +448,7 @@ private struct SessionActiveView: View {
       Text(L10n.string(.sessionActivationPrompt, language: languageSettings.uiLocale))
       SessionTextEditor(
         text: $activationText,
-        language: languageSettings.answerLanguage,
+        language: answerLanguage(activationText),
         identifier: "session.activation.editor",
         placeholder: L10n.string(
           .sessionActivationPlaceholder,
@@ -508,7 +512,7 @@ private struct SessionActiveView: View {
       } else {
         SessionTextEditor(
           text: $answerText,
-          language: languageSettings.answerLanguage,
+          language: answerLanguage(answerText),
           identifier: "session.answer.editor",
           placeholder: L10n.string(.sessionAnswerPlaceholder, language: languageSettings.uiLocale),
           onTextChange: { saveDraft(.answer, text: $0) }
@@ -567,9 +571,29 @@ private struct SessionActiveView: View {
         }
         .onAppear {
           handwritingModel.onChange = { snapshot in
+            recognitionModel.invalidateForInkChange()
             queueInkDraft(makeInkUpdate(snapshot))
           }
         }
+
+      Picker(
+        L10n.string(.sessionInkContentType, language: languageSettings.uiLocale),
+        selection: Binding(
+          get: { recognitionModel.contentKind },
+          set: { kind in
+            recognitionModel.changeContentKind(kind)
+            let snapshot = handwritingModel.snapshot()
+            guard !snapshot.isEmpty else { return }
+            queueInkDraft(makeInkUpdate(snapshot))
+          }
+        )
+      ) {
+        ForEach(InkContentKind.allCases) { kind in
+          Text(contentKindLabel(kind)).tag(kind)
+        }
+      }
+      .pickerStyle(.segmented)
+      .accessibilityIdentifier("session.handwriting.contentKind")
 
       Picker(
         L10n.string(.sessionInkRetention, language: languageSettings.uiLocale),
@@ -586,14 +610,125 @@ private struct SessionActiveView: View {
       }
       .accessibilityIdentifier("session.handwriting.retention")
 
-      Text(L10n.string(.sessionInkNoRecognition, language: languageSettings.uiLocale))
+      Text(L10n.string(.sessionInkRecognitionPrivate, language: languageSettings.uiLocale))
         .font(.footnote)
         .foregroundStyle(.secondary)
 
-      primaryButton(.sessionSubmitAnswer, identifier: "session.handwriting.submit") {
-        submitInk(makeInkUpdate(handwritingModel.snapshot()))
+      if recognitionModel.contentKind == .text || recognitionModel.contentKind == .unknown {
+        Button {
+          recognizeInk()
+        } label: {
+          Label(
+            L10n.string(.sessionInkRecognize, language: languageSettings.uiLocale),
+            systemImage: "text.viewfinder"
+          )
+          .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.large)
+        .disabled(!handwritingModel.hasInk || recognitionModel.isRecognizing || isWorking)
+        .accessibilityIdentifier("session.handwriting.recognize")
       }
-      .disabled(!handwritingModel.hasInk)
+
+      if recognitionModel.isRecognizing {
+        HStack {
+          SwiftUI.ProgressView()
+          Text(L10n.string(.sessionInkRecognizing, language: languageSettings.uiLocale))
+        }
+        .accessibilityIdentifier("session.handwriting.recognizing")
+      }
+
+      if !recognitionModel.candidates.isEmpty {
+        VStack(alignment: .leading, spacing: 10) {
+          Text(L10n.string(.sessionInkCandidates, language: languageSettings.uiLocale))
+            .font(.headline)
+          ForEach(Array(recognitionModel.candidates.enumerated()), id: \.offset) {
+            index, candidate in
+            Button {
+              recognitionModel.selectCandidate(candidate)
+              queueInkDraft(makeInkUpdate(handwritingModel.snapshot()))
+            } label: {
+              HStack(alignment: .firstTextBaseline) {
+                DirectionalText(
+                  text: candidate.text,
+                  language: answerLanguage(candidate.text),
+                  identifier: "session.handwriting.candidate.\(index)"
+                )
+                Spacer()
+                Text(
+                  String(
+                    format: L10n.string(
+                      .sessionInkConfidence,
+                      language: languageSettings.uiLocale
+                    ),
+                    Int((candidate.confidence * 100).rounded())
+                  )
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+              }
+            }
+            .buttonStyle(.bordered)
+          }
+        }
+      }
+
+      if recognitionModel.reviewStatus == .candidate
+        || !recognitionModel.editedText.isEmpty
+      {
+        Text(L10n.string(.sessionInkEditRecognized, language: languageSettings.uiLocale))
+          .font(.headline)
+        SessionTextEditor(
+          text: $recognitionModel.editedText,
+          language: answerLanguage(recognitionModel.editedText),
+          identifier: "session.handwriting.recognized.editor",
+          placeholder: L10n.string(
+            .sessionInkRecognizedPlaceholder,
+            language: languageSettings.uiLocale
+          ),
+          onTextChange: { _ in
+            queueInkDraft(makeInkUpdate(handwritingModel.snapshot()))
+          }
+        )
+      }
+
+      if recognitionModel.failure != nil {
+        Label(
+          L10n.string(.sessionInkRecognitionFailed, language: languageSettings.uiLocale),
+          systemImage: "exclamationmark.triangle"
+        )
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("session.handwriting.recognitionFailure")
+      }
+
+      if recognitionModel.contentKind == .drawing || recognitionModel.contentKind == .equation {
+        Text(L10n.string(.sessionInkNonTextMessage, language: languageSettings.uiLocale))
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+      }
+
+      if recognitionModel.canApproveText {
+        primaryButton(
+          .sessionInkApprove,
+          identifier: "session.handwriting.approve"
+        ) {
+          guard recognitionModel.approveText() else { return }
+          submitInk(makeInkUpdate(handwritingModel.snapshot()))
+        }
+      }
+
+      Button {
+        recognitionModel.chooseManualFallback()
+        submitInk(makeInkUpdate(handwritingModel.snapshot()))
+      } label: {
+        Text(L10n.string(.sessionInkManualFallback, language: languageSettings.uiLocale))
+          .frame(maxWidth: .infinity)
+      }
+      .buttonStyle(.bordered)
+      .controlSize(.large)
+      .disabled(!handwritingModel.hasInk || recognitionModel.isRecognizing || isWorking)
+      .accessibilityIdentifier("session.handwriting.manualFallback")
     }
   }
 
@@ -657,7 +792,7 @@ private struct SessionActiveView: View {
         .font(.headline)
       SessionTextEditor(
         text: $correctionText,
-        language: languageSettings.answerLanguage,
+        language: answerLanguage(correctionText),
         identifier: "session.correction.editor",
         placeholder: L10n.string(
           .sessionCorrectionPlaceholder,
@@ -679,7 +814,7 @@ private struct SessionActiveView: View {
         .font(.headline)
       SessionTextEditor(
         text: $transferText,
-        language: languageSettings.answerLanguage,
+        language: answerLanguage(transferText),
         identifier: "session.transfer.editor",
         placeholder: L10n.string(.sessionTransferPlaceholder, language: languageSettings.uiLocale),
         onTextChange: { saveDraft(.transfer, text: $0) }
@@ -783,10 +918,27 @@ private struct SessionActiveView: View {
             .foregroundStyle(.secondary)
             .accessibilityIdentifier("session.handwriting.deleted")
         }
+        if let approvedText = runtime.currentEvent?.approvedRecognitionText {
+          Text(L10n.string(.sessionInkApprovedText, language: languageSettings.uiLocale))
+            .font(.headline)
+          DirectionalText(
+            text: approvedText,
+            language: answerLanguage(approvedText),
+            identifier: "session.handwriting.approvedText"
+          )
+        } else if runtime.currentEvent?.handwritingReviewStatus == .manualFallback {
+          Label(
+            L10n.string(.sessionInkManualUsed, language: languageSettings.uiLocale),
+            systemImage: "person.fill.checkmark"
+          )
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+        }
       } else {
+        let response = runtime.currentEvent?.answerText ?? ""
         DirectionalText(
-          text: runtime.currentEvent?.answerText ?? "",
-          language: languageSettings.answerLanguage,
+          text: response,
+          language: answerLanguage(response),
           identifier: "session.response"
         )
       }
@@ -832,9 +984,13 @@ private struct SessionActiveView: View {
   }
 
   private func contentLanguage(_ text: String) -> AppLanguage {
-    AppLanguage.inferredContentLanguage(
+    languageSettings.resolvedContentLanguage(for: text)
+  }
+
+  private func answerLanguage(_ text: String) -> AppLanguage {
+    languageSettings.resolvedAnswerLanguage(
       for: text,
-      fallback: languageSettings.contentLanguage
+      contentText: runtime.currentItem?.prompt ?? runtime.context.learningGoal
     )
   }
 
@@ -861,9 +1017,44 @@ private struct SessionActiveView: View {
       inkData: snapshot.inkData,
       previewData: snapshot.previewData,
       isEmpty: snapshot.isEmpty,
-      language: languageSettings.answerLanguage,
-      retentionPolicy: retentionPolicy
+      language: answerLanguage(recognitionModel.editedText),
+      retentionPolicy: retentionPolicy,
+      contentKind: recognitionModel.contentKind,
+      recognitionCandidates: recognitionModel.candidates,
+      selectedText: recognitionTextForPersistence,
+      recognitionConfidence: recognitionModel.selectedConfidence,
+      recognitionProvider: recognitionModel.providerID,
+      recognitionReviewStatus: recognitionModel.reviewStatus,
+      recognitionApprovedAt: recognitionModel.approvedAt
     )
+  }
+
+  private var recognitionTextForPersistence: String? {
+    let text = recognitionModel.editedText.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !text.isEmpty else { return nil }
+    return String(text.prefix(InkArtifactStorageLimits.maximumRecognitionTextLength))
+  }
+
+  private func recognizeInk() {
+    let snapshot = handwritingModel.snapshot()
+    Task { @MainActor in
+      await recognitionModel.recognize(
+        previewData: snapshot.previewData,
+        languages: languageSettings.recognitionLanguages
+      )
+      queueInkDraft(makeInkUpdate(snapshot))
+    }
+  }
+
+  private func contentKindLabel(_ kind: InkContentKind) -> String {
+    let key: LocalizedCopy
+    switch kind {
+    case .unknown: key = .sessionInkTypeUnknown
+    case .text: key = .sessionInkTypeText
+    case .equation: key = .sessionInkTypeEquation
+    case .drawing: key = .sessionInkTypeDrawing
+    }
+    return L10n.string(key, language: languageSettings.uiLocale)
   }
 
   private func handwritingToolButton(

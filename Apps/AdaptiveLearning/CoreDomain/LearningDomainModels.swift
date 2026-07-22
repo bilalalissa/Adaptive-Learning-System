@@ -205,6 +205,26 @@ enum PracticeInputMode: String, Codable, CaseIterable, Sendable {
   case selfAssessment
 }
 
+enum InkContentKind: String, Codable, CaseIterable, Identifiable, Sendable {
+  case unknown
+  case text
+  case equation
+  case drawing
+
+  var id: Self { self }
+}
+
+enum InkRecognitionReviewStatus: String, Codable, CaseIterable, Sendable {
+  case candidate
+  case approved
+  case manualFallback
+}
+
+struct InkRecognitionCandidate: Codable, Equatable, Sendable {
+  let text: String
+  let confidence: Double
+}
+
 /// Deliberately contains behavior only. Answer text belongs on `PracticeEvent.answerText`
 /// and can never be inserted into analytics metadata by adding an arbitrary dictionary key.
 struct PracticeBehaviorMetadata: Codable, Equatable, Sendable {
@@ -236,6 +256,9 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
   let occurredAt: Date
   var answerText: String?
   var inkArtifactID: UUID?
+  var approvedRecognitionText: String?
+  var handwritingContentKind: InkContentKind?
+  var handwritingReviewStatus: InkRecognitionReviewStatus?
   var score: Double?
   var confidenceBeforeFeedback: Int?
   var behavior: PracticeBehaviorMetadata
@@ -259,6 +282,9 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     occurredAt: Date = Date(),
     answerText: String? = nil,
     inkArtifactID: UUID? = nil,
+    approvedRecognitionText: String? = nil,
+    handwritingContentKind: InkContentKind? = nil,
+    handwritingReviewStatus: InkRecognitionReviewStatus? = nil,
     score: Double? = nil,
     confidenceBeforeFeedback: Int? = nil,
     behavior: PracticeBehaviorMetadata,
@@ -281,6 +307,9 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     self.occurredAt = occurredAt
     self.answerText = answerText
     self.inkArtifactID = inkArtifactID
+    self.approvedRecognitionText = approvedRecognitionText
+    self.handwritingContentKind = handwritingContentKind
+    self.handwritingReviewStatus = handwritingReviewStatus
     self.score = score
     self.confidenceBeforeFeedback = confidenceBeforeFeedback
     self.behavior = behavior
@@ -336,6 +365,8 @@ enum InkRetentionPolicy: String, Codable, CaseIterable, Sendable {
 enum InkArtifactStorageLimits {
   static let maximumInkByteCount = 16 * 1_024 * 1_024
   static let maximumPreviewByteCount = 8 * 1_024 * 1_024
+  static let maximumRecognitionCandidateCount = 5
+  static let maximumRecognitionTextLength = 8_192
 }
 
 struct InkArtifact: Codable, Equatable, Identifiable, Sendable {
@@ -346,8 +377,13 @@ struct InkArtifact: Codable, Equatable, Identifiable, Sendable {
   var inkData: Data
   var previewData: Data?
   var recognitionCandidates: [String]
+  var recognitionCandidateDetails: [InkRecognitionCandidate]?
   var selectedText: String?
   var recognitionConfidence: Double?
+  var contentKind: InkContentKind?
+  var recognitionProvider: String?
+  var recognitionReviewStatus: InkRecognitionReviewStatus?
+  var recognitionApprovedAt: Date?
   var languages: [AppLanguage]
   var retentionPolicy: InkRetentionPolicy
   var updatedAt: Date
@@ -360,8 +396,13 @@ struct InkArtifact: Codable, Equatable, Identifiable, Sendable {
     inkData: Data,
     previewData: Data? = nil,
     recognitionCandidates: [String] = [],
+    recognitionCandidateDetails: [InkRecognitionCandidate]? = nil,
     selectedText: String? = nil,
     recognitionConfidence: Double? = nil,
+    contentKind: InkContentKind? = nil,
+    recognitionProvider: String? = nil,
+    recognitionReviewStatus: InkRecognitionReviewStatus? = nil,
+    recognitionApprovedAt: Date? = nil,
     languages: [AppLanguage] = [],
     retentionPolicy: InkRetentionPolicy = .keepWithAttempt,
     updatedAt: Date = Date()
@@ -373,8 +414,13 @@ struct InkArtifact: Codable, Equatable, Identifiable, Sendable {
     self.inkData = inkData
     self.previewData = previewData
     self.recognitionCandidates = recognitionCandidates
+    self.recognitionCandidateDetails = recognitionCandidateDetails
     self.selectedText = selectedText
     self.recognitionConfidence = recognitionConfidence
+    self.contentKind = contentKind
+    self.recognitionProvider = recognitionProvider
+    self.recognitionReviewStatus = recognitionReviewStatus
+    self.recognitionApprovedAt = recognitionApprovedAt
     self.languages = languages
     self.retentionPolicy = retentionPolicy
     self.updatedAt = updatedAt
@@ -384,9 +430,9 @@ struct InkArtifact: Codable, Equatable, Identifiable, Sendable {
 struct AppSettings: Codable, Equatable, Identifiable, Sendable {
   let id: String
   var interfaceLanguage: AppLanguage
-  var contentLanguage: AppLanguage
-  var answerLanguage: AppLanguage
-  var feedbackLanguage: AppLanguage
+  var contentLanguage: LearningLanguagePreference
+  var answerLanguage: LearningLanguagePreference
+  var feedbackLanguage: LearningLanguagePreference
   var autoLockInterval: AutoLockInterval
   var dailyStudyLimitMinutes: Int
   var dailyNewItemLimit: Int?
@@ -399,9 +445,9 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
   init(
     id: String = "current",
     interfaceLanguage: AppLanguage = .english,
-    contentLanguage: AppLanguage = .english,
-    answerLanguage: AppLanguage = .english,
-    feedbackLanguage: AppLanguage = .english,
+    contentLanguage: LearningLanguagePreference = .english,
+    answerLanguage: LearningLanguagePreference = .english,
+    feedbackLanguage: LearningLanguagePreference = .english,
     autoLockInterval: AutoLockInterval = .oneMinute,
     dailyStudyLimitMinutes: Int = 30,
     dailyNewItemLimit: Int? = nil,
@@ -441,6 +487,7 @@ enum DomainValidationError: Error, Equatable {
   case invalidReviewInterval
   case invalidSchedulingDecision
   case invalidRecognitionConfidence
+  case invalidRecognitionReview
   case inkArtifactTooLarge
   case inkPreviewTooLarge
   case invalidStudyLimit
@@ -513,6 +560,25 @@ extension PracticeEvent {
     {
       throw DomainValidationError.invalidSchedulingDecision
     }
+    if handwritingReviewStatus == .approved {
+      guard handwritingContentKind == .text,
+        let approvedRecognitionText,
+        !approvedRecognitionText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+        approvedRecognitionText.count <= InkArtifactStorageLimits.maximumRecognitionTextLength,
+        inkArtifactID != nil
+      else {
+        throw DomainValidationError.invalidRecognitionReview
+      }
+    }
+    if handwritingReviewStatus == .manualFallback, inkArtifactID == nil {
+      throw DomainValidationError.invalidRecognitionReview
+    }
+    if handwritingReviewStatus != nil, behavior.inputMode != .handwriting {
+      throw DomainValidationError.invalidRecognitionReview
+    }
+    if handwritingReviewStatus != .approved, approvedRecognitionText != nil {
+      throw DomainValidationError.invalidRecognitionReview
+    }
   }
 }
 
@@ -536,6 +602,50 @@ extension InkArtifact {
     }
     if let recognitionConfidence, !(0...1).contains(recognitionConfidence) {
       throw DomainValidationError.invalidRecognitionConfidence
+    }
+    guard recognitionCandidates.count <= InkArtifactStorageLimits.maximumRecognitionCandidateCount,
+      recognitionCandidateDetails?.count ?? 0
+        <= InkArtifactStorageLimits.maximumRecognitionCandidateCount
+    else {
+      throw DomainValidationError.invalidRecognitionReview
+    }
+    let candidateDetails = recognitionCandidateDetails ?? []
+    let recognitionTexts =
+      recognitionCandidates + candidateDetails.map(\.text)
+      + [selectedText].compactMap { $0 }
+    guard
+      recognitionTexts.allSatisfy({
+        !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+          && $0.count <= InkArtifactStorageLimits.maximumRecognitionTextLength
+      }), candidateDetails.allSatisfy({ (0...1).contains($0.confidence) })
+    else {
+      throw DomainValidationError.invalidRecognitionReview
+    }
+    switch recognitionReviewStatus {
+    case .approved:
+      guard contentKind == .text,
+        selectedText?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false,
+        recognitionApprovedAt != nil
+      else {
+        throw DomainValidationError.invalidRecognitionReview
+      }
+    case .manualFallback:
+      guard recognitionApprovedAt != nil else {
+        throw DomainValidationError.invalidRecognitionReview
+      }
+    case .candidate:
+      guard recognitionApprovedAt == nil else {
+        throw DomainValidationError.invalidRecognitionReview
+      }
+    case nil:
+      guard recognitionApprovedAt == nil else {
+        throw DomainValidationError.invalidRecognitionReview
+      }
+    }
+    if contentKind == .drawing || contentKind == .equation {
+      guard recognitionReviewStatus != .approved else {
+        throw DomainValidationError.invalidRecognitionReview
+      }
     }
   }
 }
