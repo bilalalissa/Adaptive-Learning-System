@@ -47,7 +47,7 @@ struct SessionView: View {
   private var content: some View {
     switch persistenceController.state {
     case .idle, .preparing:
-      ProgressView()
+      SwiftUI.ProgressView()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     case .failed:
       ContentUnavailableView(
@@ -265,7 +265,7 @@ private struct SessionActiveView: View {
     }
     .overlay {
       if isWorking {
-        ProgressView()
+        SwiftUI.ProgressView()
           .padding(18)
           .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
       }

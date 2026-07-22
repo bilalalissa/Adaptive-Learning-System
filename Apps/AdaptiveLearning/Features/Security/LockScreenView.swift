@@ -40,7 +40,7 @@ struct LockScreenView: View {
       } label: {
         HStack(spacing: 10) {
           if lockController.state == .authenticating {
-            ProgressView()
+            SwiftUI.ProgressView()
               .controlSize(.small)
           }
           Text(L10n.string(.unlockAction, language: languageSettings.uiLocale))

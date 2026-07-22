@@ -2,7 +2,15 @@ import SwiftUI
 
 struct RootTabView: View {
   @EnvironmentObject private var languageSettings: LanguageSettings
+  @EnvironmentObject private var persistenceController: PersistenceController
   @Binding var selection: AppSection
+
+  private var progressRefreshTrigger: ProgressRefreshTrigger {
+    ProgressRefreshTrigger(
+      selection: selection,
+      persistenceState: persistenceController.state
+    )
+  }
 
   var body: some View {
     TabView(selection: $selection) {
@@ -33,7 +41,7 @@ struct RootTabView: View {
         }
         .tag(AppSection.library)
 
-      ProgressView()
+      ProgressDashboardView()
         .tabItem {
           Label(
             AppSection.progress.title(language: languageSettings.uiLocale),
@@ -52,5 +60,18 @@ struct RootTabView: View {
         .tag(AppSection.settings)
     }
     .toolbar(.hidden, for: .tabBar)
+    .task(id: progressRefreshTrigger) {
+      guard progressRefreshTrigger.shouldReload else { return }
+      await persistenceController.reloadProgress()
+    }
+  }
+}
+
+struct ProgressRefreshTrigger: Equatable {
+  let selection: AppSection
+  let persistenceState: PersistenceController.State
+
+  var shouldReload: Bool {
+    selection == .progress && persistenceState == .ready
   }
 }

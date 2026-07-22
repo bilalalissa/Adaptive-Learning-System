@@ -2,6 +2,16 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
+## Approved Phase 10
+
+Open **Progress** after scheduling or completing recall. The single **Delayed recall** card has two clearly labeled parts: **Next scheduled reviews** counts each item's latest saved review date as due now, within the next cumulative 1/7/30 calendar days, or later; **Completed recall results** reports later attempts using cumulative 1-, 7-, and 30-calendar-day gaps between consecutive attempts on the same item. Merely scheduling a future review cannot create a completed recall result.
+
+The overview reports completed assessed attempts, practiced concepts, and session continuity. The behavior card reports successful no-hint recall, confidence calibration, hint use, the latest response time relative to each item's own earlier median, and recall scores for attempts that included a transfer example. Scores and accuracy currently use the learner's saved **Incorrect**, **Partial**, or **Correct** self-assessment; the app does not yet semantically judge answer text.
+
+Open a concept to inspect its attempt dates, self-assessed scores, confidence, hints, item-relative response time, and transfer participation. Separate lists identify concepts whose recent self-assessed recall is below 75 percent or whose review history contains repeated lapses, plus high-confidence errors. Open **Session history** to revisit completed, ended-early, active, and paused sessions with their dates, depth, last step, and completed/planned item counts.
+
+These are transparent educational indicators, not a diagnosis. Intelligent semantic comparison remains Phase 13. Progress is calculated only when its destination is selected or explicitly refreshed; moving through Session does not load the hidden dashboard. Opening or refreshing Progress is read-only. A draft, skip, app launch, or merely started session cannot improve performance indicators.
+
 ## Approved Phase 09
 
 The approved Phase 09 replaces the fixed scheduling handoff with an explainable local scheduler. Its base ladder is 1, 3, 7, 14, and 30 calendar days. Accuracy and prior interval establish the starting rung; confidence, hints, answer latency, repeated lapses, and item importance may move it. The Scheduling step shows the selected date and every factor used. A skipped item returns the next calendar day without adding a lapse.
@@ -50,7 +60,7 @@ Import a fixed synthetic LearningPack in **Library**, then open **Session** and 
 
 Phase 07 feedback is a **manual comparison**: it displays the learner's response and the imported reference answer, then records the learner's own assessment. It does not automatically judge correctness or overrule an inaccurate self-rating. Structured semantic feedback—matched and missing points, misconceptions, unsupported claims, score, evidence, and confidence—is Phase 13 work.
 
-The approved implementation allows one active or paused session at a time. Completed sessions and their attempts remain encrypted in the database, but there is no history browser yet. Phase 08 owns multiple planned sessions and one-tap continuation; Phase 10 owns browsable session history and analytics drill-down.
+The implementation allows one active or paused session at a time. Completed sessions and their attempts remain encrypted in the database. Approved Phase 10 provides browsable session history and analytics drill-down; it does not make a completed session resumable.
 
 ## Approved Phase 06
 
@@ -144,7 +154,7 @@ Imports validated LearningPacks, groups immutable revisions, and displays the la
 
 ### Progress
 
-Shows delayed retention, independent recall, confidence calibration, hint use, response latency, session continuity, transfer performance, and weak concepts.
+Shows delayed recall, independent recall, confidence calibration, hint use, item-relative response time, session continuity, transfer-linked recall, concepts needing practice, high-confidence errors, and browsable concept/session history. Values are derived locally from completed encrypted practice records.
 
 ### Settings
 

@@ -306,6 +306,7 @@ final class AdaptiveLearningUITests: XCTestCase {
       identifiedElement(in: app, identifier: "session.step.confidence")
         .waitForExistence(timeout: 5)
     )
+    assertSessionDestinationRemainsSelected(in: app)
     XCTAssertFalse(
       identifiedElement(in: app, identifier: "session.answer.reference").exists
     )
@@ -331,6 +332,7 @@ final class AdaptiveLearningUITests: XCTestCase {
       identifiedElement(in: app, identifier: "session.step.feedback")
         .waitForExistence(timeout: 5)
     )
+    assertSessionDestinationRemainsSelected(in: app)
     XCTAssertTrue(
       identifiedElement(in: app, identifier: "session.answer.reference").exists
     )
@@ -344,6 +346,7 @@ final class AdaptiveLearningUITests: XCTestCase {
     correctionEditor.tap()
     correctionEditor.typeText("Retrieval means answering before checking notes.")
     app.buttons["session.correction.submit"].tap()
+    assertSessionDestinationRemainsSelected(in: app)
 
     let transferEditor = app.textViews["session.transfer.editor"]
     XCTAssertTrue(transferEditor.waitForExistence(timeout: 5))
@@ -358,9 +361,11 @@ final class AdaptiveLearningUITests: XCTestCase {
       identifiedElement(in: app, identifier: "session.schedule.reasons")
         .waitForExistence(timeout: 5)
     )
+    assertSessionDestinationRemainsSelected(in: app)
     app.buttons["session.schedule.advance"].tap()
 
     XCTAssertTrue(attemptStep.waitForExistence(timeout: 5))
+    assertSessionDestinationRemainsSelected(in: app)
     XCTAssertFalse(
       identifiedElement(in: app, identifier: "session.answer.reference").exists
     )
@@ -377,6 +382,32 @@ final class AdaptiveLearningUITests: XCTestCase {
     app.buttons["session.finish"].tap()
     XCTAssertTrue(
       identifiedElement(in: app, identifier: "session.completed").waitForExistence(timeout: 5)
+    )
+
+    tabButton(in: app, label: "Progress").tap()
+    let completedAttempts = identifiedElement(in: app, identifier: "progress.attempts")
+    XCTAssertTrue(completedAttempts.waitForExistence(timeout: 5))
+    XCTAssertTrue(identifiedElement(in: app, identifier: "progress.conceptCount").exists)
+    XCTAssertTrue(identifiedElement(in: app, identifier: "progress.independent").exists)
+    XCTAssertTrue(identifiedElement(in: app, identifier: "progress.method").exists)
+    XCTAssertEqual(
+      app.staticTexts.matching(NSPredicate(format: "label == %@", "Delayed recall")).count,
+      1
+    )
+    for horizon in [1, 7, 30] {
+      XCTAssertTrue(
+        identifiedElement(in: app, identifier: "progress.scheduled.\(horizon)").exists
+      )
+    }
+    let historyRow = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "identifier BEGINSWITH 'progress.session.'"))
+      .firstMatch
+    scrollToElement(historyRow, in: app)
+    XCTAssertTrue(historyRow.waitForExistence(timeout: 5))
+    historyRow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "progress.session.detail")
+        .waitForExistence(timeout: 5)
     )
   }
 
@@ -554,6 +585,12 @@ final class AdaptiveLearningUITests: XCTestCase {
         "--ui-testing-authentication-succeeds",
       ]
     )
+  }
+
+  private func assertSessionDestinationRemainsSelected(in app: XCUIApplication) {
+    XCTAssertTrue(app.navigationBars["Session"].exists)
+    XCTAssertFalse(app.navigationBars["Progress"].exists)
+    XCTAssertFalse(identifiedElement(in: app, identifier: "progress.loading").exists)
   }
 
   private func importSyntheticPack(

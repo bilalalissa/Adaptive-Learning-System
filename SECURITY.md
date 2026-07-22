@@ -54,6 +54,10 @@ The approved scheduler and daily planner execute entirely on device. Scheduler i
 
 Planning preference updates are fail-closed: if the encrypted settings transaction fails, the in-memory selection is rolled back and the safe Today failure is shown. Rest and defer do not mutate review history or create debt. Calendar-day calculations use the local calendar rather than fixed seconds. The planner performs no network request, opens no imported evidence URL, and emits no telemetry or answer text.
 
+## Approved Phase 10 progress boundary
+
+The approved Phase 10 implementation derives progress entirely on device from authenticated encrypted records, and calculates it only while Progress is selected or explicitly refreshed. Opening or refreshing Progress is read-only, creates no aggregate table, and cannot create an attempt, score, lapse, completion, or database write. The scheduled-review queue reads only each item's latest saved due date and never fabricates an outcome. Only a non-skipped event with a persisted score and genuine `learningCompletedAt` contributes to performance indicators; drafts and incomplete answer-reveal states are excluded. Session history remains inside the authenticated app and displays status and counts without copying full answer text into a separate analytics record. There is no network request, telemetry, medical inference, or semantic correctness claim.
+
 ## Development Renewal Bridge
 
 The renewal bridge must:

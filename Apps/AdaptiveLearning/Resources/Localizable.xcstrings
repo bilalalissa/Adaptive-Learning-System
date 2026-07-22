@@ -1611,6 +1611,330 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Save transfer response" } }
       }
     },
+    "progress.all_concepts.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "كل المفاهيم المُمَارَسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All practiced concepts" } }
+      }
+    },
+    "progress.attempt_history" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سجل المحاولات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Attempt history" } }
+      }
+    },
+    "progress.attempts" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "محاولات مكتملة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed attempts" } }
+      }
+    },
+    "progress.average" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المتوسط" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Average" } }
+      }
+    },
+    "progress.behavior.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مؤشرات سلوك التعلّم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Learning behavior indicators" } }
+      }
+    },
+    "progress.calibration" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "معايرة الثقة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confidence calibration" } }
+      }
+    },
+    "progress.confidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الثقة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confidence" } }
+      }
+    },
+    "progress.concept.detail.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تفاصيل المفهوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Concept details" } }
+      }
+    },
+    "progress.concepts" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مفاهيم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Concepts" } }
+      }
+    },
+    "progress.scheduled.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المراجعات المجدولة التالية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Next scheduled reviews" } }
+      }
+    },
+    "progress.scheduled.due_now" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مستحقة الآن" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Due now" } }
+      }
+    },
+    "progress.scheduled.due_detail" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "متأخرة أو مستحقة اليوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Overdue or due today" } }
+      }
+    },
+    "progress.scheduled.within_days" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نافذة %d أيام قادمة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Next %d-day window" } }
+      }
+    },
+    "progress.scheduled.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تستخدم الأعداد أحدث تاريخ مراجعة محفوظ لكل عنصر. نوافذ 1 و7 و30 يومًا مستقبلية وتراكمية ولا تشمل المستحق الآن؛ توجد %d عناصر بعد 30 يومًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Counts use each item's latest saved review date. The future 1-, 7-, and 30-day windows are cumulative and exclude items due now; %d items are later than 30 days." } }
+      }
+    },
+    "progress.continuity" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استمرارية الجلسات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session continuity" } }
+      }
+    },
+    "progress.delayed.days" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بعد %d يوم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d+ days" } }
+      }
+    },
+    "progress.delayed.completed_title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نتائج التذكّر المكتملة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed recall results" } }
+      }
+    },
+    "progress.delayed.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نتائج مكتملة فقط: متوسط التذكّر الذاتي في المحاولات اللاحقة التي يفصلها يوم تقويمي واحد أو 7 أو 30 يومًا على الأقل. لا تُحتسب المراجعة بمجرد جدولتها؛ تظهر المواعيد المستقبلية أعلاه." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed outcomes only: average self-assessed recall on later attempts at least 1, 7, or 30 calendar days apart. Scheduling a future review does not create an outcome; upcoming dates appear above." } }
+      }
+    },
+    "progress.delayed.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التذكّر المتأخر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delayed recall" } }
+      }
+    },
+    "progress.empty.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أكمل محاولة تذكّر وتصحيحًا وجدولةً لكي تظهر مؤشرات التعلّم. فتح التطبيق أو بدء جلسة فقط لا يغيّر التقدّم." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Complete a recall, correction, and scheduling handoff to create learning indicators. Opening the app or merely starting a session does not change progress." } }
+      }
+    },
+    "progress.empty.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد ممارسة مكتملة بعد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No completed practice yet" } }
+      }
+    },
+    "progress.high_confidence.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إجابات خاطئة بثقة مرتفعة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "High-confidence errors" } }
+      }
+    },
+    "progress.hints" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استخدام التلميحات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hint usage" } }
+      }
+    },
+    "progress.independent" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التذكّر المستقل الناجح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Successful independent recall" } }
+      }
+    },
+    "progress.latest" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الأحدث" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Latest" } }
+      }
+    },
+    "progress.latency" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الزمن نسبةً إلى المعتاد لكل عنصر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Item-relative response time" } }
+      }
+    },
+    "progress.latency.detail" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%d مقارنة صالحة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d eligible comparisons" } }
+      }
+    },
+    "progress.latency.relative" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "من الزمن السابق المعتاد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "of prior typical time" } }
+      }
+    },
+    "progress.loading" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جارٍ حساب مؤشرات التعلّم…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Calculating learning indicators…" } }
+      }
+    },
+    "progress.method.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعتمد الدرجات والدقة أدناه على اختيارك المحفوظ: غير صحيح أو جزئي أو صحيح؛ لا يقيّم التطبيق نص الإجابة دلاليًا بعد. هذه مؤشرات تعليمية محلية وليست تشخيصًا، وعرض الصفحة لا يكتب نتائج جديدة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scores and accuracy below use your saved Incorrect, Partial, or Correct self-assessment; the app does not yet judge answer text semantically. These are local educational indicators, and viewing this page writes no new results." } }
+      }
+    },
+    "progress.no" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No" } }
+      }
+    },
+    "progress.no_data" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا بيانات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No data" } }
+      }
+    },
+    "progress.overview.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نظرة عامة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Overview" } }
+      }
+    },
+    "progress.retry" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إعادة المحاولة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Try again" } }
+      }
+    },
+    "progress.sample_count" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "%d عينة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%d samples" } }
+      }
+    },
+    "progress.session.abandoned" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "منتهية مبكرًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ended early" } }
+      }
+    },
+    "progress.session.active" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نشطة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active" } }
+      }
+    },
+    "progress.session.completed" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مكتملة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed" } }
+      }
+    },
+    "progress.session.depth" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عمق الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session depth" } }
+      }
+    },
+    "progress.session.detail.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تفاصيل الجلسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session details" } }
+      }
+    },
+    "progress.session.ended" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "وقت الانتهاء" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ended" } }
+      }
+    },
+    "progress.session.items" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "العناصر المكتملة/المخططة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed/planned items" } }
+      }
+    },
+    "progress.session.paused" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "متوقفة مؤقتًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paused" } }
+      }
+    },
+    "progress.session.started" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "وقت البدء" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Started" } }
+      }
+    },
+    "progress.session.step" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الخطوة الأخيرة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Last step" } }
+      }
+    },
+    "progress.sessions.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سجل الجلسات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Session history" } }
+      }
+    },
+    "progress.transfer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أداء المحاولات المرتبطة بالتطبيق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Transfer-linked recall" } }
+      }
+    },
+    "progress.transfer.included" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تضمّنت مثال تطبيق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Included a transfer example" } }
+      }
+    },
+    "progress.unavailable.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذّر قراءة سجل التعلّم المشفّر. لم تُكتب أي مؤشرات جديدة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The encrypted learning history could not be read. No new indicators were written." } }
+      }
+    },
+    "progress.unavailable.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التقدّم غير متاح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Progress is unavailable" } }
+      }
+    },
+    "progress.weak.lapses" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سُجّلت محاولتان غير صحيحتين أو أكثر" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Two or more incorrect recalls were recorded" } }
+      }
+    },
+    "progress.weak.recent" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "متوسط آخر ثلاث محاولات أقل من 75٪" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The latest three-attempt average is below 75%" } }
+      }
+    },
+    "progress.weak.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مفاهيم تحتاج إلى ممارسة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Concepts needing practice" } }
+      }
+    },
+    "progress.yes" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نعم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Yes" } }
+      }
+    },
     "tab.library" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "المكتبة" } },

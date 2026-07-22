@@ -6,6 +6,16 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 10 — 2026-07-21
+
+- Replaced the Progress placeholder with a bilingual, read-only dashboard derived from encrypted local practice and session records.
+- Added cumulative 1/7/30-calendar-day delayed recall, successful independent recall, confidence calibration, hint use, item-relative response time, transfer-linked recall, and session continuity.
+- Combined due/next-1/7/30-day scheduling workload and completed 1/7/30-day recall outcomes in one Delayed Recall card, and surfaced the self-assessment basis beside the overview instead of only at the end of the page.
+- Renamed the app dashboard type and explicitly qualified native loading indicators so Session saves cannot render the full Progress destination in place of a spinner; progress calculation also remains restricted to the selected Progress destination.
+- Added drill-down for concepts needing practice, high-confidence errors, every practiced concept, individual attempt indicators, and completed/abandoned/active/paused session history.
+- Excluded drafts, skips, and events without persisted learning completion from performance indicators; verified that repeated Progress reloads do not increment the encrypted store's write generation.
+- Added fixed synthetic expected-result, scheduled-queue, destination-refresh-policy, DST/calendar-day, incomplete-record, encrypted read-only, localization, build, and focused UI coverage.
+
 ## Phase 09 — 2026-07-21
 
 - Added the explainable local `adaptive-v1` scheduler with a 1/3/7/14/30 calendar-day ladder and explicit effects from accuracy, confidence, hints, latency, lapses, and importance.

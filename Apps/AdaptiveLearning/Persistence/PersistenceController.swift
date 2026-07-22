@@ -43,6 +43,9 @@ final class PersistenceController: ObservableObject {
   @Published var preferredSessionDepth: TodaySessionDepth = .normal
   @Published var studyDayOverrides: [StudyDayOverride] = []
   @Published var todayNotice: TodayNotice?
+  @Published var progressAnalytics: ProgressAnalyticsSnapshot = .empty
+  @Published var isProgressLoading = false
+  @Published var progressLoadFailed = false
 
   private(set) var repository: SQLiteLearningRepository?
   private var protectedDirectoryURL: URL?
@@ -351,6 +354,9 @@ final class PersistenceController: ObservableObject {
     preferredSessionDepth = .normal
     studyDayOverrides = []
     todayNotice = nil
+    progressAnalytics = .empty
+    isProgressLoading = false
+    progressLoadFailed = false
     hasAttemptedSessionRecovery = false
   }
 
