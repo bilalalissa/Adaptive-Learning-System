@@ -209,6 +209,7 @@ final class SessionPersistenceTests: XCTestCase {
     )
     let inkSentinel = "PHASE11_ENCRYPTED_INK_SENTINEL"
     let previewSentinel = "PHASE11_ENCRYPTED_PREVIEW_SENTINEL"
+    let recognitionSentinel = "PHASE12_APPROVED_RECOGNITION_SENTINEL"
     let update = SessionInkDraftUpdate(
       sessionID: runtime.record.id,
       itemID: fixture.item.id,
@@ -217,7 +218,16 @@ final class SessionPersistenceTests: XCTestCase {
       previewData: Data(previewSentinel.utf8),
       isEmpty: false,
       language: .arabic,
-      retentionPolicy: .keepUntilUserDeletes
+      retentionPolicy: .keepUntilUserDeletes,
+      contentKind: .text,
+      recognitionCandidates: [
+        InkRecognitionCandidate(text: recognitionSentinel, confidence: 0.76)
+      ],
+      selectedText: recognitionSentinel,
+      recognitionConfidence: 0.76,
+      recognitionProvider: "test-local",
+      recognitionReviewStatus: .approved,
+      recognitionApprovedAt: date(4)
     )
     try runtime.applyInkDraft(update, at: date(4), resumeToken: token(4))
     let event = try XCTUnwrap(runtime.currentEvent)
@@ -228,6 +238,14 @@ final class SessionPersistenceTests: XCTestCase {
       practiceEventID: event.id,
       inkData: update.inkData,
       previewData: update.previewData,
+      recognitionCandidates: update.recognitionCandidates.map(\.text),
+      recognitionCandidateDetails: update.recognitionCandidates,
+      selectedText: update.selectedText,
+      recognitionConfidence: update.recognitionConfidence,
+      contentKind: update.contentKind,
+      recognitionProvider: update.recognitionProvider,
+      recognitionReviewStatus: update.recognitionReviewStatus,
+      recognitionApprovedAt: update.recognitionApprovedAt,
       languages: [.arabic],
       retentionPolicy: update.retentionPolicy,
       updatedAt: date(4)
@@ -256,6 +274,8 @@ final class SessionPersistenceTests: XCTestCase {
     XCTAssertEqual(recoveredEvents.first?.inkArtifactID, artifactID)
     XCTAssertEqual(recoveredArtifacts, [artifact])
     XCTAssertEqual(recoveredArtifacts.first?.practiceEventID, recoveredEvents.first?.id)
+    XCTAssertEqual(recoveredEvents.first?.approvedRecognitionText, recognitionSentinel)
+    XCTAssertEqual(recoveredEvents.first?.handwritingReviewStatus, .approved)
 
     try await reopened.saveSessionCheckpoint(
       runtime.record,
@@ -272,6 +292,11 @@ final class SessionPersistenceTests: XCTestCase {
       artifact.id,
       "Deleting retained strokes must preserve the historical fact that handwriting was used"
     )
+    XCTAssertEqual(
+      eventAfterArtifactDeletion?.approvedRecognitionText,
+      recognitionSentinel,
+      "Approved text remains part of the learning event when only the ink artifact is deleted"
+    )
 
     for file in try FileManager.default.contentsOfDirectory(
       at: store.directoryURL,
@@ -280,6 +305,7 @@ final class SessionPersistenceTests: XCTestCase {
       let bytes = try Data(contentsOf: file)
       XCTAssertNil(bytes.range(of: Data(inkSentinel.utf8)))
       XCTAssertNil(bytes.range(of: Data(previewSentinel.utf8)))
+      XCTAssertNil(bytes.range(of: Data(recognitionSentinel.utf8)))
     }
   }
 

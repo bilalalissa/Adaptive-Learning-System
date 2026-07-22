@@ -6,6 +6,17 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 12 — 2026-07-21
+
+- Added a replaceable, local-first handwriting recognizer using Apple Vision with a permanent manual self-assessment fallback and no network provider.
+- Added English, Arabic, and mixed-language recognition routing, bounded candidate/confidence presentation, editable recognized text, and explicit learner approval before assessment.
+- Added text, equation, drawing, and not-sure classification; drawings and equations remain native ink rather than being silently flattened into unreliable text.
+- Enforced the attempt-before-reveal boundary in the session state machine so handwriting cannot reach confidence or reference-answer feedback until recognized text is approved or manual fallback is explicitly selected.
+- Persisted recognition candidates, confidence, provider, classification, approval state, and approved text inside the existing authenticated encrypted records with backward-compatible decoding and atomic ink/session recovery.
+- Improved transparent and shallow PencilKit preview recognition by compositing onto white, padding and scaling within a bounded canvas, and retrying with a local high-contrast image.
+- Added **Auto Detect** to content, answer, and feedback language preferences while keeping interface language explicit; detection and text direction remain local and existing English/Arabic preferences require no migration.
+- Added recognition, approval-gate, encryption, legacy-decoding, language-direction, Auto Detect, and real Vision preprocessing coverage; built, installed, launched, and received explicit developer approval on MPad.
+
 ## Phase 11 — 2026-07-21
 
 - Added a bilingual PencilKit recall mode with pen, vector eraser, lasso, undo/redo, confirmed clear, keyboard fallback, and independent answer-language direction.

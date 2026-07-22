@@ -9,7 +9,7 @@ final class SemanticIconTests: XCTestCase {
       SemanticIcon.allCases.map(\.rawValue),
       [
         "today", "session", "library", "progress", "settings",
-        "lock", "handwriting", "importAction", "exportAction"
+        "lock", "handwriting", "importAction", "exportAction",
       ]
     )
     XCTAssertEqual(Set(SemanticIcon.allCases.map(\.systemName)).count, SemanticIcon.allCases.count)

@@ -62,6 +62,14 @@ The approved Phase 10 implementation derives progress entirely on device from au
 
 Phase 11 keeps PencilKit's native drawing representation and its rendered preview inside an authenticated encrypted `InkArtifact`. New records carry a deterministic artifact identifier plus explicit session, item, and practice-event linkage. The repository validates those relationships, explicit ink/preview byte limits, and atomically writes the artifact, practice event, session record, review state, and resumable checkpoint; invalid cross-session, cross-attempt, or oversized payloads fail closed before a partial write. Preview rendering also has a bounded maximum dimension. Clearing and deletion target one resolved artifact identifier, while retention-based deletion leaves no strokes or preview. Recognition candidates remain empty, no OCR or semantic assessment executes, no network request occurs, and no ink or preview is written to logs or public fixtures.
 
+## Approved Phase 12 recognition boundary
+
+Phase 12 adds a replaceable recognizer whose production provider uses Apple Vision entirely on device and whose permanent fallback is explicit manual self-assessment. Transparent PencilKit previews are composited, padded, scaled within a 2048-pixel bound, and optionally contrast-adjusted in memory. The recognizer makes no network request and writes no ink, preview, candidate, or approved text to logs or telemetry.
+
+Recognition candidates, bounded text, confidence, provider identifier, classification, review status, and approval time remain inside the existing authenticated encrypted `InkArtifact` payload. Approved text and the review decision are copied to the linked encrypted practice event so deleting only the retained strokes does not falsify history. Stroke edits invalidate candidates. Final approval or manual fallback, the ink artifact, event, review state, session transition, and resumable checkpoint use the existing atomic transaction. Recovery and domain validation fail closed if an approved response lacks non-empty text, text classification, or exact ink/event linkage. Equations and drawings cannot be approved as recognized text. Provider confidence is never treated as semantic correctness.
+
+Content, answer, and feedback preferences may use local Auto Detect while interface language remains explicit. Existing `en` and `ar` payloads remain backward-compatible; no destructive migration or plaintext language table is introduced. Detection performs no translation, content mutation, upload, or telemetry.
+
 ## Development Renewal Bridge
 
 The renewal bridge must:

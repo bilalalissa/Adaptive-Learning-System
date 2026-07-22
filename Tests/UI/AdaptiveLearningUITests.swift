@@ -77,6 +77,25 @@ final class AdaptiveLearningUITests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
   }
 
+  func testAllLearningLanguagePickersOfferAutoDetect() {
+    let app = launchResetApp()
+    let settingsTab = tabButton(in: app, label: "Settings")
+    XCTAssertTrue(settingsTab.waitForExistence(timeout: 10))
+    settingsTab.tap()
+
+    for identifier in [
+      "settings.contentLanguage",
+      "settings.answerLanguage",
+      "settings.feedbackLanguage",
+    ] {
+      let picker = app.buttons[identifier].firstMatch
+      XCTAssertTrue(picker.waitForExistence(timeout: 5))
+      picker.tap()
+      element(in: app, label: "Auto Detect").tap()
+      XCTAssertEqual(picker.value as? String, "Auto Detect")
+    }
+  }
+
   func testAuthenticationFailureAndCancellationDoNotExposeContent() {
     for argument in [
       "--ui-testing-authentication-fails",
@@ -577,7 +596,7 @@ final class AdaptiveLearningUITests: XCTestCase {
     )
   }
 
-  func testPhaseElevenHandwritingDraftRecoversAndSubmitsWithoutOCR() {
+  func testPhaseTwelveHandwritingDraftRecoversAndRequiresExplicitManualFallback() {
     let app = launchResetApp()
     tabButton(in: app, label: "Library").tap()
     importSyntheticPack("english", in: app)
@@ -600,7 +619,7 @@ final class AdaptiveLearningUITests: XCTestCase {
     let end = canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.65))
     start.press(forDuration: 0.1, thenDragTo: end)
 
-    let submit = app.buttons["session.handwriting.submit"]
+    let submit = app.buttons["session.handwriting.manualFallback"]
     expectation(
       for: NSPredicate(format: "isEnabled == true"),
       evaluatedWith: submit
@@ -633,7 +652,12 @@ final class AdaptiveLearningUITests: XCTestCase {
     tabButton(in: app, label: "Session").tap()
     XCTAssertTrue(canvas.waitForExistence(timeout: 5))
     XCTAssertTrue(submit.isEnabled)
+    XCTAssertFalse(
+      identifiedElement(in: app, identifier: "session.step.confidence").exists,
+      "Restored ink must remain in review until the learner approves text or chooses fallback"
+    )
 
+    scrollToElement(submit, in: app)
     submit.tap()
     XCTAssertTrue(
       identifiedElement(in: app, identifier: "session.step.confidence")

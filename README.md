@@ -6,7 +6,7 @@ Adaptive Learning System is a local-first, native iPadOS learning coach designed
 
 ## Current implementation status
 
-Phases 00 through 09 are approved and published. Phase 09 adds an explainable local scheduler using the 1/3/7/14/30-day ladder, an energy- and time-bounded daily plan, due/fragile/transfer/new priorities, persistent new/review limits, and bilingual reasons for every selected item and review date. Only genuinely completed study or review work consumes today's plan capacity; merely starting or abandoning a session does not.
+Phases 00 through 12 are approved and published. Phase 12 adds local-first English/Arabic handwriting recognition, editable candidate review, an explicit approval gate before assessment, safe drawing/equation handling, and permanent manual fallback. Content, answer, and feedback language preferences also support local **Auto Detect** without changing the separate interface language or mutating imported content.
 
 ## Core principles
 

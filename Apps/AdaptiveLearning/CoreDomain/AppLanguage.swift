@@ -46,3 +46,39 @@ enum AppLanguage: String, CaseIterable, Codable, Identifiable, Sendable {
     return fallback
   }
 }
+
+enum LearningLanguagePreference: String, CaseIterable, Codable, Identifiable, Sendable {
+  case automatic = "auto"
+  case english = "en"
+  case arabic = "ar"
+
+  var id: Self { self }
+
+  var explicitLanguage: AppLanguage? {
+    switch self {
+    case .automatic: nil
+    case .english: .english
+    case .arabic: .arabic
+    }
+  }
+
+  var recognitionLanguages: [AppLanguage] {
+    explicitLanguage.map { [$0] } ?? AppLanguage.allCases
+  }
+
+  func displayName(uiLanguage: AppLanguage) -> String {
+    switch self {
+    case .automatic: L10n.string(.languageAutomatic, language: uiLanguage)
+    case .english: AppLanguage.english.displayName(uiLanguage: uiLanguage)
+    case .arabic: AppLanguage.arabic.displayName(uiLanguage: uiLanguage)
+    }
+  }
+
+  func resolvedLanguage(
+    for text: String,
+    fallback: AppLanguage = .english
+  ) -> AppLanguage {
+    explicitLanguage
+      ?? AppLanguage.inferredContentLanguage(for: text, fallback: fallback)
+  }
+}

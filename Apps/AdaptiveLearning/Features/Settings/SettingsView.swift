@@ -11,7 +11,7 @@ struct SettingsView: View {
     NavigationStack {
       Form {
         Section {
-          languagePicker(
+          interfaceLanguagePicker(
             title: .uiLanguage,
             selection: $languageSettings.uiLocale,
             identifier: "settings.uiLocale"
@@ -23,17 +23,17 @@ struct SettingsView: View {
         }
 
         Section {
-          languagePicker(
+          learningLanguagePicker(
             title: .contentLanguage,
             selection: $languageSettings.contentLanguage,
             identifier: "settings.contentLanguage"
           )
-          languagePicker(
+          learningLanguagePicker(
             title: .answerLanguage,
             selection: $languageSettings.answerLanguage,
             identifier: "settings.answerLanguage"
           )
-          languagePicker(
+          learningLanguagePicker(
             title: .feedbackLanguage,
             selection: $languageSettings.feedbackLanguage,
             identifier: "settings.feedbackLanguage"
@@ -359,7 +359,7 @@ struct SettingsView: View {
     }
   }
 
-  private func languagePicker(
+  private func interfaceLanguagePicker(
     title: LocalizedCopy,
     selection: Binding<AppLanguage>,
     identifier: String
@@ -374,6 +374,29 @@ struct SettingsView: View {
       }
     }
     .accessibilityIdentifier(identifier)
+    .accessibilityValue(
+      selection.wrappedValue.displayName(uiLanguage: languageSettings.uiLocale)
+    )
+  }
+
+  private func learningLanguagePicker(
+    title: LocalizedCopy,
+    selection: Binding<LearningLanguagePreference>,
+    identifier: String
+  ) -> some View {
+    Picker(
+      L10n.string(title, language: languageSettings.uiLocale),
+      selection: selection
+    ) {
+      ForEach(LearningLanguagePreference.allCases) { preference in
+        Text(preference.displayName(uiLanguage: languageSettings.uiLocale))
+          .tag(preference)
+      }
+    }
+    .accessibilityIdentifier(identifier)
+    .accessibilityValue(
+      selection.wrappedValue.displayName(uiLanguage: languageSettings.uiLocale)
+    )
   }
 
   private func persistenceFailureText(

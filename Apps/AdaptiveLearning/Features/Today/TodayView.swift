@@ -249,10 +249,7 @@ struct TodayView: View {
           VStack(alignment: .leading, spacing: 3) {
             DirectionalText(
               text: item.prompt,
-              language: AppLanguage.inferredContentLanguage(
-                for: item.prompt,
-                fallback: languageSettings.contentLanguage
-              ),
+              language: languageSettings.resolvedContentLanguage(for: item.prompt),
               identifier: "today.plan.prompt.\(item.itemID.uuidString)"
             )
             .lineLimit(2)
