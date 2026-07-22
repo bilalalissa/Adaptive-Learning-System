@@ -6,7 +6,7 @@ Adaptive Learning System is a local-first, native iPadOS learning coach designed
 
 ## Current implementation status
 
-Phases 00 through 12 are approved and published. Phase 12 adds local-first English/Arabic handwriting recognition, editable candidate review, an explicit approval gate before assessment, safe drawing/equation handling, and permanent manual fallback. Content, answer, and feedback language preferences also support local **Auto Detect** without changing the separate interface language or mutating imported content.
+Phases 00 through 13 are approved and published. Phase 13 adds optional local-first semantic assessment after a committed recall attempt and confidence: bounded English/Arabic rubric matching, structured feedback, three graded hints, and transparent learner override. The shipped build has no cloud provider or assessment network request, and permanent manual self-assessment remains available.
 
 ## Core principles
 

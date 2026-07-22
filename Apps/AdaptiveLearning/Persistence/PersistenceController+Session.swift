@@ -81,6 +81,7 @@ extension PersistenceController {
     sessionDraftSaveTask?.cancel()
     sessionDraftSaveTask = nil
     sessionNotice = nil
+    semanticAssessmentFailure = nil
     defer { isSessionWorking = false }
 
     do {
@@ -185,6 +186,12 @@ extension PersistenceController {
     }
     isSessionWorking = true
     sessionNotice = nil
+    if action != .requestSemanticHint(1)
+      && action != .requestSemanticHint(2)
+      && action != .requestSemanticHint(3)
+    {
+      semanticAssessmentFailure = nil
+    }
     defer { isSessionWorking = false }
 
     do {

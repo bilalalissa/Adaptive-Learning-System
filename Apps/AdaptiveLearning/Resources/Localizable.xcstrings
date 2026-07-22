@@ -463,6 +463,54 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Review limit" } }
       }
     },
+    "settings.ai.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سياسة التقييم الذكي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Smart assessment policy" } }
+      }
+    },
+    "settings.ai.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يعمل المقيّم الحالي على الجهاز. لا يوجد مزود سحابي أو مفتاح API في هذا الإصدار، ولا يُرسل أي محتوى دون موافقة منفصلة لكل تقييم." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The current assessor runs on device. This build has no cloud provider or API key, and no content can be sent without separate consent for each assessment." } }
+      }
+    },
+    "settings.ai.cloud_policy" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "استخدام السحابة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cloud use" } }
+      }
+    },
+    "settings.ai.cloud.local_only" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "محلي فقط" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Local only" } }
+      }
+    },
+    "settings.ai.cloud.ask_every_time" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اسأل قبل كل استخدام سحابي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Ask before every cloud use" } }
+      }
+    },
+    "settings.ai.sensitive_policy" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المحتوى الحساس" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sensitive content" } }
+      }
+    },
+    "settings.ai.sensitive.always_local" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أبقِه محليًا دائمًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Always keep local" } }
+      }
+    },
+    "settings.ai.sensitive.ask_every_time" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اطلب موافقة منفصلة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Require separate consent" } }
+      }
+    },
     "sample.content.arabic" : {
       "comment" : "Synthetic Arabic learning content that must remain Arabic when the UI language changes.",
       "localizations" : {
@@ -1463,14 +1511,146 @@
     },
     "session.feedback.manual.message" : {
       "localizations" : {
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا تقيّم هذه الخطوة إجابتك تلقائيًا. قارنها بالإجابة المرجعية، ثم سجّل تقييمك الذاتي." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "This step does not grade your answer automatically. Compare it with the reference, then record your own assessment." } }
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يمكنك تجاهل اقتراح المقيّم أو استخدام المسار اليدوي بالكامل. قارن الإجابة المرجعية ثم سجّل حكمك النهائي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "You can ignore the assessor suggestion or use the fully manual path. Compare the reference, then record your final judgment." } }
       }
     },
     "session.feedback.manual.title" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "مقارنة يدوية" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Manual comparison" } }
+      }
+    },
+    "session.semantic.disclosure.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تقييم دلالي اختياري" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Optional semantic assessment" } }
+      }
+    },
+    "session.semantic.disclosure.message" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يعمل هذا المقيّم على الجهاز بعد حفظ محاولتك وثقتك. لا يرسل إجابتك إلى شبكة، ويبقى الحكم النهائي لك." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This assessor runs on device after your attempt and confidence are saved. It does not send your answer to a network, and the final judgment remains yours." } }
+      }
+    },
+    "session.semantic.assess" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قيّم المعنى على الجهاز" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Assess meaning on device" } }
+      }
+    },
+    "session.semantic.assessing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جارٍ تقييم المعنى…" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Assessing meaning…" } }
+      }
+    },
+    "session.semantic.unavailable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا يتوفر نص معتمد للتقييم. استخدم التقييم الذاتي الدائم أدناه." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No approved response text is available. Use the permanent self-assessment path below." } }
+      }
+    },
+    "session.semantic.offline" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المزود غير متصل. لم تتغير محاولتك؛ استخدم التقييم الذاتي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The provider is offline. Your attempt is unchanged; use self-assessment." } }
+      }
+    },
+    "session.semantic.timeout" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "انتهت مهلة التقييم. لم تتغير محاولتك؛ استخدم التقييم الذاتي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Assessment timed out. Your attempt is unchanged; use self-assessment." } }
+      }
+    },
+    "session.semantic.invalid" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "رُفضت نتيجة غير موثوقة من المزود. استخدم التقييم الذاتي." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "An unreliable provider result was rejected. Use self-assessment." } }
+      }
+    },
+    "session.semantic.consent" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يتطلب المزود السحابي موافقة منفصلة تعرض البيانات والغرض والاحتفاظ. لم يُرسل شيء." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A cloud provider requires separate consent showing the data, purpose, and retention. Nothing was sent." } }
+      }
+    },
+    "session.semantic.score" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مطابقة المعنى: %lld٪" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Meaning match: %lld%%" } }
+      }
+    },
+    "session.semantic.provider_confidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ثقة المزود %lld٪" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Provider confidence %lld%%" } }
+      }
+    },
+    "session.semantic.matched" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نقاط مطابقة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Matched points" } }
+      }
+    },
+    "session.semantic.missing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نقاط ناقصة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Missing points" } }
+      }
+    },
+    "session.semantic.misconceptions" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مفاهيم خاطئة محتملة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Possible misconceptions" } }
+      }
+    },
+    "session.semantic.unsupported" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ادعاءات غير مدعومة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unsupported claims" } }
+      }
+    },
+    "session.semantic.evidence" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الدليل" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Evidence" } }
+      }
+    },
+    "session.semantic.hint.1" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التلميح 1: ما طابقته" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hint 1: what matched" } }
+      }
+    },
+    "session.semantic.hint.2" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التلميح 2: ما يحتاج تحسينًا" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hint 2: what needs work" } }
+      }
+    },
+    "session.semantic.hint.3" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "التلميح 3: التصحيح والدليل" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Hint 3: correction and evidence" } }
+      }
+    },
+    "session.semantic.correction" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تصحيح مقترح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Suggested correction" } }
+      }
+    },
+    "session.semantic.override_notice" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تم حفظ حكمك كتجاوز صريح لاقتراح المقيّم." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your judgment was saved as an explicit override of the assessor suggestion." } }
+      }
+    },
+    "session.semantic.suggested" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اقتراح المقيّم: %1$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Assessor suggestion: %1$@" } }
       }
     },
     "session.feedback.self_assessment" : {

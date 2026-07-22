@@ -673,6 +673,63 @@ final class AdaptiveLearningUITests: XCTestCase {
     )
   }
 
+  func testPhaseThirteenSemanticAssessmentHintsAndOverrideRemainLearnerControlled() {
+    let app = launchResetApp()
+    let libraryTab = tabButton(in: app, label: "Library")
+    XCTAssertTrue(libraryTab.waitForExistence(timeout: 10))
+    libraryTab.tap()
+    importSyntheticPack("english", in: app)
+    tabButton(in: app, label: "Session").tap()
+
+    app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'session.start.'"))
+      .firstMatch.tap()
+    app.buttons["session.begin"].tap()
+    app.buttons["session.activation.continue"].tap()
+    app.buttons["session.learning.continue"].tap()
+
+    let editor = app.textViews["session.answer.editor"]
+    XCTAssertTrue(editor.waitForExistence(timeout: 5))
+    editor.tap()
+    editor.typeText("Bringing knowledge back from memory before checking the solution.")
+    app.buttons["session.answer.submit"].tap()
+    app.buttons["session.confidence.75"].tap()
+
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.semantic.disclosure")
+        .waitForExistence(timeout: 5)
+    )
+    let assess = app.buttons["session.semantic.assess"]
+    scrollToElement(assess, in: app)
+    XCTAssertTrue(assess.waitForExistence(timeout: 5))
+    assess.tap()
+
+    let result = identifiedElement(in: app, identifier: "session.semantic.result")
+    scrollToElement(result, in: app)
+    XCTAssertTrue(result.waitForExistence(timeout: 5))
+    XCTAssertTrue(identifiedElement(in: app, identifier: "session.semantic.feedback").exists)
+
+    for level in 1...3 {
+      let hint = app.buttons["session.semantic.hint.\(level)"]
+      scrollToElement(hint, in: app)
+      XCTAssertTrue(hint.waitForExistence(timeout: 5))
+      hint.tap()
+    }
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.semantic.correction")
+        .waitForExistence(timeout: 5)
+    )
+    XCTAssertTrue(identifiedElement(in: app, identifier: "session.semantic.evidence").exists)
+
+    let override = app.buttons["session.assessment.incorrect"]
+    scrollToElement(override, in: app)
+    XCTAssertTrue(override.waitForExistence(timeout: 5))
+    override.tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.semantic.override")
+        .waitForExistence(timeout: 5)
+    )
+  }
+
   private func launchResetApp() -> XCUIApplication {
     launchSecureApp(
       arguments: [

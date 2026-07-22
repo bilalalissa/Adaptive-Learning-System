@@ -6,6 +6,16 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 13 — 2026-07-22
+
+- Added a replaceable local-first semantic-assessment protocol and deterministic on-device English/Arabic rubric matcher, with permanent manual self-assessment and no production cloud provider, endpoint, credential, or network request.
+- Added bounded structured results containing an advisory score, matched and missing points, misconceptions, unsupported claims, feedback, correction, permitted evidence references, and provider confidence.
+- Preserved attempt-before-assistance: assessment is unavailable until a non-empty recall attempt and pre-feedback confidence are committed, and the learner's final incorrect, partial, or correct rating remains authoritative.
+- Added three sequential graded hints, transparent learner/provider disagreement recording, timeout and malformed-result rejection, and fail-closed cloud/sensitive-content policies for any future provider.
+- Persisted results, hint level, learner override, and privacy policies atomically inside the existing authenticated encrypted payloads, with backward-compatible Phase 12 decoding and content-free audit metadata.
+- Added English/Arabic meaning, paraphrase, partial-answer, misconception, unsupported-claim, evidence, offline, timeout, consent, hint, override, compatibility, encrypted-persistence, and focused UI coverage.
+- Built, signed, installed, launched, and received explicit developer acceptance and publication approval on MPad.
+
 ## Phase 12 — 2026-07-21
 
 - Added a replaceable, local-first handwriting recognizer using Apple Vision with a permanent manual self-assessment fallback and no network provider.

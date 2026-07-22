@@ -67,7 +67,13 @@ struct SessionView: View {
               persistenceController.sessionInkArtifactsByItemID[$0.id]
             },
             isWorking: persistenceController.isSessionWorking,
+            isSemanticAssessmentWorking: persistenceController.isSemanticAssessmentWorking,
+            semanticAssessmentFailure: persistenceController.semanticAssessmentFailure,
             perform: perform,
+            assessSemantic: {
+              assessSemantic(runtime: runtime)
+            },
+            dismissSemanticFailure: persistenceController.dismissSemanticAssessmentFailure,
             queueDraft: persistenceController.queueSessionDraft,
             queueInkDraft: persistenceController.queueSessionInkDraft,
             submitInk: { update in
@@ -168,6 +174,28 @@ struct SessionView: View {
       await persistenceController.performSessionAction(action)
     }
   }
+
+  private func assessSemantic(runtime: SessionRuntimeState) {
+    let response =
+      runtime.currentEvent?.answerText
+      ?? runtime.currentEvent?.approvedRecognitionText
+      ?? ""
+    let content = runtime.currentItem?.prompt ?? runtime.context.learningGoal
+    let answerLanguage = languageSettings.resolvedAnswerLanguage(
+      for: response,
+      contentText: content
+    )
+    let feedbackLanguage = languageSettings.resolvedFeedbackLanguage(
+      answerText: response,
+      contentText: content
+    )
+    Task {
+      await persistenceController.assessCurrentResponse(
+        answerLanguage: answerLanguage,
+        feedbackLanguage: feedbackLanguage
+      )
+    }
+  }
 }
 
 private struct SessionChooserView: View {
@@ -244,7 +272,11 @@ private struct SessionActiveView: View {
   let runtime: SessionRuntimeState
   let inkArtifact: InkArtifact?
   let isWorking: Bool
+  let isSemanticAssessmentWorking: Bool
+  let semanticAssessmentFailure: SemanticAssessmentError?
   let perform: (SessionAction) -> Void
+  let assessSemantic: () -> Void
+  let dismissSemanticFailure: () -> Void
   let queueDraft: (SessionDraftUpdate) -> Void
   let queueInkDraft: (SessionInkDraftUpdate) -> Void
   let submitInk: (SessionInkDraftUpdate) -> Void
@@ -265,7 +297,11 @@ private struct SessionActiveView: View {
     runtime: SessionRuntimeState,
     inkArtifact: InkArtifact?,
     isWorking: Bool,
+    isSemanticAssessmentWorking: Bool,
+    semanticAssessmentFailure: SemanticAssessmentError?,
     perform: @escaping (SessionAction) -> Void,
+    assessSemantic: @escaping () -> Void,
+    dismissSemanticFailure: @escaping () -> Void,
     queueDraft: @escaping (SessionDraftUpdate) -> Void,
     queueInkDraft: @escaping (SessionInkDraftUpdate) -> Void,
     submitInk: @escaping (SessionInkDraftUpdate) -> Void,
@@ -274,7 +310,11 @@ private struct SessionActiveView: View {
     self.runtime = runtime
     self.inkArtifact = inkArtifact
     self.isWorking = isWorking
+    self.isSemanticAssessmentWorking = isSemanticAssessmentWorking
+    self.semanticAssessmentFailure = semanticAssessmentFailure
     self.perform = perform
+    self.assessSemantic = assessSemantic
+    self.dismissSemanticFailure = dismissSemanticFailure
     self.queueDraft = queueDraft
     self.queueInkDraft = queueInkDraft
     self.submitInk = submitInk
@@ -758,12 +798,12 @@ private struct SessionActiveView: View {
     VStack(alignment: .leading, spacing: 16) {
       VStack(alignment: .leading, spacing: 8) {
         Label(
-          L10n.string(.sessionManualComparisonTitle, language: languageSettings.uiLocale),
-          systemImage: "person.fill.checkmark"
+          L10n.string(.sessionSemanticDisclosureTitle, language: languageSettings.uiLocale),
+          systemImage: "brain.head.profile"
         )
         .font(.headline)
         Text(
-          L10n.string(.sessionManualComparisonMessage, language: languageSettings.uiLocale)
+          L10n.string(.sessionSemanticDisclosureMessage, language: languageSettings.uiLocale)
         )
         .font(.footnote)
         .foregroundStyle(.secondary)
@@ -772,9 +812,69 @@ private struct SessionActiveView: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
       .accessibilityElement(children: .combine)
-      .accessibilityIdentifier("session.feedback.manualDisclosure")
+      .accessibilityIdentifier("session.semantic.disclosure")
 
       responseComparison
+
+      if let assessment = runtime.currentEvent?.semanticAssessment {
+        semanticAssessmentCard(assessment)
+      } else {
+        Button {
+          dismissSemanticFailure()
+          assessSemantic()
+        } label: {
+          if isSemanticAssessmentWorking {
+            HStack {
+              SwiftUI.ProgressView()
+              Text(
+                L10n.string(.sessionSemanticAssessing, language: languageSettings.uiLocale)
+              )
+            }
+            .frame(maxWidth: .infinity)
+          } else {
+            Label(
+              L10n.string(.sessionSemanticAssess, language: languageSettings.uiLocale),
+              systemImage: "sparkles"
+            )
+            .frame(maxWidth: .infinity)
+          }
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .disabled(isWorking || isSemanticAssessmentWorking || semanticResponseUnavailable)
+        .accessibilityIdentifier("session.semantic.assess")
+
+        if semanticResponseUnavailable {
+          Text(L10n.string(.sessionSemanticUnavailable, language: languageSettings.uiLocale))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("session.semantic.responseUnavailable")
+        }
+      }
+
+      if let semanticAssessmentFailure {
+        Label(
+          semanticFailureText(semanticAssessmentFailure),
+          systemImage: "exclamationmark.triangle"
+        )
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("session.semantic.failure")
+      }
+
+      VStack(alignment: .leading, spacing: 6) {
+        Label(
+          L10n.string(.sessionManualComparisonTitle, language: languageSettings.uiLocale),
+          systemImage: "person.fill.checkmark"
+        )
+        .font(.headline)
+        Text(L10n.string(.sessionManualComparisonMessage, language: languageSettings.uiLocale))
+          .font(.footnote)
+          .foregroundStyle(.secondary)
+      }
+      .accessibilityElement(children: .combine)
+      .accessibilityIdentifier("session.feedback.manualDisclosure")
+
       Text(L10n.string(.sessionSelfAssessmentPrompt, language: languageSettings.uiLocale))
         .font(.headline)
       HStack(spacing: 12) {
@@ -785,9 +885,156 @@ private struct SessionActiveView: View {
     }
   }
 
+  private var semanticResponseUnavailable: Bool {
+    guard let event = runtime.currentEvent else { return true }
+    if let answer = event.answerText,
+      !answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    {
+      return false
+    }
+    if let recognized = event.approvedRecognitionText,
+      !recognized.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    {
+      return false
+    }
+    return true
+  }
+
+  private func semanticAssessmentCard(_ assessment: SemanticAssessmentResult) -> some View {
+    let hintLevel = runtime.currentEvent?.semanticHintLevelUsed ?? 0
+    return VStack(alignment: .leading, spacing: 14) {
+      HStack {
+        Label(
+          String(
+            format: L10n.string(.sessionSemanticScore, language: languageSettings.uiLocale),
+            Int((assessment.score * 100).rounded())
+          ),
+          systemImage: "checkmark.seal"
+        )
+        .font(.headline)
+        Spacer()
+        Text(
+          String(
+            format: L10n.string(
+              .sessionSemanticProviderConfidence,
+              language: languageSettings.uiLocale
+            ),
+            Int((assessment.confidence * 100).rounded())
+          )
+        )
+        .font(.caption)
+        .foregroundStyle(.secondary)
+      }
+
+      DirectionalText(
+        text: assessment.feedback,
+        language: feedbackLanguage(assessment.feedback),
+        identifier: "session.semantic.feedback"
+      )
+
+      Text(
+        String(
+          format: L10n.string(.sessionSemanticSuggested, language: languageSettings.uiLocale),
+          assessmentLabel(assessment.suggestedAssessment)
+        )
+      )
+      .font(.subheadline.weight(.semibold))
+
+      if hintLevel >= 1 {
+        semanticList(
+          title: .sessionSemanticMatched,
+          values: assessment.matchedPoints,
+          identifier: "session.semantic.matched"
+        )
+      }
+      if hintLevel >= 2 {
+        semanticList(
+          title: .sessionSemanticMissing,
+          values: assessment.missingPoints,
+          identifier: "session.semantic.missing"
+        )
+        semanticList(
+          title: .sessionSemanticMisconceptions,
+          values: assessment.misconceptions,
+          identifier: "session.semantic.misconceptions"
+        )
+        semanticList(
+          title: .sessionSemanticUnsupported,
+          values: assessment.unsupportedClaims,
+          identifier: "session.semantic.unsupported"
+        )
+      }
+      if hintLevel >= 3 {
+        Text(L10n.string(.sessionSemanticCorrection, language: languageSettings.uiLocale))
+          .font(.headline)
+        DirectionalText(
+          text: assessment.correction,
+          language: contentLanguage(assessment.correction),
+          identifier: "session.semantic.correction"
+        )
+        semanticList(
+          title: .sessionSemanticEvidence,
+          values: assessment.evidence.map { "\($0.id): \($0.rationale)" },
+          identifier: "session.semantic.evidence"
+        )
+      }
+
+      if hintLevel < 3 {
+        Button {
+          perform(.requestSemanticHint(hintLevel + 1))
+        } label: {
+          Label(semanticHintLabel(hintLevel + 1), systemImage: "lightbulb")
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.bordered)
+        .disabled(isWorking)
+        .accessibilityIdentifier("session.semantic.hint.\(hintLevel + 1)")
+      }
+    }
+    .padding(16)
+    .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 14))
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("session.semantic.result")
+  }
+
+  @ViewBuilder
+  private func semanticList(
+    title: LocalizedCopy,
+    values: [String],
+    identifier: String
+  ) -> some View {
+    if !values.isEmpty {
+      VStack(alignment: .leading, spacing: 6) {
+        Text(L10n.string(title, language: languageSettings.uiLocale))
+          .font(.headline)
+        ForEach(Array(values.enumerated()), id: \.offset) { index, value in
+          HStack(alignment: .firstTextBaseline) {
+            Image(systemName: "circle.fill")
+              .font(.system(size: 5))
+            DirectionalText(
+              text: value,
+              language: feedbackLanguage(value),
+              identifier: "\(identifier).\(index)"
+            )
+          }
+        }
+      }
+      .accessibilityIdentifier(identifier)
+    }
+  }
+
   private var correctionStep: some View {
     VStack(alignment: .leading, spacing: 16) {
       responseComparison
+      if runtime.currentEvent?.semanticAssessmentOverride != nil {
+        Label(
+          L10n.string(.sessionSemanticOverrideNotice, language: languageSettings.uiLocale),
+          systemImage: "person.crop.circle.badge.checkmark"
+        )
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier("session.semantic.override")
+      }
       Text(L10n.string(.sessionCorrectionPrompt, language: languageSettings.uiLocale))
         .font(.headline)
       SessionTextEditor(
@@ -992,6 +1239,52 @@ private struct SessionActiveView: View {
       for: text,
       contentText: runtime.currentItem?.prompt ?? runtime.context.learningGoal
     )
+  }
+
+  private func feedbackLanguage(_ text: String) -> AppLanguage {
+    languageSettings.resolvedFeedbackLanguage(
+      answerText: text,
+      contentText: runtime.currentItem?.prompt ?? runtime.context.learningGoal
+    )
+  }
+
+  private func assessmentLabel(_ assessment: SessionSelfAssessment) -> String {
+    let key: LocalizedCopy
+    switch assessment {
+    case .incorrect: key = .sessionAssessmentIncorrect
+    case .partial: key = .sessionAssessmentPartial
+    case .correct: key = .sessionAssessmentCorrect
+    }
+    return L10n.string(key, language: languageSettings.uiLocale)
+  }
+
+  private func semanticHintLabel(_ level: Int) -> String {
+    let key: LocalizedCopy
+    switch level {
+    case 1: key = .sessionSemanticHintOne
+    case 2: key = .sessionSemanticHintTwo
+    default: key = .sessionSemanticHintThree
+    }
+    return L10n.string(key, language: languageSettings.uiLocale)
+  }
+
+  private func semanticFailureText(_ failure: SemanticAssessmentError) -> String {
+    let key: LocalizedCopy
+    switch failure {
+    case .responseUnavailable:
+      key = .sessionSemanticUnavailable
+    case .providerOffline:
+      key = .sessionSemanticOffline
+    case .providerTimedOut:
+      key = .sessionSemanticTimeout
+    case .invalidProviderResult:
+      key = .sessionSemanticInvalid
+    case .cloudConsentRequired:
+      key = .sessionSemanticConsent
+    case .providerFailure:
+      key = .sessionSemanticUnavailable
+    }
+    return L10n.string(key, language: languageSettings.uiLocale)
   }
 
   private func saveDraft(_ field: SessionDraftUpdate.Field, text: String) {

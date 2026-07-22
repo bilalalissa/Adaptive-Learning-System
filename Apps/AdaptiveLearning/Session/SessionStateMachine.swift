@@ -73,6 +73,9 @@ enum SessionEngineError: Error, Equatable, Sendable {
   case attemptRequired
   case handwritingReviewRequired
   case answerRevealBlocked
+  case semanticAssessmentRequired
+  case invalidSemanticAssessment
+  case invalidHintLevel
   case selfAssessmentRequired
   case correctionRequired
   case transferRequired
@@ -87,6 +90,8 @@ enum SessionAction: Equatable, Sendable {
   case submitAnswer(String)
   case submitHandwriting(UUID)
   case submitConfidence(Int)
+  case submitSemanticAssessment(SemanticAssessmentRecord)
+  case requestSemanticHint(Int)
   case submitSelfAssessment(SessionSelfAssessment)
   case submitCorrection(String)
   case submitTransfer(String)
@@ -362,6 +367,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       event.schedulingReasonCodes = nil
       event.schedulerPreviousIntervalDays = nil
       event.schedulerPreviousLapseCount = nil
+      Self.resetSemanticAssessment(on: &event)
       event.score = nil
       event.behavior.responseLatencyMilliseconds = Self.milliseconds(
         from: event.occurredAt,
@@ -405,6 +411,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       event.schedulingReasonCodes = nil
       event.schedulerPreviousIntervalDays = nil
       event.schedulerPreviousLapseCount = nil
+      Self.resetSemanticAssessment(on: &event)
       event.score = nil
       event.behavior.responseLatencyMilliseconds = Self.milliseconds(
         from: event.occurredAt,
@@ -429,6 +436,52 @@ struct SessionRuntimeState: Equatable, Sendable {
       eventsByItemID[event.memoryItemID] = event
       record.currentStep = .feedback
 
+    case .submitSemanticAssessment(let assessmentRecord):
+      try require(step: .feedback)
+      guard var event = currentEvent,
+        event.behavior.wasAnswerRevealed,
+        event.hasAttemptResponse,
+        event.confidenceBeforeFeedback != nil
+      else {
+        throw SessionEngineError.answerRevealBlocked
+      }
+      guard assessmentRecord.audit.sessionID == record.id,
+        assessmentRecord.audit.itemID == event.memoryItemID,
+        assessmentRecord.audit.attemptID == event.id
+      else {
+        throw SessionEngineError.invalidSemanticAssessment
+      }
+      do {
+        try SemanticAssessmentResultValidator.validateStored(assessmentRecord.result)
+      } catch {
+        throw SessionEngineError.invalidSemanticAssessment
+      }
+      event.semanticAssessment = assessmentRecord.result
+      event.semanticAssessmentAudit = assessmentRecord.audit
+      event.semanticHintLevelUsed = nil
+      event.semanticAssessmentOverride = nil
+      event.behavior.hintCount = 0
+      eventsByItemID[event.memoryItemID] = event
+
+    case .requestSemanticHint(let level):
+      try require(step: .feedback)
+      guard (1...3).contains(level) else {
+        throw SessionEngineError.invalidHintLevel
+      }
+      guard var event = currentEvent,
+        event.semanticAssessment != nil,
+        event.semanticAssessmentAudit != nil
+      else {
+        throw SessionEngineError.semanticAssessmentRequired
+      }
+      let previousLevel = event.semanticHintLevelUsed ?? 0
+      guard level == min(previousLevel + 1, 3) || level <= previousLevel else {
+        throw SessionEngineError.invalidHintLevel
+      }
+      event.semanticHintLevelUsed = max(previousLevel, level)
+      event.behavior.hintCount = max(event.behavior.hintCount, level)
+      eventsByItemID[event.memoryItemID] = event
+
     case .submitSelfAssessment(let assessment):
       try require(step: .feedback)
       guard var event = currentEvent,
@@ -439,6 +492,17 @@ struct SessionRuntimeState: Equatable, Sendable {
       }
       event.selfAssessment = assessment
       event.score = assessment.score
+      if let semanticAssessment = event.semanticAssessment,
+        semanticAssessment.suggestedAssessment != assessment
+      {
+        event.semanticAssessmentOverride = SemanticAssessmentOverride(
+          providerSuggestion: semanticAssessment.suggestedAssessment,
+          learnerSelection: assessment,
+          recordedAt: date
+        )
+      } else {
+        event.semanticAssessmentOverride = nil
+      }
       eventsByItemID[event.memoryItemID] = event
       record.currentStep = .correct
 
@@ -498,6 +562,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       event.correctionText = nil
       event.transferText = nil
       event.skippedAt = date
+      Self.resetSemanticAssessment(on: &event)
       try schedule(event: &event, at: date, calendar: calendar)
       eventsByItemID[event.memoryItemID] = event
       try advanceToNextItemOrClose(at: date)
@@ -542,6 +607,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       event.handwritingContentKind = nil
       event.handwritingReviewStatus = nil
       event.behavior.inputMode = .keyboard
+      Self.resetSemanticAssessment(on: &event)
       eventsByItemID[event.memoryItemID] = event
     case .correction:
       try require(step: .correct)
@@ -586,6 +652,7 @@ struct SessionRuntimeState: Equatable, Sendable {
     event.handwritingContentKind = update.contentKind
     event.handwritingReviewStatus = update.recognitionReviewStatus
     event.behavior.inputMode = .handwriting
+    Self.resetSemanticAssessment(on: &event)
     eventsByItemID[event.memoryItemID] = event
     checkpoint(at: date, resumeToken: resumeToken)
     try validateForRecovery()
@@ -613,6 +680,7 @@ struct SessionRuntimeState: Equatable, Sendable {
     if nonempty(event.answerText) == nil {
       event.behavior.inputMode = .keyboard
     }
+    Self.resetSemanticAssessment(on: &event)
     eventsByItemID[event.memoryItemID] = event
     checkpoint(at: date, resumeToken: resumeToken)
     try validateForRecovery()
@@ -664,6 +732,26 @@ struct SessionRuntimeState: Equatable, Sendable {
       }
       if event.selfAssessment != nil, !event.behavior.wasAnswerRevealed {
         throw SessionEngineError.invalidRecoveredState
+      }
+      if event.semanticAssessment != nil {
+        guard event.semanticAssessmentAudit != nil,
+          event.behavior.wasAnswerRevealed,
+          event.hasAttemptResponse,
+          event.confidenceBeforeFeedback != nil
+        else {
+          throw SessionEngineError.invalidRecoveredState
+        }
+      }
+      if event.semanticHintLevelUsed != nil, event.semanticAssessment == nil {
+        throw SessionEngineError.invalidRecoveredState
+      }
+      if let assessmentOverride = event.semanticAssessmentOverride {
+        guard event.selfAssessment == assessmentOverride.learnerSelection,
+          event.semanticAssessment?.suggestedAssessment
+            == assessmentOverride.providerSuggestion
+        else {
+          throw SessionEngineError.invalidRecoveredState
+        }
       }
       if nonempty(event.correctionText) != nil, event.selfAssessment == nil {
         throw SessionEngineError.invalidRecoveredState
@@ -873,6 +961,14 @@ struct SessionRuntimeState: Equatable, Sendable {
   private static func milliseconds(from start: Date, to end: Date) -> Int {
     let raw = max(0, end.timeIntervalSince(start) * 1_000)
     return Int(min(raw, Double(Int.max)))
+  }
+
+  private static func resetSemanticAssessment(on event: inout PracticeEvent) {
+    event.semanticAssessment = nil
+    event.semanticAssessmentAudit = nil
+    event.semanticHintLevelUsed = nil
+    event.semanticAssessmentOverride = nil
+    event.behavior.hintCount = 0
   }
 }
 

@@ -176,6 +176,14 @@ Arabic and English are supported as interface languages. Open Settings to select
 
 Phase 11 capture and Phase 12 recognition are both approved. PencilKit ink has encrypted recovery, preview, retention/deletion, and manual self-assessment. Optional local recognition proposes editable English/Arabic text, but the learner must explicitly approve it before assessment. Drawings and equations remain ink artifacts and are never automatically flattened into unreliable plain text.
 
+## Approved Phase 13 semantic assessment
+
+Approved Phase 13 adds an optional on-device meaning check after a recall attempt and confidence are saved. In the feedback step, choose **Assess meaning on this device** to see an advisory score, matched and missing ideas, misconceptions, unsupported claims, feedback, and provider confidence. Reveal the three hints in order: matched points, gaps/misconceptions, then correction/evidence. You can always ignore the suggestion and select your own **Incorrect**, **Partial**, or **Correct** rating; the app records that transparent override and uses your selection.
+
+Manual self-assessment remains available offline even if assessment fails or times out. This build ships no cloud AI provider, endpoint, account, or API key. Settings contains the future cloud-consent and sensitive-content policies; sensitive content defaults to local-only and no cloud route may run without a fresh per-assessment disclosure and consent.
+
+The approved verification path imports the English synthetic pack, starts a session, enters a paraphrase, saves confidence, runs the local assessment, reveals hints 1–3, and deliberately selects a rating different from the suggestion. It confirms the override notice and encrypted recovery after force-close/reopen, then repeats with a partial answer, a confidently wrong misconception, and manual self-assessment in airplane mode.
+
 ## Privacy
 
 Core sessions work offline. Cloud AI is optional and must follow the user's selected policy. Personal learning content, handwritten answers, and databases must never be committed to the public repository.

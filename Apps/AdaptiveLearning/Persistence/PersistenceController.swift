@@ -47,12 +47,17 @@ final class PersistenceController: ObservableObject {
   @Published var progressAnalytics: ProgressAnalyticsSnapshot = .empty
   @Published var isProgressLoading = false
   @Published var progressLoadFailed = false
+  @Published var cloudAssessmentPolicy: CloudAssessmentPolicy = .localOnly
+  @Published var sensitiveContentPolicy: SensitiveContentPolicy = .alwaysLocal
+  @Published var isSemanticAssessmentWorking = false
+  @Published var semanticAssessmentFailure: SemanticAssessmentError?
 
   private(set) var repository: SQLiteLearningRepository?
   private var protectedDirectoryURL: URL?
   private let fileManager: FileManager
   private let protectedDirectory: ProtectedDataDirectory
   private let keyProvider: DatabaseProtectionKeyProviding
+  let semanticAssessmentProvider: any SemanticAssessmentProviding
   var hasAttemptedSessionRecovery = false
   var pendingSessionDraft: SessionDraftUpdate?
   var pendingSessionInkDraft: SessionInkDraftUpdate?
@@ -61,11 +66,13 @@ final class PersistenceController: ObservableObject {
   init(
     fileManager: FileManager = .default,
     protectedDirectory: ProtectedDataDirectory = ProtectedDataDirectory(),
-    keyProvider: DatabaseProtectionKeyProviding = KeychainDatabaseProtectionKeyProvider()
+    keyProvider: DatabaseProtectionKeyProviding = KeychainDatabaseProtectionKeyProvider(),
+    semanticAssessmentProvider: any SemanticAssessmentProviding = LocalSemanticAssessmentProvider()
   ) {
     self.fileManager = fileManager
     self.protectedDirectory = protectedDirectory
     self.keyProvider = keyProvider
+    self.semanticAssessmentProvider = semanticAssessmentProvider
   }
 
   func prepareIfNeeded(
@@ -107,6 +114,8 @@ final class PersistenceController: ObservableObject {
         studyDayEnergyPreferences = persistedSettings.studyDayEnergyPreferences ?? []
         preferredSessionDepth = persistedSettings.preferredSessionDepth ?? .normal
         studyDayOverrides = persistedSettings.studyDayOverrides ?? []
+        cloudAssessmentPolicy = persistedSettings.cloudAssessmentPolicy ?? .localOnly
+        sensitiveContentPolicy = persistedSettings.sensitiveContentPolicy ?? .alwaysLocal
       } else {
         try await repository.saveAppSettings(
           currentSettings(
@@ -312,6 +321,8 @@ final class PersistenceController: ObservableObject {
       studyDayEnergyPreferences: studyDayEnergyPreferences,
       preferredSessionDepth: preferredSessionDepth,
       studyDayOverrides: studyDayOverrides,
+      cloudAssessmentPolicy: cloudAssessmentPolicy,
+      sensitiveContentPolicy: sensitiveContentPolicy,
       updatedAt: Date()
     )
   }
@@ -361,6 +372,10 @@ final class PersistenceController: ObservableObject {
     progressAnalytics = .empty
     isProgressLoading = false
     progressLoadFailed = false
+    cloudAssessmentPolicy = .localOnly
+    sensitiveContentPolicy = .alwaysLocal
+    isSemanticAssessmentWorking = false
+    semanticAssessmentFailure = nil
     hasAttemptedSessionRecovery = false
   }
 

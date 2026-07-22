@@ -46,6 +46,8 @@ struct SettingsView: View {
 
         dailyPlanningSection
 
+        assessmentPolicySection
+
         Section {
           Picker(
             L10n.string(.autoLockPicker, language: languageSettings.uiLocale),
@@ -128,6 +130,68 @@ struct SettingsView: View {
     } footer: {
       Text(L10n.string(.dailyPlanningFooter, language: languageSettings.uiLocale))
     }
+  }
+
+  private var assessmentPolicySection: some View {
+    Section {
+      Picker(
+        L10n.string(.aiCloudPolicy, language: languageSettings.uiLocale),
+        selection: cloudAssessmentPolicyBinding
+      ) {
+        ForEach(CloudAssessmentPolicy.allCases) { policy in
+          Text(cloudPolicyLabel(policy)).tag(policy)
+        }
+      }
+      .accessibilityIdentifier("settings.ai.cloudPolicy")
+      .accessibilityValue(cloudPolicyLabel(persistenceController.cloudAssessmentPolicy))
+
+      Picker(
+        L10n.string(.aiSensitivePolicy, language: languageSettings.uiLocale),
+        selection: sensitiveContentPolicyBinding
+      ) {
+        ForEach(SensitiveContentPolicy.allCases) { policy in
+          Text(sensitivePolicyLabel(policy)).tag(policy)
+        }
+      }
+      .accessibilityIdentifier("settings.ai.sensitivePolicy")
+      .accessibilityValue(sensitivePolicyLabel(persistenceController.sensitiveContentPolicy))
+    } header: {
+      Text(L10n.string(.aiPolicySection, language: languageSettings.uiLocale))
+    } footer: {
+      Text(L10n.string(.aiPolicyFooter, language: languageSettings.uiLocale))
+    }
+  }
+
+  private var cloudAssessmentPolicyBinding: Binding<CloudAssessmentPolicy> {
+    Binding(
+      get: { persistenceController.cloudAssessmentPolicy },
+      set: { policy in
+        Task { await persistenceController.setCloudAssessmentPolicy(policy) }
+      }
+    )
+  }
+
+  private var sensitiveContentPolicyBinding: Binding<SensitiveContentPolicy> {
+    Binding(
+      get: { persistenceController.sensitiveContentPolicy },
+      set: { policy in
+        Task { await persistenceController.setSensitiveContentPolicy(policy) }
+      }
+    )
+  }
+
+  private func cloudPolicyLabel(_ policy: CloudAssessmentPolicy) -> String {
+    L10n.string(
+      policy == .localOnly ? .aiCloudLocalOnly : .aiCloudAskEveryTime,
+      language: languageSettings.uiLocale
+    )
+  }
+
+  private func sensitivePolicyLabel(_ policy: SensitiveContentPolicy) -> String {
+    L10n.string(
+      policy == .alwaysLocal ? .aiSensitiveAlwaysLocal : .aiSensitiveAskEveryTime,
+      language: languageSettings.uiLocale
+    )
   }
 
   private func planningPicker(

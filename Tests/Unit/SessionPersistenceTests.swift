@@ -396,6 +396,92 @@ final class SessionPersistenceTests: XCTestCase {
     }
   }
 
+  func testPhaseThirteenAssessmentAndPoliciesSurviveEncryptedRepositoryReopen() async throws {
+    let store = try Phase07TemporaryStore()
+    defer { store.remove() }
+    let fixture = makeFixture()
+    var event = Phase05SyntheticFixtures.make().event
+    event = PracticeEvent(
+      id: event.id,
+      sessionID: fixture.runtime.record.id,
+      memoryItemID: fixture.item.id,
+      occurredAt: event.occurredAt,
+      answerText: "PHASE13_PRIVATE_RESPONSE_SENTINEL",
+      score: 0.5,
+      confidenceBeforeFeedback: 85,
+      behavior: PracticeBehaviorMetadata(
+        inputMode: .keyboard,
+        responseLatencyMilliseconds: 0,
+        hintCount: 2
+      ),
+      selfAssessment: .incorrect,
+      semanticAssessment: SemanticAssessmentResult(
+        score: 0.5,
+        matchedPoints: ["exact transition"],
+        missingPoints: ["encrypted checkpoint"],
+        misconceptions: [],
+        unsupportedClaims: [],
+        feedback: "Partially matched.",
+        correction: "The exact item and transition survive.",
+        evidence: [],
+        confidence: 0.8
+      ),
+      semanticAssessmentAudit: SemanticAssessmentAuditMetadata(
+        assessmentID: UUID(),
+        requestFingerprint: String(repeating: "c", count: 64),
+        sessionID: fixture.runtime.record.id,
+        itemID: fixture.item.id,
+        attemptID: event.id,
+        providerID: "local-test",
+        providerVersion: "1",
+        route: .onDevice,
+        cloudConsentReceiptID: nil,
+        sensitivity: .standard,
+        startedAt: date(3),
+        completedAt: date(4),
+        validationVersion: SemanticAssessmentAuditMetadata.currentValidationVersion
+      ),
+      semanticHintLevelUsed: 2,
+      semanticAssessmentOverride: SemanticAssessmentOverride(
+        providerSuggestion: .partial,
+        learnerSelection: .incorrect,
+        recordedAt: date(5)
+      )
+    )
+    try event.validate()
+    let settings = AppSettings(
+      cloudAssessmentPolicy: .askEveryTime,
+      sensitiveContentPolicy: .alwaysLocal,
+      updatedAt: date(5)
+    )
+
+    do {
+      let repository = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+      try await repository.saveUserProfile(fixture.profile)
+      try await repository.saveLearningPack(fixture.pack)
+      try await repository.saveLearningUnit(fixture.unit)
+      try await repository.saveMemoryItem(fixture.item)
+      try await repository.saveSessionCheckpoint(fixture.runtime.record, events: [event])
+      try await repository.saveAppSettings(settings)
+    }
+
+    let reopened = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+    let recoveredEvents = try await reopened.practiceEvents(sessionID: fixture.runtime.record.id)
+    let recoveredSettings = try await reopened.appSettings(id: settings.id)
+    XCTAssertEqual(recoveredEvents, [event])
+    XCTAssertEqual(recoveredSettings?.cloudAssessmentPolicy, .askEveryTime)
+    XCTAssertEqual(recoveredSettings?.sensitiveContentPolicy, .alwaysLocal)
+
+    for file in try FileManager.default.contentsOfDirectory(
+      at: store.directoryURL,
+      includingPropertiesForKeys: [.isRegularFileKey]
+    ) where (try file.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true {
+      let bytes = try Data(contentsOf: file)
+      XCTAssertNil(bytes.range(of: Data("PHASE13_PRIVATE_RESPONSE_SENTINEL".utf8)))
+      XCTAssertNil(bytes.range(of: Data("The exact item and transition survive.".utf8)))
+    }
+  }
+
   private func makeFixture() -> (
     profile: UserProfile,
     pack: LearningPack,

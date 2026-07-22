@@ -235,6 +235,110 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertNil(artifact.recognitionReviewStatus)
   }
 
+  func testPhaseTwelvePayloadsDecodeWithoutPhaseThirteenAssessmentFields() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+    let eventData = try removing(
+      keys: [
+        "semanticAssessment", "semanticAssessmentAudit", "semanticHintLevelUsed",
+        "semanticAssessmentOverride",
+      ],
+      from: JSONEncoder().encode(fixtures.event)
+    )
+    let settingsData = try removing(
+      keys: ["cloudAssessmentPolicy", "sensitiveContentPolicy"],
+      from: JSONEncoder().encode(fixtures.settings)
+    )
+
+    let event = try JSONDecoder().decode(PracticeEvent.self, from: eventData)
+    let settings = try JSONDecoder().decode(AppSettings.self, from: settingsData)
+
+    XCTAssertNil(event.semanticAssessment)
+    XCTAssertNil(event.semanticAssessmentAudit)
+    XCTAssertNil(event.semanticHintLevelUsed)
+    XCTAssertNil(event.semanticAssessmentOverride)
+    XCTAssertNil(settings.cloudAssessmentPolicy)
+    XCTAssertNil(settings.sensitiveContentPolicy)
+  }
+
+  func testSemanticAssessmentAuditContainsNoLearnerOrReferenceAnswerText() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+    let sentinel = "PHASE13_PRIVATE_ANSWER_SENTINEL"
+    let audit = SemanticAssessmentAuditMetadata(
+      assessmentID: UUID(),
+      requestFingerprint: String(repeating: "a", count: 64),
+      sessionID: fixtures.event.sessionID,
+      itemID: fixtures.event.memoryItemID,
+      attemptID: fixtures.event.id,
+      providerID: "local-test",
+      providerVersion: "1",
+      route: .onDevice,
+      cloudConsentReceiptID: nil,
+      sensitivity: .standard,
+      startedAt: fixtures.event.occurredAt,
+      completedAt: fixtures.event.occurredAt,
+      validationVersion: SemanticAssessmentAuditMetadata.currentValidationVersion
+    )
+
+    let auditData = try JSONEncoder().encode(audit)
+    let auditJSON = try XCTUnwrap(String(data: auditData, encoding: .utf8))
+
+    XCTAssertFalse(auditJSON.contains(sentinel))
+    XCTAssertFalse(auditJSON.contains("answerText"))
+    XCTAssertFalse(auditJSON.contains("referenceAnswer"))
+    XCTAssertFalse(auditJSON.contains("response"))
+  }
+
+  func testSemanticAssessmentValidationRejectsMismatchedAuditAndInvalidStoredResult() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+    var event = fixtures.event
+    event.semanticAssessment = SemanticAssessmentResult(
+      score: 0.5,
+      matchedPoints: ["retrieval"],
+      missingPoints: ["durability"],
+      misconceptions: [],
+      unsupportedClaims: [],
+      feedback: "Partially matched.",
+      correction: "Retrieval strengthens durable learning.",
+      evidence: [],
+      confidence: 0.8
+    )
+    event.semanticAssessmentAudit = SemanticAssessmentAuditMetadata(
+      assessmentID: UUID(),
+      requestFingerprint: String(repeating: "b", count: 64),
+      sessionID: UUID(),
+      itemID: event.memoryItemID,
+      attemptID: event.id,
+      providerID: "local-test",
+      providerVersion: "1",
+      route: .onDevice,
+      cloudConsentReceiptID: nil,
+      sensitivity: .standard,
+      startedAt: event.occurredAt,
+      completedAt: event.occurredAt,
+      validationVersion: SemanticAssessmentAuditMetadata.currentValidationVersion
+    )
+
+    XCTAssertThrowsError(try event.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidAssessmentAudit)
+    }
+
+    event.semanticAssessmentAudit = nil
+    event.semanticAssessment = SemanticAssessmentResult(
+      score: 1.2,
+      matchedPoints: [],
+      missingPoints: [],
+      misconceptions: [],
+      unsupportedClaims: [],
+      feedback: "Invalid score.",
+      correction: "Correction.",
+      evidence: [],
+      confidence: 0.8
+    )
+    XCTAssertThrowsError(try event.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidSemanticAssessment)
+    }
+  }
+
   func testRecognitionReviewValidationRejectsFlattenedDrawingAndUnapprovedText() throws {
     var artifact = Phase05SyntheticFixtures.make().ink
     artifact.contentKind = .drawing

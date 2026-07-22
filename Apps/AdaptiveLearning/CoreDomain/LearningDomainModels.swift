@@ -274,6 +274,10 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
   var schedulingReasonCodes: [SchedulingReasonCode]?
   var schedulerPreviousIntervalDays: Int?
   var schedulerPreviousLapseCount: Int?
+  var semanticAssessment: SemanticAssessmentResult?
+  var semanticAssessmentAudit: SemanticAssessmentAuditMetadata?
+  var semanticHintLevelUsed: Int?
+  var semanticAssessmentOverride: SemanticAssessmentOverride?
 
   init(
     id: UUID = UUID(),
@@ -299,7 +303,11 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     schedulerGrade: SchedulerGrade? = nil,
     schedulingReasonCodes: [SchedulingReasonCode]? = nil,
     schedulerPreviousIntervalDays: Int? = nil,
-    schedulerPreviousLapseCount: Int? = nil
+    schedulerPreviousLapseCount: Int? = nil,
+    semanticAssessment: SemanticAssessmentResult? = nil,
+    semanticAssessmentAudit: SemanticAssessmentAuditMetadata? = nil,
+    semanticHintLevelUsed: Int? = nil,
+    semanticAssessmentOverride: SemanticAssessmentOverride? = nil
   ) {
     self.id = id
     self.sessionID = sessionID
@@ -325,6 +333,10 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     self.schedulingReasonCodes = schedulingReasonCodes
     self.schedulerPreviousIntervalDays = schedulerPreviousIntervalDays
     self.schedulerPreviousLapseCount = schedulerPreviousLapseCount
+    self.semanticAssessment = semanticAssessment
+    self.semanticAssessmentAudit = semanticAssessmentAudit
+    self.semanticHintLevelUsed = semanticHintLevelUsed
+    self.semanticAssessmentOverride = semanticAssessmentOverride
   }
 }
 
@@ -440,6 +452,8 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
   var studyDayEnergyPreferences: [StudyDayEnergyPreference]?
   var preferredSessionDepth: TodaySessionDepth?
   var studyDayOverrides: [StudyDayOverride]?
+  var cloudAssessmentPolicy: CloudAssessmentPolicy?
+  var sensitiveContentPolicy: SensitiveContentPolicy?
   var updatedAt: Date
 
   init(
@@ -455,6 +469,8 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
     studyDayEnergyPreferences: [StudyDayEnergyPreference]? = nil,
     preferredSessionDepth: TodaySessionDepth? = nil,
     studyDayOverrides: [StudyDayOverride]? = nil,
+    cloudAssessmentPolicy: CloudAssessmentPolicy? = nil,
+    sensitiveContentPolicy: SensitiveContentPolicy? = nil,
     updatedAt: Date = Date()
   ) {
     self.id = id
@@ -469,6 +485,8 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
     self.studyDayEnergyPreferences = studyDayEnergyPreferences
     self.preferredSessionDepth = preferredSessionDepth
     self.studyDayOverrides = studyDayOverrides
+    self.cloudAssessmentPolicy = cloudAssessmentPolicy
+    self.sensitiveContentPolicy = sensitiveContentPolicy
     self.updatedAt = updatedAt
   }
 }
@@ -488,6 +506,9 @@ enum DomainValidationError: Error, Equatable {
   case invalidSchedulingDecision
   case invalidRecognitionConfidence
   case invalidRecognitionReview
+  case invalidSemanticAssessment
+  case invalidAssessmentAudit
+  case invalidAssessmentOverride
   case inkArtifactTooLarge
   case inkPreviewTooLarge
   case invalidStudyLimit
@@ -578,6 +599,53 @@ extension PracticeEvent {
     }
     if handwritingReviewStatus != .approved, approvedRecognitionText != nil {
       throw DomainValidationError.invalidRecognitionReview
+    }
+    guard (semanticAssessment == nil) == (semanticAssessmentAudit == nil) else {
+      throw DomainValidationError.invalidSemanticAssessment
+    }
+    if let semanticAssessment {
+      do {
+        try SemanticAssessmentResultValidator.validateStored(semanticAssessment)
+      } catch {
+        throw DomainValidationError.invalidSemanticAssessment
+      }
+      guard let semanticAssessmentAudit,
+        semanticAssessmentAudit.sessionID == sessionID,
+        semanticAssessmentAudit.itemID == memoryItemID,
+        semanticAssessmentAudit.attemptID == id,
+        semanticAssessmentAudit.startedAt <= semanticAssessmentAudit.completedAt,
+        semanticAssessmentAudit.validationVersion
+          == SemanticAssessmentAuditMetadata.currentValidationVersion,
+        !semanticAssessmentAudit.providerID.isEmpty,
+        !semanticAssessmentAudit.providerVersion.isEmpty,
+        semanticAssessmentAudit.requestFingerprint.count == 64
+      else {
+        throw DomainValidationError.invalidAssessmentAudit
+      }
+      if semanticAssessmentAudit.route == .onDevice,
+        semanticAssessmentAudit.cloudConsentReceiptID != nil
+      {
+        throw DomainValidationError.invalidAssessmentAudit
+      }
+    }
+    if let semanticHintLevelUsed {
+      guard semanticAssessment != nil,
+        (1...3).contains(semanticHintLevelUsed),
+        behavior.hintCount >= semanticHintLevelUsed
+      else {
+        throw DomainValidationError.invalidSemanticAssessment
+      }
+    }
+    if let semanticAssessmentOverride {
+      guard let semanticAssessment,
+        semanticAssessmentOverride.providerSuggestion
+          == semanticAssessment.suggestedAssessment,
+        semanticAssessmentOverride.learnerSelection == selfAssessment,
+        semanticAssessmentOverride.providerSuggestion
+          != semanticAssessmentOverride.learnerSelection
+      else {
+        throw DomainValidationError.invalidAssessmentOverride
+      }
     }
   }
 }

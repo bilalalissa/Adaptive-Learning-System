@@ -70,6 +70,14 @@ Recognition candidates, bounded text, confidence, provider identifier, classific
 
 Content, answer, and feedback preferences may use local Auto Detect while interface language remains explicit. Existing `en` and `ar` payloads remain backward-compatible; no destructive migration or plaintext language table is introduced. Detection performs no translation, content mutation, upload, or telemetry.
 
+## Approved Phase 13 semantic-assessment boundary
+
+Approved Phase 13 adds a replaceable assessment protocol after the committed attempt and confidence gate. Production contains only a deterministic on-device provider and no cloud endpoint, client, key, or network request. Every provider result is bounded and validated before storage; unknown evidence identifiers, contradictory rubric points, invalid score/confidence ranges, missing correction/feedback, timeout, offline failure, and malformed output fail closed while permanent manual self-assessment remains available.
+
+The learner's final rating remains authoritative. Sequential hint use and any learner/provider disagreement are stored with the protected practice event. Result, audit, and active checkpoint persistence is atomic and uses the existing authenticated encrypted payload boundary. Audit metadata contains identifiers, provider/version/route, sensitivity policy, timestamps, validation version, and an identifier-only SHA-256 fingerprint; it excludes prompts, learner responses, reference answers, feedback, correction, and evidence text.
+
+Future cloud routing is disabled unless a provider is intentionally added. Its policy requires a visible provider/data disclosure and a fresh provider-specific, expiring consent receipt for each assessment. Sensitive content defaults to local-only and cannot use a cloud provider under that policy. No consent receipt grants general background upload authority.
+
 ## Development Renewal Bridge
 
 The renewal bridge must:
