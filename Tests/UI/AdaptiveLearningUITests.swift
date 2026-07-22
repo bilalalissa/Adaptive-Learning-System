@@ -577,6 +577,78 @@ final class AdaptiveLearningUITests: XCTestCase {
     )
   }
 
+  func testPhaseElevenHandwritingDraftRecoversAndSubmitsWithoutOCR() {
+    let app = launchResetApp()
+    tabButton(in: app, label: "Library").tap()
+    importSyntheticPack("english", in: app)
+    tabButton(in: app, label: "Session").tap()
+
+    app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'session.start.'"))
+      .firstMatch.tap()
+    app.buttons["session.begin"].tap()
+    app.buttons["session.activation.continue"].tap()
+    app.buttons["session.learning.continue"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.attempt")
+        .waitForExistence(timeout: 5)
+    )
+
+    app.buttons["Handwriting"].tap()
+    let canvas = identifiedElement(in: app, identifier: "session.handwriting.canvas")
+    XCTAssertTrue(canvas.waitForExistence(timeout: 5))
+    let start = canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.35))
+    let end = canvas.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.65))
+    start.press(forDuration: 0.1, thenDragTo: end)
+
+    let submit = app.buttons["session.handwriting.submit"]
+    expectation(
+      for: NSPredicate(format: "isEnabled == true"),
+      evaluatedWith: submit
+    )
+    waitForExpectations(timeout: 5)
+
+    let saveExpectation = expectation(description: "Encrypted ink autosave")
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+      saveExpectation.fulfill()
+    }
+    wait(for: [saveExpectation], timeout: 2)
+
+    let undo = app.buttons["session.handwriting.undo"]
+    let redo = app.buttons["session.handwriting.redo"]
+    XCTAssertTrue(undo.isEnabled, "Autosave must preserve the PencilKit undo stack")
+    undo.tap()
+    expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: redo)
+    waitForExpectations(timeout: 5)
+    redo.tap()
+    expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: submit)
+    waitForExpectations(timeout: 5)
+
+    app.terminate()
+    app.launchArguments = [
+      "--ui-testing-authentication-succeeds",
+      "--reset-security-settings",
+      "--reset-language-settings",
+    ]
+    launchInForeground(app)
+    tabButton(in: app, label: "Session").tap()
+    XCTAssertTrue(canvas.waitForExistence(timeout: 5))
+    XCTAssertTrue(submit.isEnabled)
+
+    submit.tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.step.confidence")
+        .waitForExistence(timeout: 5)
+    )
+    app.buttons["session.confidence.50"].tap()
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.handwriting.preview")
+        .waitForExistence(timeout: 5)
+    )
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "session.feedback.manualDisclosure").exists
+    )
+  }
+
   private func launchResetApp() -> XCUIApplication {
     launchSecureApp(
       arguments: [

@@ -58,6 +58,10 @@ Planning preference updates are fail-closed: if the encrypted settings transacti
 
 The approved Phase 10 implementation derives progress entirely on device from authenticated encrypted records, and calculates it only while Progress is selected or explicitly refreshed. Opening or refreshing Progress is read-only, creates no aggregate table, and cannot create an attempt, score, lapse, completion, or database write. The scheduled-review queue reads only each item's latest saved due date and never fabricates an outcome. Only a non-skipped event with a persisted score and genuine `learningCompletedAt` contributes to performance indicators; drafts and incomplete answer-reveal states are excluded. Session history remains inside the authenticated app and displays status and counts without copying full answer text into a separate analytics record. There is no network request, telemetry, medical inference, or semantic correctness claim.
 
+## Phase 11 handwriting boundary
+
+Phase 11 keeps PencilKit's native drawing representation and its rendered preview inside an authenticated encrypted `InkArtifact`. New records carry a deterministic artifact identifier plus explicit session, item, and practice-event linkage. The repository validates those relationships, explicit ink/preview byte limits, and atomically writes the artifact, practice event, session record, review state, and resumable checkpoint; invalid cross-session, cross-attempt, or oversized payloads fail closed before a partial write. Preview rendering also has a bounded maximum dimension. Clearing and deletion target one resolved artifact identifier, while retention-based deletion leaves no strokes or preview. Recognition candidates remain empty, no OCR or semantic assessment executes, no network request occurs, and no ink or preview is written to logs or public fixtures.
+
 ## Development Renewal Bridge
 
 The renewal bridge must:

@@ -32,6 +32,7 @@ final class PersistenceController: ObservableObject {
   @Published var learningPackNotice: LearningPackImportNotice?
   @Published var isLearningPackImporting = false
   @Published var sessionRuntime: SessionRuntimeState?
+  @Published var sessionInkArtifactsByItemID: [UUID: InkArtifact] = [:]
   @Published var sessionNotice: SessionNotice?
   @Published var isSessionWorking = false
   @Published var todaySessions: [SessionRecord] = []
@@ -54,6 +55,7 @@ final class PersistenceController: ObservableObject {
   private let keyProvider: DatabaseProtectionKeyProviding
   var hasAttemptedSessionRecovery = false
   var pendingSessionDraft: SessionDraftUpdate?
+  var pendingSessionInkDraft: SessionInkDraftUpdate?
   var sessionDraftSaveTask: Task<Void, Never>?
 
   init(
@@ -251,6 +253,7 @@ final class PersistenceController: ObservableObject {
       sessionDraftSaveTask?.cancel()
       sessionDraftSaveTask = nil
       pendingSessionDraft = nil
+      pendingSessionInkDraft = nil
       repository = nil
 
       let recoveryDirectory = protectedDirectoryURL.deletingLastPathComponent()
@@ -343,6 +346,7 @@ final class PersistenceController: ObservableObject {
     learningPackNotice = nil
     isLearningPackImporting = false
     sessionRuntime = nil
+    sessionInkArtifactsByItemID = [:]
     sessionNotice = nil
     isSessionWorking = false
     todaySessions = []

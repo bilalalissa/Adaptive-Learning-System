@@ -22,6 +22,7 @@
 		25B21FE7FAE929FC39FCC714 /* DailyPlannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E37CC20287BEC5A94AC17AAB /* DailyPlannerTests.swift */; };
 		25B85D05D8789C785337FA95 /* AppLockControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0C76373119FFB6CDCAE976 /* AppLockControllerTests.swift */; };
 		26CE5716A5FD1193DD677FAA /* SQLiteLearningRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11601CDD6E51F2CBF6531FCB /* SQLiteLearningRepository.swift */; };
+		2715ED9A2D5B9E39556A2652 /* HandwritingCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D80EDEE66C813641F677AB /* HandwritingCanvas.swift */; };
 		2D00F454D1917C6C1834B7CA /* SQLiteConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD6925AC84F95B637C4FCBFF /* SQLiteConnection.swift */; };
 		32F03EEE5FDF6241A554516C /* LearningPackValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 386F987BC8CC323DEE025522 /* LearningPackValidator.swift */; };
 		346E0321C3F7EEAD645231D3 /* DirectionalText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67347C21128372A23FEB3778 /* DirectionalText.swift */; };
@@ -118,6 +119,7 @@
 		1AE7FF8DCD3C52342C60166B /* AdaptiveLearningUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AdaptiveLearningUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1BD26AC7F5E3E59F6E2439FD /* PersistenceController+Today.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+Today.swift"; sourceTree = "<group>"; };
 		1CA936259E24D21C936B6C8B /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		20D80EDEE66C813641F677AB /* HandwritingCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandwritingCanvas.swift; sourceTree = "<group>"; };
 		22F5F57DE8D12BAB4464D41B /* PersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceController.swift; sourceTree = "<group>"; };
 		280FD8D5D3892C374929B68D /* AdaptiveLearning.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AdaptiveLearning.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		2D8314BE60490929BA6A3CE2 /* AdaptiveLearningApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveLearningApp.swift; sourceTree = "<group>"; };
@@ -380,6 +382,7 @@
 		C698C2ABBF090DCBB44A1956 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				D4E48F9370127487AF4FE26E /* Handwriting */,
 				713BA361404860F785CCA136 /* Library */,
 				A0D76EF9532191E72D05D16C /* Progress */,
 				CB8B1476EF2C14BEB38C65D8 /* Security */,
@@ -415,6 +418,14 @@
 				4F0BA09CDA2FE0B2B3DDD2AA /* PrivacyShieldView.swift */,
 			);
 			path = Security;
+			sourceTree = "<group>";
+		};
+		D4E48F9370127487AF4FE26E /* Handwriting */ = {
+			isa = PBXGroup;
+			children = (
+				20D80EDEE66C813641F677AB /* HandwritingCanvas.swift */,
+			);
+			path = Handwriting;
 			sourceTree = "<group>";
 		};
 		E2556433D9370974F16F7221 /* Session */ = {
@@ -626,6 +637,7 @@
 				346E0321C3F7EEAD645231D3 /* DirectionalText.swift in Sources */,
 				609E7A390D03C821B7C6CFF3 /* EncryptedRecordCodec.swift in Sources */,
 				3BFAA371ACC005CB717879C4 /* FeaturePlaceholderView.swift in Sources */,
+				2715ED9A2D5B9E39556A2652 /* HandwritingCanvas.swift in Sources */,
 				5E4924DB8FBDC74F45ABBBAD /* KeychainStore.swift in Sources */,
 				05DEBC8D980B5FB3A8AB1670 /* L10n.swift in Sources */,
 				1BB8A63D705DAF4FB829BD92 /* LanguageSettings.swift in Sources */,

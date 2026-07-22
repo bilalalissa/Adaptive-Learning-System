@@ -194,6 +194,95 @@ final class SessionPersistenceTests: XCTestCase {
     }
   }
 
+  func testHandwritingAndSessionCheckpointRecoverTogetherEncrypted() async throws {
+    let store = try Phase07TemporaryStore()
+    defer { store.remove() }
+    let fixture = makeFixture()
+    var runtime = fixture.runtime
+    try runtime.apply(.begin, at: date(1), resumeToken: token(1))
+    try runtime.apply(.submitActivation(""), at: date(2), resumeToken: token(2))
+    try runtime.apply(.continueLearning, at: date(3), resumeToken: token(3))
+
+    let artifactID = SessionStableIdentifier.inkArtifactID(
+      sessionID: runtime.record.id,
+      itemID: fixture.item.id
+    )
+    let inkSentinel = "PHASE11_ENCRYPTED_INK_SENTINEL"
+    let previewSentinel = "PHASE11_ENCRYPTED_PREVIEW_SENTINEL"
+    let update = SessionInkDraftUpdate(
+      sessionID: runtime.record.id,
+      itemID: fixture.item.id,
+      artifactID: artifactID,
+      inkData: Data(inkSentinel.utf8),
+      previewData: Data(previewSentinel.utf8),
+      isEmpty: false,
+      language: .arabic,
+      retentionPolicy: .keepUntilUserDeletes
+    )
+    try runtime.applyInkDraft(update, at: date(4), resumeToken: token(4))
+    let event = try XCTUnwrap(runtime.currentEvent)
+    let artifact = InkArtifact(
+      id: artifactID,
+      memoryItemID: fixture.item.id,
+      sessionID: runtime.record.id,
+      practiceEventID: event.id,
+      inkData: update.inkData,
+      previewData: update.previewData,
+      languages: [.arabic],
+      retentionPolicy: update.retentionPolicy,
+      updatedAt: date(4)
+    )
+
+    do {
+      let repository = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+      try await repository.saveUserProfile(fixture.profile)
+      try await repository.saveLearningPack(fixture.pack)
+      try await repository.saveLearningUnit(fixture.unit)
+      try await repository.saveMemoryItem(fixture.item)
+      try await repository.saveSessionCheckpoint(
+        runtime.record,
+        events: runtime.allEvents,
+        reviewStates: runtime.allReviewStates,
+        inkArtifacts: [artifact],
+        deletingInkArtifactIDs: []
+      )
+    }
+
+    let reopened = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+    let recoveredCheckpoint = try await reopened.recoverMostRecentSession()
+    let recoveredRecord = try XCTUnwrap(recoveredCheckpoint)
+    let recoveredEvents = try await reopened.practiceEvents(sessionID: recoveredRecord.id)
+    let recoveredArtifacts = try await reopened.inkArtifacts(sessionID: recoveredRecord.id)
+    XCTAssertEqual(recoveredEvents.first?.inkArtifactID, artifactID)
+    XCTAssertEqual(recoveredArtifacts, [artifact])
+    XCTAssertEqual(recoveredArtifacts.first?.practiceEventID, recoveredEvents.first?.id)
+
+    try await reopened.saveSessionCheckpoint(
+      runtime.record,
+      events: runtime.allEvents,
+      reviewStates: runtime.allReviewStates,
+      inkArtifacts: [],
+      deletingInkArtifactIDs: [artifact.id]
+    )
+    let deletedArtifact = try await reopened.inkArtifact(id: artifact.id)
+    let eventAfterArtifactDeletion = try await reopened.practiceEvent(id: event.id)
+    XCTAssertNil(deletedArtifact)
+    XCTAssertEqual(
+      eventAfterArtifactDeletion?.inkArtifactID,
+      artifact.id,
+      "Deleting retained strokes must preserve the historical fact that handwriting was used"
+    )
+
+    for file in try FileManager.default.contentsOfDirectory(
+      at: store.directoryURL,
+      includingPropertiesForKeys: [.isRegularFileKey]
+    ) where (try file.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true {
+      let bytes = try Data(contentsOf: file)
+      XCTAssertNil(bytes.range(of: Data(inkSentinel.utf8)))
+      XCTAssertNil(bytes.range(of: Data(previewSentinel.utf8)))
+    }
+  }
+
   func testPhaseEightDepthAndDayChoiceSurviveEncryptedRepositoryReopen() async throws {
     let store = try Phase07TemporaryStore()
     defer { store.remove() }

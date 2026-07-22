@@ -235,6 +235,7 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
   let memoryItemID: UUID
   let occurredAt: Date
   var answerText: String?
+  var inkArtifactID: UUID?
   var score: Double?
   var confidenceBeforeFeedback: Int?
   var behavior: PracticeBehaviorMetadata
@@ -257,6 +258,7 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     memoryItemID: UUID,
     occurredAt: Date = Date(),
     answerText: String? = nil,
+    inkArtifactID: UUID? = nil,
     score: Double? = nil,
     confidenceBeforeFeedback: Int? = nil,
     behavior: PracticeBehaviorMetadata,
@@ -278,6 +280,7 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
     self.memoryItemID = memoryItemID
     self.occurredAt = occurredAt
     self.answerText = answerText
+    self.inkArtifactID = inkArtifactID
     self.score = score
     self.confidenceBeforeFeedback = confidenceBeforeFeedback
     self.behavior = behavior
@@ -330,10 +333,16 @@ enum InkRetentionPolicy: String, Codable, CaseIterable, Sendable {
   case discardAfterAssessment
 }
 
+enum InkArtifactStorageLimits {
+  static let maximumInkByteCount = 16 * 1_024 * 1_024
+  static let maximumPreviewByteCount = 8 * 1_024 * 1_024
+}
+
 struct InkArtifact: Codable, Equatable, Identifiable, Sendable {
   let id: UUID
   let memoryItemID: UUID
   let sessionID: UUID
+  var practiceEventID: UUID?
   var inkData: Data
   var previewData: Data?
   var recognitionCandidates: [String]
@@ -347,6 +356,7 @@ struct InkArtifact: Codable, Equatable, Identifiable, Sendable {
     id: UUID = UUID(),
     memoryItemID: UUID,
     sessionID: UUID,
+    practiceEventID: UUID? = nil,
     inkData: Data,
     previewData: Data? = nil,
     recognitionCandidates: [String] = [],
@@ -359,6 +369,7 @@ struct InkArtifact: Codable, Equatable, Identifiable, Sendable {
     self.id = id
     self.memoryItemID = memoryItemID
     self.sessionID = sessionID
+    self.practiceEventID = practiceEventID
     self.inkData = inkData
     self.previewData = previewData
     self.recognitionCandidates = recognitionCandidates
@@ -430,6 +441,8 @@ enum DomainValidationError: Error, Equatable {
   case invalidReviewInterval
   case invalidSchedulingDecision
   case invalidRecognitionConfidence
+  case inkArtifactTooLarge
+  case inkPreviewTooLarge
   case invalidStudyLimit
   case invalidDailyPlanLimits
 }
@@ -513,6 +526,14 @@ extension ReviewState {
 
 extension InkArtifact {
   func validate() throws {
+    guard inkData.count <= InkArtifactStorageLimits.maximumInkByteCount else {
+      throw DomainValidationError.inkArtifactTooLarge
+    }
+    if let previewData,
+      previewData.count > InkArtifactStorageLimits.maximumPreviewByteCount
+    {
+      throw DomainValidationError.inkPreviewTooLarge
+    }
     if let recognitionConfidence, !(0...1).contains(recognitionConfidence) {
       throw DomainValidationError.invalidRecognitionConfidence
     }

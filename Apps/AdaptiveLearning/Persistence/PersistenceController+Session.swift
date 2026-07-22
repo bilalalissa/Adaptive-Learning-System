@@ -5,6 +5,7 @@ enum SessionNotice: Equatable, Identifiable, Sendable {
   case unavailablePack
   case recoveryBlocked
   case saveFailed
+  case inkTooLarge
   case actionBlocked
 
   var id: String {
@@ -13,7 +14,24 @@ enum SessionNotice: Equatable, Identifiable, Sendable {
     case .unavailablePack: "unavailable-pack"
     case .recoveryBlocked: "recovery-blocked"
     case .saveFailed: "save-failed"
+    case .inkTooLarge: "ink-too-large"
     case .actionBlocked: "action-blocked"
+    }
+  }
+}
+
+enum SessionInkRetentionDecision {
+  static func shouldDeleteArtifact(
+    with policy: InkRetentionPolicy,
+    after action: SessionAction
+  ) -> Bool {
+    switch action {
+    case .submitAnswer, .skip:
+      true
+    case .submitSelfAssessment:
+      policy == .discardAfterAssessment
+    default:
+      false
     }
   }
 }
@@ -38,6 +56,8 @@ extension PersistenceController {
         return
       }
       sessionRuntime = try await loadSessionRuntime(record: record, repository: repository)
+      let artifacts = try await repository.inkArtifacts(sessionID: record.id)
+      sessionInkArtifactsByItemID = latestInkArtifactsByItemID(artifacts)
     } catch {
       sessionRuntime = nil
       sessionNotice = .recoveryBlocked
@@ -57,6 +77,7 @@ extension PersistenceController {
     }
     isSessionWorking = true
     pendingSessionDraft = nil
+    pendingSessionInkDraft = nil
     sessionDraftSaveTask?.cancel()
     sessionDraftSaveTask = nil
     sessionNotice = nil
@@ -149,6 +170,7 @@ extension PersistenceController {
       try await repository.saveSessionCheckpoint(record, events: [], reviewStates: [])
       writeGeneration = try await repository.writeGeneration()
       sessionRuntime = runtime
+      sessionInkArtifactsByItemID = [:]
       await reloadToday()
     } catch SessionControllerError.unavailablePack {
       sessionNotice = .unavailablePack
@@ -166,20 +188,41 @@ extension PersistenceController {
     defer { isSessionWorking = false }
 
     do {
+      let currentItemID = next.currentItem?.id
+      let currentArtifact = currentItemID.flatMap { sessionInkArtifactsByItemID[$0] }
       try next.apply(action, at: Date(), resumeToken: UUID())
+      var nextArtifacts = sessionInkArtifactsByItemID
+      var deletingArtifactIDs: [UUID] = []
+      if let currentItemID, let currentArtifact,
+        SessionInkRetentionDecision.shouldDeleteArtifact(
+          with: currentArtifact.retentionPolicy,
+          after: action
+        )
+      {
+        nextArtifacts[currentItemID] = nil
+        deletingArtifactIDs.append(currentArtifact.id)
+      }
       try await repository.saveSessionCheckpoint(
         next.record,
         events: next.allEvents,
-        reviewStates: next.allReviewStates
+        reviewStates: next.allReviewStates,
+        inkArtifacts: linkedInkArtifacts(in: next, from: nextArtifacts),
+        deletingInkArtifactIDs: deletingArtifactIDs
       )
       writeGeneration = try await repository.writeGeneration()
       sessionRuntime = next
+      sessionInkArtifactsByItemID = nextArtifacts
       await reloadToday()
       if next.record.status == .completed || next.record.status == .abandoned {
         pendingSessionDraft = nil
+        pendingSessionInkDraft = nil
         sessionDraftSaveTask?.cancel()
         sessionDraftSaveTask = nil
       }
+    } catch DomainValidationError.inkArtifactTooLarge,
+      DomainValidationError.inkPreviewTooLarge
+    {
+      sessionNotice = .inkTooLarge
     } catch is SessionEngineError {
       sessionNotice = .actionBlocked
     } catch {
@@ -194,6 +237,7 @@ extension PersistenceController {
       return
     }
     pendingSessionDraft = nil
+    pendingSessionInkDraft = nil
     sessionDraftSaveTask?.cancel()
     sessionDraftSaveTask = nil
     sessionRuntime = nil
@@ -215,18 +259,110 @@ extension PersistenceController {
     }
   }
 
+  func queueSessionInkDraft(_ update: SessionInkDraftUpdate) {
+    guard let runtime = sessionRuntime,
+      runtime.record.id == update.sessionID,
+      runtime.currentItem?.id == update.itemID,
+      runtime.record.status == .active,
+      runtime.record.currentStep == .attempt
+    else {
+      return
+    }
+
+    pendingSessionInkDraft = update
+    guard sessionDraftSaveTask == nil else { return }
+    sessionDraftSaveTask = Task { [weak self] in
+      await self?.drainSessionDrafts()
+    }
+  }
+
+  func submitHandwritingAttempt(_ update: SessionInkDraftUpdate) async {
+    guard let repository, var next = sessionRuntime, state == .ready, !isSessionWorking,
+      !update.isEmpty
+    else {
+      return
+    }
+    isSessionWorking = true
+    sessionNotice = nil
+    pendingSessionInkDraft = nil
+    sessionDraftSaveTask?.cancel()
+    sessionDraftSaveTask = nil
+    defer { isSessionWorking = false }
+
+    do {
+      let now = Date()
+      try next.applyInkDraft(update, at: now, resumeToken: UUID())
+      try next.apply(.submitHandwriting(update.artifactID), at: now, resumeToken: UUID())
+      let artifact = makeInkArtifact(update, runtime: next, at: now)
+      var artifacts = sessionInkArtifactsByItemID
+      artifacts[update.itemID] = artifact
+      try await repository.saveSessionCheckpoint(
+        next.record,
+        events: next.allEvents,
+        reviewStates: next.allReviewStates,
+        inkArtifacts: linkedInkArtifacts(in: next, from: artifacts),
+        deletingInkArtifactIDs: []
+      )
+      writeGeneration = try await repository.writeGeneration()
+      sessionRuntime = next
+      sessionInkArtifactsByItemID = artifacts
+      await reloadToday()
+    } catch DomainValidationError.inkArtifactTooLarge,
+      DomainValidationError.inkPreviewTooLarge
+    {
+      sessionNotice = .inkTooLarge
+    } catch is SessionEngineError {
+      sessionNotice = .actionBlocked
+    } catch {
+      sessionNotice = .saveFailed
+    }
+  }
+
+  func deleteSessionInkArtifact(itemID: UUID) async {
+    guard let repository, let runtime = sessionRuntime,
+      let artifact = sessionInkArtifactsByItemID[itemID],
+      state == .ready, !isSessionWorking
+    else {
+      return
+    }
+    isSessionWorking = true
+    sessionNotice = nil
+    defer { isSessionWorking = false }
+
+    do {
+      var artifacts = sessionInkArtifactsByItemID
+      artifacts[itemID] = nil
+      try await repository.saveSessionCheckpoint(
+        runtime.record,
+        events: runtime.allEvents,
+        reviewStates: runtime.allReviewStates,
+        inkArtifacts: linkedInkArtifacts(in: runtime, from: artifacts),
+        deletingInkArtifactIDs: [artifact.id]
+      )
+      writeGeneration = try await repository.writeGeneration()
+      sessionInkArtifactsByItemID = artifacts
+    } catch {
+      sessionNotice = .saveFailed
+    }
+  }
+
   func dismissSessionNotice() {
     sessionNotice = nil
   }
 
   private func drainSessionDrafts() async {
-    while !Task.isCancelled, let update = pendingSessionDraft {
-      pendingSessionDraft = nil
-      await persistSessionDraft(update)
+    while !Task.isCancelled, pendingSessionDraft != nil || pendingSessionInkDraft != nil {
+      if let update = pendingSessionInkDraft {
+        pendingSessionInkDraft = nil
+        await persistSessionInkDraft(update)
+      } else if let update = pendingSessionDraft {
+        pendingSessionDraft = nil
+        await persistSessionDraft(update)
+      }
     }
     sessionDraftSaveTask = nil
 
-    if pendingSessionDraft != nil {
+    if pendingSessionDraft != nil || pendingSessionInkDraft != nil {
       sessionDraftSaveTask = Task { [weak self] in
         await self?.drainSessionDrafts()
       }
@@ -242,7 +378,9 @@ extension PersistenceController {
       try await repository.saveSessionCheckpoint(
         next.record,
         events: next.allEvents,
-        reviewStates: next.allReviewStates
+        reviewStates: next.allReviewStates,
+        inkArtifacts: linkedInkArtifacts(in: next, from: sessionInkArtifactsByItemID),
+        deletingInkArtifactIDs: []
       )
       let generation = try await repository.writeGeneration()
       if let current = sessionRuntime,
@@ -257,6 +395,91 @@ extension PersistenceController {
       // that transition, so the obsolete draft is discarded without interrupting the learner.
     } catch {
       sessionNotice = .saveFailed
+    }
+  }
+
+  private func persistSessionInkDraft(_ update: SessionInkDraftUpdate) async {
+    guard let repository, var next = sessionRuntime, state == .ready else { return }
+    let baseSequence = next.record.checkpointSequence
+
+    do {
+      let now = Date()
+      var artifacts = sessionInkArtifactsByItemID
+      var deletingArtifactIDs: [UUID] = []
+      if update.isEmpty {
+        try next.removeInkDraft(
+          sessionID: update.sessionID,
+          itemID: update.itemID,
+          at: now,
+          resumeToken: UUID()
+        )
+        if let existing = artifacts.removeValue(forKey: update.itemID) {
+          deletingArtifactIDs.append(existing.id)
+        }
+      } else {
+        try next.applyInkDraft(update, at: now, resumeToken: UUID())
+        artifacts[update.itemID] = makeInkArtifact(update, runtime: next, at: now)
+      }
+      try await repository.saveSessionCheckpoint(
+        next.record,
+        events: next.allEvents,
+        reviewStates: next.allReviewStates,
+        inkArtifacts: linkedInkArtifacts(in: next, from: artifacts),
+        deletingInkArtifactIDs: deletingArtifactIDs
+      )
+      let generation = try await repository.writeGeneration()
+      if let current = sessionRuntime,
+        current.record.id == next.record.id,
+        current.record.checkpointSequence <= baseSequence
+      {
+        sessionRuntime = next
+        sessionInkArtifactsByItemID = artifacts
+      }
+      writeGeneration = max(writeGeneration, generation)
+    } catch DomainValidationError.inkArtifactTooLarge,
+      DomainValidationError.inkPreviewTooLarge
+    {
+      sessionNotice = .inkTooLarge
+    } catch is SessionEngineError {
+      // A transition may overtake a queued stroke save; the transition's checkpoint wins.
+    } catch {
+      sessionNotice = .saveFailed
+    }
+  }
+
+  private func makeInkArtifact(
+    _ update: SessionInkDraftUpdate,
+    runtime: SessionRuntimeState,
+    at date: Date
+  ) -> InkArtifact {
+    InkArtifact(
+      id: update.artifactID,
+      memoryItemID: update.itemID,
+      sessionID: update.sessionID,
+      practiceEventID: runtime.eventsByItemID[update.itemID]?.id,
+      inkData: update.inkData,
+      previewData: update.previewData,
+      languages: [update.language],
+      retentionPolicy: update.retentionPolicy,
+      updatedAt: date
+    )
+  }
+
+  private func linkedInkArtifacts(
+    in runtime: SessionRuntimeState,
+    from artifacts: [UUID: InkArtifact]
+  ) -> [InkArtifact] {
+    artifacts.values.filter { artifact in
+      guard let event = runtime.eventsByItemID[artifact.memoryItemID] else { return false }
+      return event.inkArtifactID == artifact.id && artifact.practiceEventID == event.id
+    }
+  }
+
+  private func latestInkArtifactsByItemID(_ artifacts: [InkArtifact]) -> [UUID: InkArtifact] {
+    artifacts.reduce(into: [:]) { result, artifact in
+      if result[artifact.memoryItemID]?.updatedAt ?? .distantPast < artifact.updatedAt {
+        result[artifact.memoryItemID] = artifact
+      }
     }
   }
 

@@ -73,6 +73,36 @@ final class LearningDomainModelTests: XCTestCase {
     }
   }
 
+  func testInkArtifactStorageLimitsAcceptBoundariesAndRejectOversizedPayloads() throws {
+    var artifact = Phase05SyntheticFixtures.make().ink
+    artifact.inkData = Data(
+      repeating: 0xA1,
+      count: InkArtifactStorageLimits.maximumInkByteCount
+    )
+    artifact.previewData = Data(
+      repeating: 0xB2,
+      count: InkArtifactStorageLimits.maximumPreviewByteCount
+    )
+    XCTAssertNoThrow(try artifact.validate())
+
+    artifact.inkData = Data(
+      repeating: 0xA1,
+      count: InkArtifactStorageLimits.maximumInkByteCount + 1
+    )
+    XCTAssertThrowsError(try artifact.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .inkArtifactTooLarge)
+    }
+
+    artifact.inkData = Data([0x01])
+    artifact.previewData = Data(
+      repeating: 0xB2,
+      count: InkArtifactStorageLimits.maximumPreviewByteCount + 1
+    )
+    XCTAssertThrowsError(try artifact.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .inkPreviewTooLarge)
+    }
+  }
+
   func testPhaseFiveLearningPackPayloadDecodesWithoutPhaseSixOptionalFields() throws {
     let original = Phase05SyntheticFixtures.make().pack
     let encoded = try JSONEncoder().encode(original)

@@ -2,6 +2,14 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
+## Phase 11 handwriting
+
+Phase 11 adds **Keyboard** and **Handwriting** choices to the recall step. Handwriting uses PencilKit and supports pen, vector eraser, lasso, undo, redo, and a confirmed full-canvas clear. Each stroke update stores the native PencilKit drawing and a local preview inside the authenticated encrypted session checkpoint. Force-closing, locking, or relaunching at the recall step restores the canvas without revealing the reference answer.
+
+Choose whether to retain handwriting until manual deletion, with the attempt, or only until self-assessment. A saved preview can be explicitly deleted after submission. Handwriting remains a first-class ink artifact linked to the exact practice event; it is not flattened into text. Phase 11 performs no OCR, recognition, semantic comparison, or automatic scoring. Confidence still precedes the reference answer, and the learner completes the existing manual self-assessment.
+
+Ink and preview payloads are bounded to protect local storage and memory. If an unusually large canvas reaches the safe limit, the app keeps the last durable checkpoint and asks the learner to erase or clear part of the canvas before trying again.
+
 ## Approved Phase 10
 
 Open **Progress** after scheduling or completing recall. The single **Delayed recall** card has two clearly labeled parts: **Next scheduled reviews** counts each item's latest saved review date as due now, within the next cumulative 1/7/30 calendar days, or later; **Completed recall results** reports later attempts using cumulative 1-, 7-, and 30-calendar-day gaps between consecutive attempts on the same item. Merely scheduling a future review cannot create a completed recall result.
@@ -166,10 +174,10 @@ Arabic and English are supported as interface languages. Open Settings to select
 
 ## Handwriting
 
-The handwriting workflow is planned in two stages:
+The handwriting workflow has two stages:
 
-1. capture and preserve PencilKit ink with self-assessment;
-2. optional on-device recognition, followed by mandatory user review before assessment.
+1. Phase 11 captures and preserves PencilKit ink with encrypted recovery, preview, retention/deletion, and self-assessment.
+2. Phase 12 may add optional recognition, followed by mandatory user review before any recognized text is used.
 
 Drawings and equations are preserved as ink artifacts and are not flattened into unreliable plain text automatically.
 

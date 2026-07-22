@@ -4,6 +4,7 @@ enum LearningRepositoryError: Error, Equatable {
   case invalidRelationship
   case checkpointEventBelongsToAnotherSession
   case checkpointReviewBelongsToAnotherItem
+  case checkpointInkBelongsToAnotherAttempt
   case learningPackRevisionConflict(packID: String, revision: Int)
 }
 
@@ -380,27 +381,8 @@ actor SQLiteLearningRepository: LearningRepository {
 
   func saveInkArtifact(_ artifact: InkArtifact) async throws {
     try artifact.validate()
-    let key = artifact.id.uuidString
     try write(operation: "save_ink_artifact") {
-      let payload = try codec.seal(artifact, table: Table.inkArtifacts.rawValue, recordKey: key)
-      try connection.execute(
-        """
-        INSERT INTO ink_artifacts(record_key, item_key, session_key, updated_at, payload)
-        VALUES(?, ?, ?, ?, ?)
-        ON CONFLICT(record_key) DO UPDATE SET
-          item_key = excluded.item_key,
-          session_key = excluded.session_key,
-          updated_at = excluded.updated_at,
-          payload = excluded.payload
-        """,
-        bindings: [
-          .text(key),
-          .text(artifact.memoryItemID.uuidString),
-          .text(artifact.sessionID.uuidString),
-          .real(artifact.updatedAt.timeIntervalSince1970),
-          .blob(payload),
-        ]
-      )
+      try upsertInkArtifact(artifact)
     }
   }
 
@@ -419,6 +401,16 @@ actor SQLiteLearningRepository: LearningRepository {
       table: .inkArtifacts,
       sql: "SELECT record_key, payload FROM ink_artifacts WHERE item_key = ? ORDER BY updated_at",
       bindings: [.text(memoryItemID.uuidString)]
+    )
+  }
+
+  func inkArtifacts(sessionID: UUID) async throws -> [InkArtifact] {
+    try fetchMany(
+      InkArtifact.self,
+      table: .inkArtifacts,
+      sql:
+        "SELECT record_key, payload FROM ink_artifacts WHERE session_key = ? ORDER BY updated_at",
+      bindings: [.text(sessionID.uuidString)]
     )
   }
 
@@ -470,6 +462,8 @@ actor SQLiteLearningRepository: LearningRepository {
       session,
       events: events,
       reviewStates: [],
+      inkArtifacts: [],
+      deletingInkArtifactIDs: [],
       beforeCommit: nil
     )
   }
@@ -483,6 +477,25 @@ actor SQLiteLearningRepository: LearningRepository {
       session,
       events: events,
       reviewStates: reviewStates,
+      inkArtifacts: [],
+      deletingInkArtifactIDs: [],
+      beforeCommit: nil
+    )
+  }
+
+  func saveSessionCheckpoint(
+    _ session: SessionRecord,
+    events: [PracticeEvent],
+    reviewStates: [ReviewState],
+    inkArtifacts: [InkArtifact],
+    deletingInkArtifactIDs: [UUID]
+  ) async throws {
+    try saveSessionCheckpoint(
+      session,
+      events: events,
+      reviewStates: reviewStates,
+      inkArtifacts: inkArtifacts,
+      deletingInkArtifactIDs: deletingInkArtifactIDs,
       beforeCommit: nil
     )
   }
@@ -496,6 +509,8 @@ actor SQLiteLearningRepository: LearningRepository {
       session,
       events: events,
       reviewStates: [],
+      inkArtifacts: [],
+      deletingInkArtifactIDs: [],
       beforeCommit: beforeCommit
     )
   }
@@ -510,6 +525,8 @@ actor SQLiteLearningRepository: LearningRepository {
       session,
       events: events,
       reviewStates: reviewStates,
+      inkArtifacts: [],
+      deletingInkArtifactIDs: [],
       beforeCommit: beforeCommit
     )
   }
@@ -631,6 +648,8 @@ actor SQLiteLearningRepository: LearningRepository {
     _ session: SessionRecord,
     events: [PracticeEvent],
     reviewStates: [ReviewState],
+    inkArtifacts: [InkArtifact],
+    deletingInkArtifactIDs: [UUID],
     beforeCommit: (@Sendable () throws -> Void)?
   ) throws {
     try session.validate()
@@ -647,6 +666,19 @@ actor SQLiteLearningRepository: LearningRepository {
         throw LearningRepositoryError.checkpointReviewBelongsToAnotherItem
       }
     }
+    let eventsByID = Dictionary(uniqueKeysWithValues: events.map { ($0.id, $0) })
+    for artifact in inkArtifacts {
+      try artifact.validate()
+      guard artifact.sessionID == session.id,
+        plannedItemIDs.contains(artifact.memoryItemID),
+        let eventID = artifact.practiceEventID,
+        let event = eventsByID[eventID],
+        event.memoryItemID == artifact.memoryItemID,
+        event.inkArtifactID == artifact.id
+      else {
+        throw LearningRepositoryError.checkpointInkBelongsToAnotherAttempt
+      }
+    }
 
     try write(operation: "save_session_checkpoint") {
       try upsertSessionRecord(session)
@@ -655,6 +687,15 @@ actor SQLiteLearningRepository: LearningRepository {
       }
       for reviewState in reviewStates {
         try upsertReviewState(reviewState)
+      }
+      for artifact in inkArtifacts {
+        try upsertInkArtifact(artifact)
+      }
+      for artifactID in deletingInkArtifactIDs {
+        try connection.execute(
+          "DELETE FROM ink_artifacts WHERE record_key = ? AND session_key = ?",
+          bindings: [.text(artifactID.uuidString), .text(session.id.uuidString)]
+        )
       }
 
       if session.status == .completed || session.status == .abandoned {
@@ -730,6 +771,33 @@ actor SQLiteLearningRepository: LearningRepository {
         .text(event.sessionID.uuidString),
         .text(event.memoryItemID.uuidString),
         .real(event.occurredAt.timeIntervalSince1970),
+        .blob(payload),
+      ]
+    )
+  }
+
+  private func upsertInkArtifact(_ artifact: InkArtifact) throws {
+    let key = artifact.id.uuidString
+    let payload = try codec.seal(
+      artifact,
+      table: Table.inkArtifacts.rawValue,
+      recordKey: key
+    )
+    try connection.execute(
+      """
+      INSERT INTO ink_artifacts(record_key, item_key, session_key, updated_at, payload)
+      VALUES(?, ?, ?, ?, ?)
+      ON CONFLICT(record_key) DO UPDATE SET
+        item_key = excluded.item_key,
+        session_key = excluded.session_key,
+        updated_at = excluded.updated_at,
+        payload = excluded.payload
+      """,
+      bindings: [
+        .text(key),
+        .text(artifact.memoryItemID.uuidString),
+        .text(artifact.sessionID.uuidString),
+        .real(artifact.updatedAt.timeIntervalSince1970),
         .blob(payload),
       ]
     )

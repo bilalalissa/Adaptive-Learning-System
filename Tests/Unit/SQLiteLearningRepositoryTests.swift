@@ -53,6 +53,51 @@ final class SQLiteLearningRepositoryTests: XCTestCase {
     XCTAssertNil(deletedSettings)
   }
 
+  func testLargeInkRoundTripsAndOversizedInkFailsBeforeWrite() async throws {
+    let store = try TemporaryPersistenceStore()
+    defer { store.remove() }
+    let repository = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+    let fixtures = Phase05SyntheticFixtures.make()
+    try await repository.saveUserProfile(fixtures.profile)
+    try await repository.saveLearningPack(fixtures.pack)
+    try await repository.saveLearningUnit(fixtures.unit)
+    try await repository.saveMemoryItem(fixtures.item)
+    try await repository.saveSessionRecord(fixtures.session)
+    let largeArtifact = InkArtifact(
+      memoryItemID: fixtures.ink.memoryItemID,
+      sessionID: fixtures.ink.sessionID,
+      inkData: Data(repeating: 0xA5, count: 1_000_000),
+      previewData: Data(repeating: 0x5A, count: 1_000_000),
+      retentionPolicy: .keepWithAttempt,
+      updatedAt: fixtures.ink.updatedAt
+    )
+
+    try await repository.saveInkArtifact(largeArtifact)
+    let recoveredLargeArtifact = try await repository.inkArtifact(id: largeArtifact.id)
+    XCTAssertEqual(recoveredLargeArtifact, largeArtifact)
+    let generationAfterLargeWrite = try await repository.writeGeneration()
+
+    let oversizedArtifact = InkArtifact(
+      memoryItemID: fixtures.ink.memoryItemID,
+      sessionID: fixtures.ink.sessionID,
+      inkData: Data(
+        repeating: 0xFF,
+        count: InkArtifactStorageLimits.maximumInkByteCount + 1
+      )
+    )
+    do {
+      try await repository.saveInkArtifact(oversizedArtifact)
+      XCTFail("Oversized handwriting must be rejected")
+    } catch {
+      XCTAssertEqual(error as? DomainValidationError, .inkArtifactTooLarge)
+    }
+
+    let rejectedArtifact = try await repository.inkArtifact(id: oversizedArtifact.id)
+    let generationAfterRejectedWrite = try await repository.writeGeneration()
+    XCTAssertNil(rejectedArtifact)
+    XCTAssertEqual(generationAfterRejectedWrite, generationAfterLargeWrite)
+  }
+
   func testCheckpointSurvivesRepositoryReopenAndCompletedSessionClearsAutosave() async throws {
     let store = try TemporaryPersistenceStore()
     defer { store.remove() }

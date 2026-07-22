@@ -4,6 +4,45 @@ import XCTest
 @testable import AdaptiveLearning
 
 final class SessionStateMachineTests: XCTestCase {
+  func testHandwritingRetentionPoliciesDeleteOnlyAtTheirConfiguredBoundary() {
+    XCTAssertFalse(
+      SessionInkRetentionDecision.shouldDeleteArtifact(
+        with: .keepUntilUserDeletes,
+        after: .submitSelfAssessment(.correct)
+      )
+    )
+    XCTAssertFalse(
+      SessionInkRetentionDecision.shouldDeleteArtifact(
+        with: .keepWithAttempt,
+        after: .submitSelfAssessment(.incorrect)
+      )
+    )
+    XCTAssertTrue(
+      SessionInkRetentionDecision.shouldDeleteArtifact(
+        with: .discardAfterAssessment,
+        after: .submitSelfAssessment(.partial)
+      )
+    )
+    XCTAssertFalse(
+      SessionInkRetentionDecision.shouldDeleteArtifact(
+        with: .discardAfterAssessment,
+        after: .submitConfidence(50)
+      )
+    )
+    XCTAssertTrue(
+      SessionInkRetentionDecision.shouldDeleteArtifact(
+        with: .keepUntilUserDeletes,
+        after: .submitAnswer("typed replacement")
+      )
+    )
+    XCTAssertTrue(
+      SessionInkRetentionDecision.shouldDeleteArtifact(
+        with: .keepWithAttempt,
+        after: .skip
+      )
+    )
+  }
+
   func testLifecycleVocabularyCoversTheProductFlowAndTerminalStates() {
     XCTAssertEqual(
       SessionLifecycleState.allCases,
@@ -85,6 +124,77 @@ final class SessionStateMachineTests: XCTestCase {
     try apply(.submitConfidence(50), to: &runtime, second: 5)
 
     XCTAssertEqual(runtime.referenceAnswer, "Reference answer 1")
+  }
+
+  func testHandwritingAttemptUsesArtifactLinkWithoutInventingAnswerText() throws {
+    var runtime = try makeRuntimeAtAttempt()
+    let itemID = try XCTUnwrap(runtime.currentItem?.id)
+    let artifactID = SessionStableIdentifier.inkArtifactID(
+      sessionID: runtime.record.id,
+      itemID: itemID
+    )
+    let draft = SessionInkDraftUpdate(
+      sessionID: runtime.record.id,
+      itemID: itemID,
+      artifactID: artifactID,
+      inkData: Data("PHASE11_INK".utf8),
+      previewData: Data("PHASE11_PREVIEW".utf8),
+      isEmpty: false,
+      language: .arabic,
+      retentionPolicy: .keepWithAttempt
+    )
+
+    try runtime.applyInkDraft(draft, at: date(4), resumeToken: token(4))
+    XCTAssertEqual(runtime.record.currentStep, .attempt)
+    XCTAssertEqual(runtime.currentEvent?.inkArtifactID, artifactID)
+    XCTAssertEqual(runtime.currentEvent?.behavior.inputMode, .handwriting)
+    XCTAssertNil(runtime.currentEvent?.answerText)
+
+    try apply(.submitHandwriting(artifactID), to: &runtime, second: 5)
+    XCTAssertEqual(runtime.record.currentStep, .confidence)
+    XCTAssertNil(runtime.referenceAnswer)
+    try apply(.submitConfidence(75), to: &runtime, second: 6)
+    XCTAssertEqual(runtime.referenceAnswer, "Reference answer 1")
+
+    let recoveredRuntime = try recovered(runtime)
+    XCTAssertEqual(recoveredRuntime.currentEvent?.inkArtifactID, artifactID)
+    XCTAssertEqual(recoveredRuntime.currentEvent?.behavior.inputMode, .handwriting)
+  }
+
+  func testConfirmedCanvasClearRemovesUnsubmittedInkLink() throws {
+    var runtime = try makeRuntimeAtAttempt()
+    let itemID = try XCTUnwrap(runtime.currentItem?.id)
+    let artifactID = SessionStableIdentifier.inkArtifactID(
+      sessionID: runtime.record.id,
+      itemID: itemID
+    )
+    try runtime.applyInkDraft(
+      SessionInkDraftUpdate(
+        sessionID: runtime.record.id,
+        itemID: itemID,
+        artifactID: artifactID,
+        inkData: Data([1, 2, 3]),
+        previewData: Data([4, 5, 6]),
+        isEmpty: false,
+        language: .english,
+        retentionPolicy: .keepUntilUserDeletes
+      ),
+      at: date(4),
+      resumeToken: token(4)
+    )
+
+    try runtime.removeInkDraft(
+      sessionID: runtime.record.id,
+      itemID: itemID,
+      at: date(5),
+      resumeToken: token(5)
+    )
+
+    XCTAssertNil(runtime.currentEvent?.inkArtifactID)
+    XCTAssertFalse(try XCTUnwrap(runtime.currentEvent).hasAttemptResponse)
+    XCTAssertThrowsError(
+      try runtime.apply(.submitConfidence(50), at: date(6), resumeToken: token(6))
+    )
   }
 
   func testEncryptedDraftFieldsCheckpointWithoutAdvancingTheSession() throws {

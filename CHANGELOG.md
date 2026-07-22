@@ -6,6 +6,17 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 11 — 2026-07-21
+
+- Added a bilingual PencilKit recall mode with pen, vector eraser, lasso, undo/redo, confirmed clear, keyboard fallback, and independent answer-language direction.
+- Persisted native drawing bytes and bounded local previews as authenticated encrypted `InkArtifact` records linked to the exact session, item, and practice event.
+- Added atomic live-stroke checkpoints plus lock, background, force-close, and relaunch recovery without revealing the reference answer.
+- Added manual self-assessment without OCR, recognition, semantic-comparison, or automatic-scoring claims; Phase 12 remains responsible for recognition and user review.
+- Added retain-until-delete, retain-with-attempt, and discard-after-assessment policies with confirmation-gated clear and saved-artifact deletion.
+- Added explicit ink/preview size limits, dimension-bounded preview rendering, bilingual oversized-canvas guidance, and fail-closed writes without partial persistence.
+- Added state-machine, encrypted recovery/deletion, payload-boundary, large-artifact, retention-policy, plaintext-leakage, compatibility, and focused end-to-end UI coverage.
+- Built, signed, installed, launched, and manually accepted the final candidate with a real Apple Pencil on MPad.
+
 ## Phase 10 — 2026-07-21
 
 - Replaced the Progress placeholder with a bilingual, read-only dashboard derived from encrypted local practice and session records.

@@ -59,6 +59,7 @@ protocol InkArtifactRepository: Sendable {
   func saveInkArtifact(_ artifact: InkArtifact) async throws
   func inkArtifact(id: UUID) async throws -> InkArtifact?
   func inkArtifacts(memoryItemID: UUID) async throws -> [InkArtifact]
+  func inkArtifacts(sessionID: UUID) async throws -> [InkArtifact]
   func deleteInkArtifact(id: UUID) async throws
 }
 
@@ -77,6 +78,13 @@ protocol SessionCheckpointRepository: Sendable {
     _ session: SessionRecord,
     events: [PracticeEvent],
     reviewStates: [ReviewState]
+  ) async throws
+  func saveSessionCheckpoint(
+    _ session: SessionRecord,
+    events: [PracticeEvent],
+    reviewStates: [ReviewState],
+    inkArtifacts: [InkArtifact],
+    deletingInkArtifactIDs: [UUID]
   ) async throws
   func recoverMostRecentSession() async throws -> SessionRecord?
   func recoverMostRecentSession(excludingSessionID: UUID?) async throws -> SessionRecord?

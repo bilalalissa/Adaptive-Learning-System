@@ -63,9 +63,23 @@ struct SessionView: View {
         case .active:
           SessionActiveView(
             runtime: runtime,
+            inkArtifact: runtime.currentItem.flatMap {
+              persistenceController.sessionInkArtifactsByItemID[$0.id]
+            },
             isWorking: persistenceController.isSessionWorking,
             perform: perform,
-            queueDraft: persistenceController.queueSessionDraft
+            queueDraft: persistenceController.queueSessionDraft,
+            queueInkDraft: persistenceController.queueSessionInkDraft,
+            submitInk: { update in
+              Task {
+                await persistenceController.submitHandwritingAttempt(update)
+              }
+            },
+            deleteInk: { itemID in
+              Task {
+                await persistenceController.deleteSessionInkArtifact(itemID: itemID)
+              }
+            }
           )
           .id(
             "\(runtime.record.id)-\(runtime.record.currentItemIndex)-\(runtime.record.currentStep.rawValue)"
@@ -143,6 +157,7 @@ struct SessionView: View {
     case .unavailablePack: key = .sessionNoticeUnavailable
     case .recoveryBlocked: key = .sessionNoticeRecovery
     case .saveFailed: key = .sessionNoticeSave
+    case .inkTooLarge: key = .sessionNoticeInkTooLarge
     case .actionBlocked: key = .sessionNoticeAction
     }
     return L10n.string(key, language: languageSettings.uiLocale)
@@ -227,29 +242,54 @@ private struct SessionChooserView: View {
 private struct SessionActiveView: View {
   @EnvironmentObject private var languageSettings: LanguageSettings
   let runtime: SessionRuntimeState
+  let inkArtifact: InkArtifact?
   let isWorking: Bool
   let perform: (SessionAction) -> Void
   let queueDraft: (SessionDraftUpdate) -> Void
+  let queueInkDraft: (SessionInkDraftUpdate) -> Void
+  let submitInk: (SessionInkDraftUpdate) -> Void
+  let deleteInk: (UUID) -> Void
 
   @State private var activationText: String
   @State private var answerText: String
   @State private var correctionText: String
   @State private var transferText: String
+  @State private var inputMode: PracticeInputMode
+  @State private var retentionPolicy: InkRetentionPolicy
+  @State private var showsClearConfirmation = false
+  @State private var showsDeleteConfirmation = false
+  @StateObject private var handwritingModel: HandwritingCanvasModel
 
   init(
     runtime: SessionRuntimeState,
+    inkArtifact: InkArtifact?,
     isWorking: Bool,
     perform: @escaping (SessionAction) -> Void,
-    queueDraft: @escaping (SessionDraftUpdate) -> Void
+    queueDraft: @escaping (SessionDraftUpdate) -> Void,
+    queueInkDraft: @escaping (SessionInkDraftUpdate) -> Void,
+    submitInk: @escaping (SessionInkDraftUpdate) -> Void,
+    deleteInk: @escaping (UUID) -> Void
   ) {
     self.runtime = runtime
+    self.inkArtifact = inkArtifact
     self.isWorking = isWorking
     self.perform = perform
     self.queueDraft = queueDraft
+    self.queueInkDraft = queueInkDraft
+    self.submitInk = submitInk
+    self.deleteInk = deleteInk
     _activationText = State(initialValue: runtime.record.activationText ?? "")
     _answerText = State(initialValue: runtime.currentEvent?.answerText ?? "")
     _correctionText = State(initialValue: runtime.currentEvent?.correctionText ?? "")
     _transferText = State(initialValue: runtime.currentEvent?.transferText ?? "")
+    _inputMode = State(
+      initialValue: runtime.currentEvent?.behavior.inputMode
+        ?? (inkArtifact == nil ? .keyboard : .handwriting)
+    )
+    _retentionPolicy = State(initialValue: inkArtifact?.retentionPolicy ?? .keepWithAttempt)
+    _handwritingModel = StateObject(
+      wrappedValue: HandwritingCanvasModel(inkData: inkArtifact?.inkData)
+    )
   }
 
   var body: some View {
@@ -269,6 +309,34 @@ private struct SessionActiveView: View {
           .padding(18)
           .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
       }
+    }
+    .confirmationDialog(
+      L10n.string(.sessionInkClearConfirm, language: languageSettings.uiLocale),
+      isPresented: $showsClearConfirmation,
+      titleVisibility: .visible
+    ) {
+      Button(
+        L10n.string(.sessionInkClear, language: languageSettings.uiLocale),
+        role: .destructive
+      ) {
+        handwritingModel.clear()
+      }
+      Button(L10n.string(.sessionCancel, language: languageSettings.uiLocale), role: .cancel) {}
+    }
+    .confirmationDialog(
+      L10n.string(.sessionInkDeleteConfirm, language: languageSettings.uiLocale),
+      isPresented: $showsDeleteConfirmation,
+      titleVisibility: .visible
+    ) {
+      Button(
+        L10n.string(.sessionInkDelete, language: languageSettings.uiLocale),
+        role: .destructive
+      ) {
+        if let itemID = runtime.currentItem?.id {
+          deleteInk(itemID)
+        }
+      }
+      Button(L10n.string(.sessionCancel, language: languageSettings.uiLocale), role: .cancel) {}
     }
   }
 
@@ -423,17 +491,109 @@ private struct SessionActiveView: View {
       .foregroundStyle(.green)
       .accessibilityIdentifier("session.answer.hidden")
 
-      SessionTextEditor(
-        text: $answerText,
-        language: languageSettings.answerLanguage,
-        identifier: "session.answer.editor",
-        placeholder: L10n.string(.sessionAnswerPlaceholder, language: languageSettings.uiLocale),
-        onTextChange: { saveDraft(.answer, text: $0) }
-      )
-      primaryButton(.sessionSubmitAnswer, identifier: "session.answer.submit") {
-        perform(.submitAnswer(answerText))
+      Picker(
+        L10n.string(.sessionInputMode, language: languageSettings.uiLocale),
+        selection: $inputMode
+      ) {
+        Text(L10n.string(.sessionInputKeyboard, language: languageSettings.uiLocale))
+          .tag(PracticeInputMode.keyboard)
+        Text(L10n.string(.sessionInputHandwriting, language: languageSettings.uiLocale))
+          .tag(PracticeInputMode.handwriting)
       }
-      .disabled(answerText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+      .pickerStyle(.segmented)
+      .accessibilityIdentifier("session.input.mode")
+
+      if inputMode == .handwriting {
+        handwritingAttempt
+      } else {
+        SessionTextEditor(
+          text: $answerText,
+          language: languageSettings.answerLanguage,
+          identifier: "session.answer.editor",
+          placeholder: L10n.string(.sessionAnswerPlaceholder, language: languageSettings.uiLocale),
+          onTextChange: { saveDraft(.answer, text: $0) }
+        )
+        primaryButton(.sessionSubmitAnswer, identifier: "session.answer.submit") {
+          perform(.submitAnswer(answerText))
+        }
+        .disabled(answerText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+      }
+    }
+  }
+
+  private var handwritingAttempt: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      HStack(spacing: 10) {
+        handwritingToolButton(.pen, key: .sessionInkPen, symbol: "pencil.tip")
+        handwritingToolButton(.eraser, key: .sessionInkEraser, symbol: "eraser")
+        handwritingToolButton(.lasso, key: .sessionInkLasso, symbol: "lasso")
+        Spacer()
+        Button {
+          handwritingModel.undo()
+        } label: {
+          Label(
+            L10n.string(.sessionInkUndo, language: languageSettings.uiLocale),
+            systemImage: "arrow.uturn.backward")
+        }
+        .disabled(!handwritingModel.canUndo)
+        .accessibilityIdentifier("session.handwriting.undo")
+        Button {
+          handwritingModel.redo()
+        } label: {
+          Label(
+            L10n.string(.sessionInkRedo, language: languageSettings.uiLocale),
+            systemImage: "arrow.uturn.forward")
+        }
+        .disabled(!handwritingModel.canRedo)
+        .accessibilityIdentifier("session.handwriting.redo")
+        Button(role: .destructive) {
+          showsClearConfirmation = true
+        } label: {
+          Label(
+            L10n.string(.sessionInkClear, language: languageSettings.uiLocale), systemImage: "trash"
+          )
+        }
+        .disabled(!handwritingModel.hasInk)
+        .accessibilityIdentifier("session.handwriting.clear")
+      }
+      .labelStyle(.iconOnly)
+
+      HandwritingCanvas(model: handwritingModel)
+        .frame(minHeight: 340)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay {
+          RoundedRectangle(cornerRadius: 12)
+            .stroke(Color.secondary.opacity(0.25))
+        }
+        .onAppear {
+          handwritingModel.onChange = { snapshot in
+            queueInkDraft(makeInkUpdate(snapshot))
+          }
+        }
+
+      Picker(
+        L10n.string(.sessionInkRetention, language: languageSettings.uiLocale),
+        selection: $retentionPolicy
+      ) {
+        ForEach(InkRetentionPolicy.allCases, id: \.rawValue) { policy in
+          Text(retentionLabel(policy)).tag(policy)
+        }
+      }
+      .onChange(of: retentionPolicy) { _, _ in
+        let snapshot = handwritingModel.snapshot()
+        guard !snapshot.isEmpty else { return }
+        queueInkDraft(makeInkUpdate(snapshot))
+      }
+      .accessibilityIdentifier("session.handwriting.retention")
+
+      Text(L10n.string(.sessionInkNoRecognition, language: languageSettings.uiLocale))
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+
+      primaryButton(.sessionSubmitAnswer, identifier: "session.handwriting.submit") {
+        submitInk(makeInkUpdate(handwritingModel.snapshot()))
+      }
+      .disabled(!handwritingModel.hasInk)
     }
   }
 
@@ -605,11 +765,31 @@ private struct SessionActiveView: View {
     VStack(alignment: .leading, spacing: 12) {
       Text(L10n.string(.sessionYourResponse, language: languageSettings.uiLocale))
         .font(.headline)
-      DirectionalText(
-        text: runtime.currentEvent?.answerText ?? "",
-        language: languageSettings.answerLanguage,
-        identifier: "session.response"
-      )
+      if runtime.currentEvent?.behavior.inputMode == .handwriting {
+        if let inkArtifact {
+          HandwritingPreview(artifact: inkArtifact)
+          Button(role: .destructive) {
+            showsDeleteConfirmation = true
+          } label: {
+            Label(
+              L10n.string(.sessionInkDelete, language: languageSettings.uiLocale),
+              systemImage: "trash"
+            )
+          }
+          .disabled(isWorking)
+          .accessibilityIdentifier("session.handwriting.delete")
+        } else {
+          Text(L10n.string(.sessionInkDeleted, language: languageSettings.uiLocale))
+            .foregroundStyle(.secondary)
+            .accessibilityIdentifier("session.handwriting.deleted")
+        }
+      } else {
+        DirectionalText(
+          text: runtime.currentEvent?.answerText ?? "",
+          language: languageSettings.answerLanguage,
+          identifier: "session.response"
+        )
+      }
       Divider()
       Text(L10n.string(.sessionReferenceAnswer, language: languageSettings.uiLocale))
         .font(.headline)
@@ -668,6 +848,48 @@ private struct SessionActiveView: View {
         text: text
       )
     )
+  }
+
+  private func makeInkUpdate(_ snapshot: HandwritingSnapshot) -> SessionInkDraftUpdate {
+    SessionInkDraftUpdate(
+      sessionID: runtime.record.id,
+      itemID: runtime.currentItem!.id,
+      artifactID: SessionStableIdentifier.inkArtifactID(
+        sessionID: runtime.record.id,
+        itemID: runtime.currentItem!.id
+      ),
+      inkData: snapshot.inkData,
+      previewData: snapshot.previewData,
+      isEmpty: snapshot.isEmpty,
+      language: languageSettings.answerLanguage,
+      retentionPolicy: retentionPolicy
+    )
+  }
+
+  private func handwritingToolButton(
+    _ tool: HandwritingTool,
+    key: LocalizedCopy,
+    symbol: String
+  ) -> some View {
+    Button {
+      handwritingModel.select(tool)
+    } label: {
+      Label(L10n.string(key, language: languageSettings.uiLocale), systemImage: symbol)
+    }
+    .buttonStyle(.bordered)
+    .tint(tool == handwritingModel.selectedTool ? .accentColor : .secondary)
+    .accessibilityIdentifier("session.handwriting.tool.\(tool.rawValue)")
+  }
+
+  private func retentionLabel(_ policy: InkRetentionPolicy) -> String {
+    switch policy {
+    case .keepUntilUserDeletes:
+      L10n.string(.sessionInkRetentionManual, language: languageSettings.uiLocale)
+    case .keepWithAttempt:
+      L10n.string(.sessionInkRetentionAttempt, language: languageSettings.uiLocale)
+    case .discardAfterAssessment:
+      L10n.string(.sessionInkRetentionDiscard, language: languageSettings.uiLocale)
+    }
   }
 
   private func stepTitle(_ step: SessionStep) -> String {

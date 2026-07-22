@@ -84,6 +84,7 @@ enum SessionAction: Equatable, Sendable {
   case submitActivation(String)
   case continueLearning
   case submitAnswer(String)
+  case submitHandwriting(UUID)
   case submitConfidence(Int)
   case submitSelfAssessment(SessionSelfAssessment)
   case submitCorrection(String)
@@ -109,6 +110,17 @@ struct SessionDraftUpdate: Equatable, Sendable {
   let itemID: UUID
   let field: Field
   let text: String
+}
+
+struct SessionInkDraftUpdate: Equatable, Sendable {
+  let sessionID: UUID
+  let itemID: UUID
+  let artifactID: UUID
+  let inkData: Data
+  let previewData: Data?
+  let isEmpty: Bool
+  let language: AppLanguage
+  let retentionPolicy: InkRetentionPolicy
 }
 
 struct SessionLearningContext: Equatable, Sendable {
@@ -197,7 +209,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       let item = currentItem,
       let event = eventsByItemID[item.id],
       event.behavior.wasAnswerRevealed,
-      nonempty(event.answerText) != nil,
+      event.hasAttemptResponse,
       event.confidenceBeforeFeedback != nil
     else {
       return nil
@@ -290,6 +302,38 @@ struct SessionRuntimeState: Equatable, Sendable {
         throw SessionEngineError.answerRevealBlocked
       }
       event.answerText = answer
+      event.inkArtifactID = nil
+      event.behavior.inputMode = .keyboard
+      event.confidenceBeforeFeedback = nil
+      event.selfAssessment = nil
+      event.correctionText = nil
+      event.transferText = nil
+      event.scheduledIntervalDays = nil
+      event.scheduledReviewAt = nil
+      event.skippedAt = nil
+      event.learningCompletedAt = nil
+      event.schedulerVersion = nil
+      event.schedulerGrade = nil
+      event.schedulingReasonCodes = nil
+      event.schedulerPreviousIntervalDays = nil
+      event.schedulerPreviousLapseCount = nil
+      event.score = nil
+      event.behavior.responseLatencyMilliseconds = Self.milliseconds(
+        from: event.occurredAt,
+        to: date
+      )
+      eventsByItemID[event.memoryItemID] = event
+      record.currentStep = .confidence
+
+    case .submitHandwriting(let artifactID):
+      try require(step: .attempt)
+      var event = try ensureCurrentEvent(at: date)
+      guard !event.behavior.wasAnswerRevealed else {
+        throw SessionEngineError.answerRevealBlocked
+      }
+      event.answerText = nil
+      event.inkArtifactID = artifactID
+      event.behavior.inputMode = .handwriting
       event.confidenceBeforeFeedback = nil
       event.selfAssessment = nil
       event.correctionText = nil
@@ -316,7 +360,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       guard (0...100).contains(confidence) else {
         throw SessionEngineError.invalidConfidence
       }
-      guard var event = currentEvent, nonempty(event.answerText) != nil else {
+      guard var event = currentEvent, event.hasAttemptResponse else {
         throw SessionEngineError.attemptRequired
       }
       guard !event.behavior.wasAnswerRevealed else {
@@ -386,6 +430,7 @@ struct SessionRuntimeState: Equatable, Sendable {
         throw SessionEngineError.answerRevealBlocked
       }
       event.answerText = nil
+      event.inkArtifactID = nil
       event.confidenceBeforeFeedback = nil
       event.score = nil
       event.selfAssessment = nil
@@ -431,6 +476,7 @@ struct SessionRuntimeState: Equatable, Sendable {
         throw SessionEngineError.answerRevealBlocked
       }
       event.answerText = draft
+      event.behavior.inputMode = .keyboard
       eventsByItemID[event.memoryItemID] = event
     case .correction:
       try require(step: .correct)
@@ -448,6 +494,52 @@ struct SessionRuntimeState: Equatable, Sendable {
       eventsByItemID[event.memoryItemID] = event
     }
 
+    checkpoint(at: date, resumeToken: resumeToken)
+    try validateForRecovery()
+  }
+
+  mutating func applyInkDraft(
+    _ update: SessionInkDraftUpdate,
+    at date: Date,
+    resumeToken: UUID
+  ) throws {
+    guard record.status == .active else { throw SessionEngineError.invalidStatus }
+    guard record.id == update.sessionID, currentItem?.id == update.itemID else {
+      throw SessionEngineError.invalidItemPlan
+    }
+    try require(step: .attempt)
+    var event = try ensureCurrentEvent(at: date)
+    guard !event.behavior.wasAnswerRevealed else {
+      throw SessionEngineError.answerRevealBlocked
+    }
+    event.answerText = nil
+    event.inkArtifactID = update.artifactID
+    event.behavior.inputMode = .handwriting
+    eventsByItemID[event.memoryItemID] = event
+    checkpoint(at: date, resumeToken: resumeToken)
+    try validateForRecovery()
+  }
+
+  mutating func removeInkDraft(
+    sessionID: UUID,
+    itemID: UUID,
+    at date: Date,
+    resumeToken: UUID
+  ) throws {
+    guard record.status == .active else { throw SessionEngineError.invalidStatus }
+    guard record.id == sessionID, currentItem?.id == itemID else {
+      throw SessionEngineError.invalidItemPlan
+    }
+    try require(step: .attempt)
+    var event = try ensureCurrentEvent(at: date)
+    guard !event.behavior.wasAnswerRevealed else {
+      throw SessionEngineError.answerRevealBlocked
+    }
+    event.inkArtifactID = nil
+    if nonempty(event.answerText) == nil {
+      event.behavior.inputMode = .keyboard
+    }
+    eventsByItemID[event.memoryItemID] = event
     checkpoint(at: date, resumeToken: resumeToken)
     try validateForRecovery()
   }
@@ -487,7 +579,7 @@ struct SessionRuntimeState: Equatable, Sendable {
         throw SessionEngineError.invalidRecoveredState
       }
       if event.behavior.wasAnswerRevealed {
-        guard nonempty(event.answerText) != nil, event.confidenceBeforeFeedback != nil else {
+        guard event.hasAttemptResponse, event.confidenceBeforeFeedback != nil else {
           throw SessionEngineError.invalidRecoveredState
         }
       }
@@ -549,7 +641,7 @@ struct SessionRuntimeState: Equatable, Sendable {
         throw SessionEngineError.invalidRecoveredState
       }
     case .confidence:
-      guard nonempty(event.answerText) != nil, !event.behavior.wasAnswerRevealed else {
+      guard event.hasAttemptResponse, !event.behavior.wasAnswerRevealed else {
         throw SessionEngineError.invalidRecoveredState
       }
     case .feedback:
@@ -718,6 +810,12 @@ private func nonempty(_ value: String?) -> String? {
   return trimmed
 }
 
+extension PracticeEvent {
+  var hasAttemptResponse: Bool {
+    nonempty(answerText) != nil || inkArtifactID != nil
+  }
+}
+
 enum SessionStableIdentifier {
   static func practiceEventID(sessionID: UUID, itemID: UUID) -> UUID {
     uuid(input: "Session|\(sessionID.uuidString)|PracticeEvent|\(itemID.uuidString)")
@@ -725,6 +823,10 @@ enum SessionStableIdentifier {
 
   static func reviewStateID(itemID: UUID) -> UUID {
     uuid(input: "ReviewState|\(itemID.uuidString)")
+  }
+
+  static func inkArtifactID(sessionID: UUID, itemID: UUID) -> UUID {
+    uuid(input: "Session|\(sessionID.uuidString)|InkArtifact|\(itemID.uuidString)")
   }
 
   private static func uuid(input: String) -> UUID {

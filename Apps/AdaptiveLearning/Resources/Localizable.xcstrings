@@ -1107,6 +1107,114 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Submit attempt" } }
       }
     },
+    "session.input.mode" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "طريقة الإجابة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Answer method" } }
+      }
+    },
+    "session.input.keyboard" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لوحة المفاتيح" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keyboard" } }
+      }
+    },
+    "session.input.handwriting" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الكتابة اليدوية" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Handwriting" } }
+      }
+    },
+    "session.ink.pen" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "قلم" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pen" } }
+      }
+    },
+    "session.ink.eraser" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ممحاة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Eraser" } }
+      }
+    },
+    "session.ink.lasso" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تحديد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Lasso" } }
+      }
+    },
+    "session.ink.undo" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تراجع" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Undo" } }
+      }
+    },
+    "session.ink.redo" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إعادة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Redo" } }
+      }
+    },
+    "session.ink.clear" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مسح اللوحة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear canvas" } }
+      }
+    },
+    "session.ink.clear.confirm" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "هل تريد مسح كل الكتابة اليدوية؟ لا يمكن التراجع عن هذا الإجراء بعد الحفظ." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear all handwriting? This cannot be undone after it is saved." } }
+      }
+    },
+    "session.ink.retention" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "الاحتفاظ بالكتابة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep handwriting" } }
+      }
+    },
+    "session.ink.retention.manual" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حتى أحذفها" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Until I delete it" } }
+      }
+    },
+    "session.ink.retention.attempt" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مع سجل المحاولة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "With the attempt" } }
+      }
+    },
+    "session.ink.retention.discard" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حذفها بعد التقييم الذاتي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete after self-assessment" } }
+      }
+    },
+    "session.ink.no_recognition" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تُحفظ الخطوط والمعاينة مشفّرتين. لا يجري تحويل الكتابة إلى نص أو تقييمها آليًا في هذه المرحلة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Strokes and preview are stored encrypted. This phase does not convert handwriting to text or assess it automatically." } }
+      }
+    },
+    "session.ink.deleted" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حُذفت الكتابة اليدوية وفق سياسة الاحتفاظ المختارة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The handwriting was deleted under the selected retention policy." } }
+      }
+    },
+    "session.ink.delete" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حذف الكتابة المحفوظة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete saved handwriting" } }
+      }
+    },
+    "session.ink.delete.confirm" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حذف الخطوط والمعاينة المحفوظتين نهائيًا؟ سيبقى سجل المحاولة دون صورة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Permanently delete the saved strokes and preview? The attempt record will remain without an image." } }
+      }
+    },
     "session.answer_hidden" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "الإجابة المرجعية مخفية حتى ترسل محاولتك وثقتك" } },
@@ -1321,6 +1429,12 @@
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "أكمل المتطلب الظاهر لهذه الخطوة قبل المتابعة." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Complete the visible requirement for this step before continuing." } }
+      }
+    },
+    "session.notice.ink_too_large" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حجم الكتابة اليدوية أكبر من الحد الآمن للحفظ. امسح جزءًا من اللوحة أو أفرغها، ثم حاول مجددًا." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The handwriting is too large to save safely. Erase or clear part of the canvas, then try again." } }
       }
     },
     "session.notice.no_packs" : {
