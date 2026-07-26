@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 enum RenewalBridgeConstants {
-  static let protocolVersion = 2
+  static let protocolVersion = 3
   static let serviceType = "als-renewal"
   static let expectedBundleIdentifier = "com.bilalalissa.AdaptiveLearningSystem"
   static let expectedScheme = "AdaptiveLearning"
@@ -92,6 +92,7 @@ struct RenewalPairingResponsePayload: Codable, Equatable, Sendable {
   let pairingID: String?
   let helperName: String
   let helperPublicKey: Data
+  let helperEncryptionPublicKey: Data
   let devicePublicKeyFingerprint: String
   let resultCode: RenewalResultCode
 }
@@ -99,6 +100,30 @@ struct RenewalPairingResponsePayload: Codable, Equatable, Sendable {
 struct SignedRenewalPairingResponse: Codable, Equatable, Sendable {
   let payload: RenewalPairingResponsePayload
   let signature: Data
+}
+
+struct RenewalHelperChallengePayload: Codable, Equatable, Sendable {
+  let protocolVersion: Int
+  let requestID: UUID
+  let issuedAt: Date
+  let expiresAt: Date
+  let nonce: Data
+  let pairingID: String
+}
+
+struct SignedRenewalHelperChallenge: Codable, Equatable, Sendable {
+  let payload: RenewalHelperChallengePayload
+  let signature: Data
+}
+
+struct SignedRenewalHelperChallengeResponse: Codable, Equatable, Sendable {
+  let payload: RenewalHelperChallengePayload
+  let signature: Data
+}
+
+struct RenewalEncryptedMessage: Codable, Equatable, Sendable {
+  let ephemeralPublicKey: Data
+  let sealedPayload: Data
 }
 
 struct RenewalRequestPayload: Codable, Equatable, Sendable {
@@ -165,6 +190,8 @@ struct SignedRenewalResponse: Codable, Equatable, Sendable {
 enum RenewalWireMessageKind: String, Codable, Equatable, Sendable {
   case pairingRequest
   case pairingResponse
+  case helperChallenge
+  case helperChallengeResponse
   case renewalRequest
   case renewalResponse
 }
@@ -277,6 +304,107 @@ struct RenewalSigningIdentity: Sendable {
   }
 }
 
+struct RenewalEncryptionIdentity: Sendable {
+  private let privateKey: Curve25519.KeyAgreement.PrivateKey
+
+  init() {
+    privateKey = Curve25519.KeyAgreement.PrivateKey()
+  }
+
+  init(rawRepresentation: Data) throws {
+    do {
+      privateKey = try Curve25519.KeyAgreement.PrivateKey(rawRepresentation: rawRepresentation)
+    } catch {
+      throw RenewalBridgeError.invalidPublicKey
+    }
+  }
+
+  var privateKeyData: Data { privateKey.rawRepresentation }
+  var publicKeyData: Data { privateKey.publicKey.rawRepresentation }
+
+  func open<T: Decodable>(
+    _ type: T.Type,
+    from message: RenewalEncryptedMessage
+  ) throws -> T {
+    let ephemeralPublicKey: Curve25519.KeyAgreement.PublicKey
+    do {
+      ephemeralPublicKey = try Curve25519.KeyAgreement.PublicKey(
+        rawRepresentation: message.ephemeralPublicKey
+      )
+    } catch {
+      throw RenewalBridgeError.invalidPublicKey
+    }
+    let key = try Self.symmetricKey(
+      privateKey: privateKey,
+      publicKey: ephemeralPublicKey,
+      ephemeralPublicKeyData: message.ephemeralPublicKey,
+      recipientPublicKeyData: publicKeyData
+    )
+    do {
+      let sealedBox = try ChaChaPoly.SealedBox(combined: message.sealedPayload)
+      return try RenewalCanonicalCoding.decode(
+        type,
+        from: ChaChaPoly.open(sealedBox, using: key)
+      )
+    } catch let error as RenewalBridgeError {
+      throw error
+    } catch {
+      throw RenewalBridgeError.invalidEncoding
+    }
+  }
+
+  static func seal<T: Encodable>(
+    _ value: T,
+    to recipientPublicKeyData: Data
+  ) throws -> RenewalEncryptedMessage {
+    let recipientPublicKey: Curve25519.KeyAgreement.PublicKey
+    do {
+      recipientPublicKey = try Curve25519.KeyAgreement.PublicKey(
+        rawRepresentation: recipientPublicKeyData
+      )
+    } catch {
+      throw RenewalBridgeError.invalidPublicKey
+    }
+    let ephemeralPrivateKey = Curve25519.KeyAgreement.PrivateKey()
+    let ephemeralPublicKeyData = ephemeralPrivateKey.publicKey.rawRepresentation
+    let key = try symmetricKey(
+      privateKey: ephemeralPrivateKey,
+      publicKey: recipientPublicKey,
+      ephemeralPublicKeyData: ephemeralPublicKeyData,
+      recipientPublicKeyData: recipientPublicKeyData
+    )
+    let plaintext = try RenewalCanonicalCoding.encode(value)
+    let sealedBox = try ChaChaPoly.seal(plaintext, using: key)
+    return RenewalEncryptedMessage(
+      ephemeralPublicKey: ephemeralPublicKeyData,
+      sealedPayload: sealedBox.combined
+    )
+  }
+
+  private static func symmetricKey(
+    privateKey: Curve25519.KeyAgreement.PrivateKey,
+    publicKey: Curve25519.KeyAgreement.PublicKey,
+    ephemeralPublicKeyData: Data,
+    recipientPublicKeyData: Data
+  ) throws -> SymmetricKey {
+    let sharedSecret: SharedSecret
+    do {
+      sharedSecret = try privateKey.sharedSecretFromKeyAgreement(with: publicKey)
+    } catch {
+      throw RenewalBridgeError.invalidPublicKey
+    }
+    var sharedInfo = Data("als-renewal-request-v1".utf8)
+    sharedInfo.append(ephemeralPublicKeyData)
+    sharedInfo.append(recipientPublicKeyData)
+    return sharedSecret.hkdfDerivedSymmetricKey(
+      using: SHA256.self,
+      salt: Data("als-renewal-bridge".utf8),
+      sharedInfo: sharedInfo,
+      outputByteCount: 32
+    )
+  }
+}
+
 enum RenewalBridgeSecurity {
   static func validateWindow(
     issuedAt: Date,
@@ -380,6 +508,58 @@ enum RenewalBridgeSecurity {
       signature: response.signature,
       value: response.payload,
       publicKeyData: response.payload.helperPublicKey
+    )
+    do {
+      _ = try Curve25519.KeyAgreement.PublicKey(
+        rawRepresentation: response.payload.helperEncryptionPublicKey
+      )
+    } catch {
+      throw RenewalBridgeError.invalidPublicKey
+    }
+  }
+
+  static func validate(
+    _ challenge: SignedRenewalHelperChallenge,
+    expectedPairingID: String,
+    pairedDevicePublicKey: Data,
+    now: Date = Date()
+  ) throws {
+    guard challenge.payload.protocolVersion == RenewalBridgeConstants.protocolVersion,
+      challenge.payload.pairingID == expectedPairingID,
+      (16...64).contains(challenge.payload.nonce.count)
+    else {
+      throw RenewalBridgeError.invalidPairing
+    }
+    try validateWindow(
+      issuedAt: challenge.payload.issuedAt,
+      expiresAt: challenge.payload.expiresAt,
+      now: now
+    )
+    try RenewalSigningIdentity.verify(
+      signature: challenge.signature,
+      value: challenge.payload,
+      publicKeyData: pairedDevicePublicKey
+    )
+  }
+
+  static func validate(
+    _ response: SignedRenewalHelperChallengeResponse,
+    expectedChallenge: RenewalHelperChallengePayload,
+    helperPublicKey: Data,
+    now: Date = Date()
+  ) throws {
+    guard response.payload == expectedChallenge else {
+      throw RenewalBridgeError.invalidPairing
+    }
+    try validateWindow(
+      issuedAt: response.payload.issuedAt,
+      expiresAt: response.payload.expiresAt,
+      now: now
+    )
+    try RenewalSigningIdentity.verify(
+      signature: response.signature,
+      value: response.payload,
+      publicKeyData: helperPublicKey
     )
   }
 

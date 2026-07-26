@@ -113,7 +113,9 @@ struct TodayPlanningSnapshot: Equatable, Sendable {
     calendar.firstWeekday = 2
     let today = calendar.startOfDay(for: now)
     let mergedSessions = merging(currentSession: currentSession, into: sessions)
-    let overridesByKey = Dictionary(uniqueKeysWithValues: overrides.map { ($0.dateKey, $0.kind) })
+    let overridesByKey = overrides.reduce(into: [String: StudyDayOverrideKind]()) {
+      $0[$1.dateKey] = $1.kind
+    }
     let weekStart = calendar.dateInterval(of: .weekOfYear, for: today)?.start ?? today
     let week = (0..<7).compactMap { offset -> WeeklyDaySummary? in
       guard let date = calendar.date(byAdding: .day, value: offset, to: weekStart) else {

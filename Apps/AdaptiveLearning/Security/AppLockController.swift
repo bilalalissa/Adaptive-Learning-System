@@ -71,11 +71,17 @@ final class AppLockController: ObservableObject {
     state == .unlocked && lifecyclePhase == .active && !isPrivacyShieldVisible
   }
 
-  func handleLifecycle(_ phase: AppLifecyclePhase) {
+  func handleLifecycle(
+    _ phase: AppLifecyclePhase,
+    autoLockInterval: AutoLockInterval? = nil
+  ) {
     lifecyclePhase = phase
 
     switch phase {
     case .active:
+      if let autoLockInterval {
+        evaluateAutoLock(interval: autoLockInterval)
+      }
       isPrivacyShieldVisible = false
     case .inactive:
       isPrivacyShieldVisible = true

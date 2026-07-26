@@ -94,7 +94,10 @@ struct Phase05SyntheticFixtures {
       memoryItemID: itemID,
       sessionID: sessionID,
       inkData: Data("SYNTHETIC_INK_SENTINEL".utf8),
-      previewData: Data([0x01, 0x02]),
+      previewData: Data(
+        base64Encoded:
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+      ),
       recognitionCandidates: ["synthetic candidate"],
       selectedText: "SYNTHETIC_SELECTED_TEXT_SENTINEL",
       recognitionConfidence: 0.9,

@@ -22,6 +22,8 @@ enum FixedLengthNumericCode {
 
 struct NumericCodePad: View {
   @Binding var code: String
+  @ScaledMetric(relativeTo: .title2) private var codeSlotWidth = 38
+  @ScaledMetric(relativeTo: .title2) private var codeSlotHeight = 46
 
   let length: Int
   let masksDigits: Bool
@@ -103,13 +105,13 @@ struct NumericCodePad: View {
       let codeIndex = code.index(code.startIndex, offsetBy: index)
       Text(String(code[codeIndex]))
         .font(.title2.monospacedDigit().weight(.semibold))
-        .frame(width: 38, height: 46)
+        .frame(width: codeSlotWidth, height: codeSlotHeight)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
     } else {
       Circle()
         .fill(isFilled ? Color.primary : Color.secondary.opacity(0.25))
         .frame(width: 13, height: 13)
-        .frame(width: 38, height: 46)
+        .frame(width: codeSlotWidth, height: codeSlotHeight)
         .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
     }
   }

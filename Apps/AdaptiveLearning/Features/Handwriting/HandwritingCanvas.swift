@@ -1,3 +1,4 @@
+import ImageIO
 import PencilKit
 import SwiftUI
 
@@ -7,6 +8,33 @@ enum HandwritingTool: String, CaseIterable, Identifiable {
   case lasso
 
   var id: Self { self }
+}
+
+enum InkPreviewImagePolicy {
+  static let maximumDimension = 2_048
+  static let maximumPixelCount = maximumDimension * maximumDimension
+
+  static func accepts(_ data: Data) -> Bool {
+    guard
+      let source = CGImageSourceCreateWithData(data as CFData, nil),
+      CGImageSourceGetCount(source) == 1,
+      let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil)
+        as? [CFString: Any],
+      let width = properties[kCGImagePropertyPixelWidth] as? NSNumber,
+      let height = properties[kCGImagePropertyPixelHeight] as? NSNumber
+    else {
+      return false
+    }
+    let pixelWidth = width.intValue
+    let pixelHeight = height.intValue
+    guard pixelWidth > 0, pixelHeight > 0,
+      pixelWidth <= maximumDimension,
+      pixelHeight <= maximumDimension
+    else {
+      return false
+    }
+    return pixelWidth <= maximumPixelCount / pixelHeight
+  }
 }
 
 struct HandwritingSnapshot: Equatable, Sendable {
@@ -126,6 +154,19 @@ final class HandwritingCanvasModel: ObservableObject {
 
 struct HandwritingCanvas: UIViewRepresentable {
   @ObservedObject var model: HandwritingCanvasModel
+  let accessibilityLabel: String
+  let accessibilityHint: String
+
+  init(
+    model: HandwritingCanvasModel,
+    accessibilityLabel: String = "Handwriting canvas",
+    accessibilityHint: String =
+      "Draw with Apple Pencil or touch. Use the labeled tool, undo, redo, and clear controls above."
+  ) {
+    self.model = model
+    self.accessibilityLabel = accessibilityLabel
+    self.accessibilityHint = accessibilityHint
+  }
 
   func makeCoordinator() -> Coordinator {
     Coordinator(model: model)
@@ -138,6 +179,10 @@ struct HandwritingCanvas: UIViewRepresentable {
     canvasView.isOpaque = true
     canvasView.alwaysBounceVertical = false
     canvasView.accessibilityIdentifier = "session.handwriting.canvas"
+    canvasView.isAccessibilityElement = true
+    canvasView.accessibilityLabel = accessibilityLabel
+    canvasView.accessibilityHint = accessibilityHint
+    canvasView.accessibilityTraits.insert(.allowsDirectInteraction)
     model.attach(canvasView)
     canvasView.delegate = context.coordinator
     return canvasView
@@ -145,6 +190,8 @@ struct HandwritingCanvas: UIViewRepresentable {
 
   func updateUIView(_ canvasView: PKCanvasView, context: Context) {
     model.attach(canvasView)
+    canvasView.accessibilityLabel = accessibilityLabel
+    canvasView.accessibilityHint = accessibilityHint
   }
 
   final class Coordinator: NSObject, PKCanvasViewDelegate {
@@ -168,6 +215,7 @@ struct HandwritingPreview: View {
   var body: some View {
     Group {
       if let previewData = artifact.previewData,
+        InkPreviewImagePolicy.accepts(previewData),
         let image = UIImage(data: previewData)
       {
         Image(uiImage: image)

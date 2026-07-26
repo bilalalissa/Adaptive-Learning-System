@@ -156,7 +156,7 @@ extension PersistenceController {
     var candidates: [DailyPlanCandidate] = []
 
     for summary in libraryPacks {
-      for unit in summary.document.units {
+      for unit in summary.activeUnits {
         for documentItem in unit.items {
           let itemID = LearningPackStableIdentifier.uuid(
             packID: summary.latest.packID,

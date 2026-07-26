@@ -50,6 +50,32 @@ struct SettingsView: View {
         assessmentPolicySection
 
         Section {
+          NavigationLink {
+            DataAndPrivacyView()
+          } label: {
+            Label(
+              languageSettings.uiLocale == .arabic
+                ? "الخصوصية والبيانات وإمكانية الوصول"
+                : "Privacy, data & accessibility",
+              systemImage: "hand.raised.square"
+            )
+          }
+          .accessibilityIdentifier("settings.dataPrivacy.open")
+        } header: {
+          Text(
+            languageSettings.uiLocale == .arabic
+              ? "الخصوصية وإمكانية الوصول"
+              : "Privacy & accessibility"
+          )
+        } footer: {
+          Text(
+            languageSettings.uiLocale == .arabic
+              ? "راجع حالة العمل دون اتصال وإعدادات إمكانية الوصول، وصدّر بياناتك أو استعدها أو احذفها."
+              : "Review offline and accessibility status, then export, restore, or delete your data."
+          )
+        }
+
+        Section {
           Picker(
             L10n.string(.autoLockPicker, language: languageSettings.uiLocale),
             selection: $securitySettings.autoLockInterval

@@ -43,7 +43,9 @@ actor VisionHandwritingRecognizer: HandwritingRecognizer {
     guard input.contentKind != .drawing, input.contentKind != .equation else {
       throw HandwritingRecognitionFailure.nonTextContent
     }
-    guard let image = UIImage(data: input.previewData) else {
+    guard InkPreviewImagePolicy.accepts(input.previewData),
+      let image = UIImage(data: input.previewData)
+    else {
       throw HandwritingRecognitionFailure.invalidImage
     }
 
@@ -297,6 +299,7 @@ final class HandwritingRecognitionModel: ObservableObject {
   @Published private(set) var isRecognizing = false
 
   private let recognizer: any HandwritingRecognizer
+  private var recognitionGeneration = 0
 
   init(
     artifact: InkArtifact?,
@@ -334,6 +337,8 @@ final class HandwritingRecognitionModel: ObservableObject {
   }
 
   func invalidateForInkChange() {
+    recognitionGeneration += 1
+    isRecognizing = false
     candidates = []
     editedText = ""
     providerID = nil
@@ -344,6 +349,8 @@ final class HandwritingRecognitionModel: ObservableObject {
 
   func changeContentKind(_ kind: InkContentKind) {
     guard contentKind != kind else { return }
+    recognitionGeneration += 1
+    isRecognizing = false
     contentKind = kind
     candidates = []
     editedText = ""
@@ -353,15 +360,17 @@ final class HandwritingRecognitionModel: ObservableObject {
     approvedAt = nil
   }
 
-  func recognize(previewData: Data?, languages: [AppLanguage]) async {
+  @discardableResult
+  func recognize(previewData: Data?, languages: [AppLanguage]) async -> Bool {
+    recognitionGeneration += 1
+    let requestGeneration = recognitionGeneration
     guard let previewData else {
       failure = .invalidImage
       candidates = []
       reviewStatus = nil
-      return
+      return false
     }
     isRecognizing = true
-    defer { isRecognizing = false }
     do {
       let result = try await recognizer.recognize(
         HandwritingRecognitionInput(
@@ -370,6 +379,9 @@ final class HandwritingRecognitionModel: ObservableObject {
           contentKind: contentKind
         )
       )
+      guard requestGeneration == recognitionGeneration else {
+        return false
+      }
       providerID = result.providerID
       candidates = result.candidates
       failure = result.failure
@@ -381,18 +393,30 @@ final class HandwritingRecognitionModel: ObservableObject {
         reviewStatus = nil
       }
       approvedAt = nil
+      isRecognizing = false
+      return true
     } catch let recognitionFailure as HandwritingRecognitionFailure {
+      guard requestGeneration == recognitionGeneration else {
+        return false
+      }
       candidates = []
       editedText = ""
       failure = recognitionFailure
       reviewStatus = nil
       approvedAt = nil
+      isRecognizing = false
+      return true
     } catch {
+      guard requestGeneration == recognitionGeneration else {
+        return false
+      }
       candidates = []
       editedText = ""
       failure = .providerUnavailable
       reviewStatus = nil
       approvedAt = nil
+      isRecognizing = false
+      return true
     }
   }
 

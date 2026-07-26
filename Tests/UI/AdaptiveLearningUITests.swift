@@ -96,6 +96,39 @@ final class AdaptiveLearningUITests: XCTestCase {
     }
   }
 
+  func testPrivacyDataAccessibilitySurfaceExposesOfflineExportRestoreAndDeletionControls() {
+    let app = launchSecureApp(
+      arguments: [
+        "--reset-language-settings",
+        "--reset-persistence-store",
+        "--ui-testing-authentication-succeeds",
+      ]
+    )
+    tabButton(in: app, label: "Settings").tap()
+
+    let open = identifiedElement(in: app, identifier: "settings.dataPrivacy.open")
+    scrollToElement(open, in: app)
+    XCTAssertTrue(open.waitForExistence(timeout: 5))
+    open.tap()
+
+    XCTAssertTrue(
+      identifiedElement(in: app, identifier: "settings.dataPrivacy")
+        .waitForExistence(timeout: 5)
+    )
+
+    let exportAll = app.buttons["data.export.all"]
+    scrollToElement(exportAll, in: app)
+    XCTAssertTrue(exportAll.exists)
+
+    let restore = app.buttons["data.restore"]
+    scrollToElement(restore, in: app)
+    XCTAssertTrue(restore.exists)
+
+    let deleteAll = app.buttons["data.delete.allLearningData"]
+    scrollToElement(deleteAll, in: app)
+    XCTAssertTrue(deleteAll.exists)
+  }
+
   func testDevelopmentRenewalSectionShowsRealBuildExpiryWarningAndSafePairingState() {
     let app = launchSecureApp(
       arguments: [

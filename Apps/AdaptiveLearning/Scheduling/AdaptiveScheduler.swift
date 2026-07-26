@@ -118,7 +118,14 @@ struct AdaptiveScheduler: Sendable {
       reasons.append(.slowRecall)
     }
 
-    let currentLapseCount = max(previousLapseCount, 0) + (assessment == .incorrect ? 1 : 0)
+    let boundedPreviousLapseCount = min(
+      max(previousLapseCount, 0),
+      ReviewState.maximumLapseCount
+    )
+    let currentLapseCount = min(
+      boundedPreviousLapseCount + (assessment == .incorrect ? 1 : 0),
+      ReviewState.maximumLapseCount
+    )
     if currentLapseCount >= 2 {
       intervalIndex -= currentLapseCount >= 4 ? 2 : 1
       reasons.append(.repeatedLapses)

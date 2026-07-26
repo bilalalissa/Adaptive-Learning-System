@@ -206,9 +206,10 @@ struct SessionRuntimeState: Equatable, Sendable {
     }
     eventsByItemID = mappedEvents
 
+    let plannedItemIDs = Set(record.plannedItemIDs)
     var mappedReviews: [UUID: ReviewState] = [:]
     for reviewState in reviewStates {
-      guard record.plannedItemIDs.contains(reviewState.memoryItemID),
+      guard plannedItemIDs.contains(reviewState.memoryItemID),
         mappedReviews[reviewState.memoryItemID] == nil
       else {
         throw SessionEngineError.invalidRecoveredState
@@ -306,12 +307,12 @@ struct SessionRuntimeState: Equatable, Sendable {
     case .pause:
       guard record.status == .active else { throw SessionEngineError.invalidStatus }
       record.status = .paused
-      checkpoint(at: date, resumeToken: resumeToken)
+      try checkpoint(at: date, resumeToken: resumeToken)
       return
     case .resume:
       guard record.status == .paused else { throw SessionEngineError.invalidStatus }
       record.status = .active
-      checkpoint(at: date, resumeToken: resumeToken)
+      try checkpoint(at: date, resumeToken: resumeToken)
       return
     case .abandon:
       guard record.status == .active || record.status == .paused else {
@@ -319,7 +320,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       }
       record.status = .abandoned
       record.completedAt = date
-      checkpoint(at: date, resumeToken: resumeToken)
+      try checkpoint(at: date, resumeToken: resumeToken)
       return
     default:
       guard record.status == .active else { throw SessionEngineError.invalidStatus }
@@ -576,7 +577,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       preconditionFailure("Handled before the active-session transition switch")
     }
 
-    checkpoint(at: date, resumeToken: resumeToken)
+    try checkpoint(at: date, resumeToken: resumeToken)
     try validateForRecovery()
   }
 
@@ -625,7 +626,7 @@ struct SessionRuntimeState: Equatable, Sendable {
       eventsByItemID[event.memoryItemID] = event
     }
 
-    checkpoint(at: date, resumeToken: resumeToken)
+    try checkpoint(at: date, resumeToken: resumeToken)
     try validateForRecovery()
   }
 
@@ -654,7 +655,7 @@ struct SessionRuntimeState: Equatable, Sendable {
     event.behavior.inputMode = .handwriting
     Self.resetSemanticAssessment(on: &event)
     eventsByItemID[event.memoryItemID] = event
-    checkpoint(at: date, resumeToken: resumeToken)
+    try checkpoint(at: date, resumeToken: resumeToken)
     try validateForRecovery()
   }
 
@@ -682,7 +683,7 @@ struct SessionRuntimeState: Equatable, Sendable {
     }
     Self.resetSemanticAssessment(on: &event)
     eventsByItemID[event.memoryItemID] = event
-    checkpoint(at: date, resumeToken: resumeToken)
+    try checkpoint(at: date, resumeToken: resumeToken)
     try validateForRecovery()
   }
 
@@ -952,7 +953,10 @@ struct SessionRuntimeState: Equatable, Sendable {
     guard record.currentStep == step else { throw SessionEngineError.invalidStep }
   }
 
-  private mutating func checkpoint(at date: Date, resumeToken: UUID) {
+  private mutating func checkpoint(at date: Date, resumeToken: UUID) throws {
+    guard record.checkpointSequence < SessionRecord.maximumCheckpointSequence else {
+      throw SessionEngineError.invalidRecoveredState
+    }
     record.resumeToken = resumeToken
     record.checkpointSequence += 1
     record.updatedAt = date

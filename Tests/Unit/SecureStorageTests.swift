@@ -204,6 +204,38 @@ final class SecureStorageTests: XCTestCase {
     XCTAssertNotNil(freshSettings)
   }
 
+  @MainActor
+  func testDeletingTopicImmediatelyRemovesItFromLibraryProjection() async throws {
+    let temporaryRoot = FileManager.default.temporaryDirectory
+      .appendingPathComponent("LibraryTopicDeletionTests-\(UUID().uuidString)", isDirectory: true)
+    defer { try? FileManager.default.removeItem(at: temporaryRoot) }
+
+    let controller = PersistenceController(
+      protectedDirectory: ProtectedDataDirectory(rootURL: temporaryRoot),
+      keyProvider: StaticDatabaseProtectionKeyProvider(key: Data(repeating: 0x6C, count: 32))
+    )
+    let languageSettings = LanguageSettings(defaults: isolatedDefaults())
+    let securitySettings = SecuritySettings(defaults: isolatedDefaults())
+    await controller.prepareIfNeeded(
+      languageSettings: languageSettings,
+      securitySettings: securitySettings
+    )
+
+    await controller.previewLearningPackText(try Phase06SyntheticLearningPack.english.json())
+    await controller.importPendingLearningPack()
+    let importedSummary = try XCTUnwrap(controller.libraryPacks.first)
+    let importedTopic = try XCTUnwrap(importedSummary.activeUnits.first)
+    XCTAssertEqual(importedSummary.activeUnits.count, 1)
+    XCTAssertEqual(importedSummary.unitCount, 1)
+
+    await controller.deleteLearningTopicAndHistory(importedTopic, from: importedSummary)
+
+    XCTAssertTrue(controller.libraryPacks.isEmpty)
+    XCTAssertEqual(controller.localDataSummary.learningPackCount, 0)
+    XCTAssertEqual(controller.localDataSummary.learningUnitCount, 0)
+    XCTAssertEqual(controller.dataManagementNotice, .packDeleted(title: importedTopic.title))
+  }
+
   private func isolatedDefaults() -> UserDefaults {
     let suiteName = "SecureStorageTests.\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suiteName)!

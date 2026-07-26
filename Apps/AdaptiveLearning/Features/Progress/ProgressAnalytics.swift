@@ -208,7 +208,9 @@ struct ProgressAnalytics: Sendable {
       confidenceCalibration: confidenceCalibration,
       highConfidenceErrorCount: highConfidenceErrors,
       hintedAttemptCount: hintedAttempts.count,
-      totalHintCount: hintedAttempts.reduce(0) { $0 + $1.hintCount },
+      totalHintCount: hintedAttempts.reduce(0) { total, attempt in
+        total > Int.max - attempt.hintCount ? Int.max : total + attempt.hintCount
+      },
       hintUseRate: rate(hintedAttempts.count, attempts.count),
       latencyComparisonCount: latencyRatios.count,
       typicalLatencyRatio: median(latencyRatios),
@@ -258,11 +260,9 @@ struct ProgressAnalytics: Sendable {
     guard !eligibleEvents.isEmpty else { return nil }
 
     var attemptDetails: [ProgressAttemptDetail] = []
-    for (index, event) in eligibleEvents.enumerated() {
-      let priorLatencies = eligibleEvents[..<index].map {
-        Double($0.behavior.responseLatencyMilliseconds)
-      }
-      let priorTypical = median(Array(priorLatencies))
+    var priorLatencies = RunningMedian()
+    for event in eligibleEvents {
+      let priorTypical = priorLatencies.value
       let latencyRatio = priorTypical.flatMap { typical in
         typical > 0 ? Double(event.behavior.responseLatencyMilliseconds) / typical : nil
       }
@@ -278,6 +278,7 @@ struct ProgressAnalytics: Sendable {
           includedTransfer: nonempty(event.transferText) != nil
         )
       )
+      priorLatencies.insert(Double(event.behavior.responseLatencyMilliseconds))
     }
 
     let recent = Array(attemptDetails.suffix(3))
@@ -408,5 +409,79 @@ struct ProgressAnalytics: Sendable {
       return (sorted[middle - 1] + sorted[middle]) / 2
     }
     return sorted[middle]
+  }
+}
+
+private struct RunningMedian {
+  private var lower = BinaryHeap<Double>(areSorted: >)
+  private var upper = BinaryHeap<Double>(areSorted: <)
+
+  var value: Double? {
+    guard let lowerRoot = lower.root else { return nil }
+    if lower.count == upper.count, let upperRoot = upper.root {
+      return (lowerRoot + upperRoot) / 2
+    }
+    return lowerRoot
+  }
+
+  mutating func insert(_ value: Double) {
+    if let lowerRoot = lower.root, value > lowerRoot {
+      upper.insert(value)
+    } else {
+      lower.insert(value)
+    }
+
+    if lower.count > upper.count + 1, let moved = lower.removeRoot() {
+      upper.insert(moved)
+    } else if upper.count > lower.count, let moved = upper.removeRoot() {
+      lower.insert(moved)
+    }
+  }
+}
+
+private struct BinaryHeap<Element> {
+  private var elements: [Element] = []
+  private let areSorted: (Element, Element) -> Bool
+
+  init(areSorted: @escaping (Element, Element) -> Bool) {
+    self.areSorted = areSorted
+  }
+
+  var count: Int { elements.count }
+  var root: Element? { elements.first }
+
+  mutating func insert(_ element: Element) {
+    elements.append(element)
+    var index = elements.count - 1
+    while index > 0 {
+      let parent = (index - 1) / 2
+      guard areSorted(elements[index], elements[parent]) else { break }
+      elements.swapAt(index, parent)
+      index = parent
+    }
+  }
+
+  mutating func removeRoot() -> Element? {
+    guard !elements.isEmpty else { return nil }
+    if elements.count == 1 { return elements.removeLast() }
+
+    let result = elements[0]
+    elements[0] = elements.removeLast()
+    var index = 0
+    while true {
+      let left = index * 2 + 1
+      let right = left + 1
+      var candidate = index
+      if left < elements.count, areSorted(elements[left], elements[candidate]) {
+        candidate = left
+      }
+      if right < elements.count, areSorted(elements[right], elements[candidate]) {
+        candidate = right
+      }
+      guard candidate != index else { break }
+      elements.swapAt(index, candidate)
+      index = candidate
+    }
+    return result
   }
 }

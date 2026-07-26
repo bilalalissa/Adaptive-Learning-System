@@ -122,6 +122,10 @@ struct LearningPackMisconceptionDocument: Codable, Equatable, Identifiable, Send
   }
 }
 
+enum LearningPackDocumentRedactionError: Error, Equatable {
+  case unitNotFound
+}
+
 struct LearningPackDocument: Codable, Equatable, Sendable {
   static let currentSchemaVersion = 1
 
@@ -185,6 +189,46 @@ struct LearningPackDocument: Codable, Equatable, Sendable {
       checksum: LearningPackChecksum(algorithm: "sha256", value: value)
     )
     return try Self.encoder(prettyPrinted: prettyPrinted).encode(finalized)
+  }
+
+  func removingUnit(withID removedUnitID: String) throws -> LearningPackDocument {
+    let retainedUnits = units.filter { $0.id != removedUnitID }
+    guard retainedUnits.count + 1 == units.count else {
+      throw LearningPackDocumentRedactionError.unitNotFound
+    }
+
+    let retainedItemIDs = Set(retainedUnits.flatMap(\.items).map(\.id))
+    let retainedRelationships = relationships.filter {
+      retainedItemIDs.contains($0.fromItemID) && retainedItemIDs.contains($0.toItemID)
+    }
+    let retainedMisconceptions = misconceptions.filter {
+      retainedItemIDs.contains($0.itemID)
+    }
+    let retainedEvidenceIDs = Set(
+      retainedUnits.flatMap { unit in
+        unit.evidenceIDs + unit.items.flatMap(\.evidenceIDs)
+      } + retainedMisconceptions.flatMap(\.evidenceIDs)
+    )
+    let retainedEvidence = evidence.filter { retainedEvidenceIDs.contains($0.id) }
+    let retainedSourceIDs = Set(retainedEvidence.map(\.sourceID))
+    let retainedSources = sources.filter { retainedSourceIDs.contains($0.id) }
+
+    let redacted = LearningPackDocument(
+      schemaVersion: schemaVersion,
+      packID: packID,
+      revision: revision,
+      title: title,
+      languages: languages,
+      learningGoal: learningGoal,
+      sources: retainedSources,
+      evidence: retainedEvidence,
+      units: retainedUnits,
+      relationships: retainedRelationships,
+      misconceptions: retainedMisconceptions,
+      checksum: LearningPackChecksum(algorithm: "sha256", value: "")
+    )
+    let encoded = try redacted.encodedWithComputedChecksum()
+    return try JSONDecoder().decode(LearningPackDocument.self, from: encoded)
   }
 
   private static func encoder(prettyPrinted: Bool) -> JSONEncoder {

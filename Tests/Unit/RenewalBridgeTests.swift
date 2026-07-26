@@ -155,6 +155,7 @@ final class RenewalBridgeTests: XCTestCase {
   func testPairingResponseBindsBothDeviceKeysAndRequest() throws {
     let device = RenewalSigningIdentity()
     let helper = RenewalSigningIdentity()
+    let helperEncryption = RenewalEncryptionIdentity()
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let requestID = UUID()
     let payload = RenewalPairingResponsePayload(
@@ -169,6 +170,7 @@ final class RenewalBridgeTests: XCTestCase {
       ),
       helperName: "Adaptive Learning Mac",
       helperPublicKey: helper.publicKeyData,
+      helperEncryptionPublicKey: helperEncryption.publicKeyData,
       devicePublicKeyFingerprint: RenewalBridgeSecurity.fingerprint(
         publicKey: device.publicKeyData
       ),
@@ -199,6 +201,7 @@ final class RenewalBridgeTests: XCTestCase {
   func testSignedPairingRejectionValidatesEnvelopeButCannotBecomePairing() throws {
     let device = RenewalSigningIdentity()
     let helper = RenewalSigningIdentity()
+    let helperEncryption = RenewalEncryptionIdentity()
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let requestID = UUID()
     let payload = RenewalPairingResponsePayload(
@@ -210,6 +213,7 @@ final class RenewalBridgeTests: XCTestCase {
       pairingID: nil,
       helperName: "Adaptive Learning Mac",
       helperPublicKey: helper.publicKeyData,
+      helperEncryptionPublicKey: helperEncryption.publicKeyData,
       devicePublicKeyFingerprint: RenewalBridgeSecurity.fingerprint(
         publicKey: device.publicKeyData
       ),
@@ -235,6 +239,77 @@ final class RenewalBridgeTests: XCTestCase {
         devicePublicKey: device.publicKeyData,
         now: now
       )
+    )
+  }
+
+  func testTrustedHelperChallengeAndEncryptedRenewalBindToPairedKeys() throws {
+    let device = RenewalSigningIdentity()
+    let helper = RenewalSigningIdentity()
+    let helperEncryption = RenewalEncryptionIdentity()
+    let wrongHelperEncryption = RenewalEncryptionIdentity()
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let pairingID = RenewalBridgeSecurity.pairingID(
+      devicePublicKey: device.publicKeyData,
+      helperPublicKey: helper.publicKeyData
+    )
+    let challengePayload = RenewalHelperChallengePayload(
+      protocolVersion: RenewalBridgeConstants.protocolVersion,
+      requestID: UUID(),
+      issuedAt: now,
+      expiresAt: now.addingTimeInterval(120),
+      nonce: Data(repeating: 0x31, count: 32),
+      pairingID: pairingID
+    )
+    let challenge = SignedRenewalHelperChallenge(
+      payload: challengePayload,
+      signature: try device.signature(for: challengePayload)
+    )
+    XCTAssertNoThrow(
+      try RenewalBridgeSecurity.validate(
+        challenge,
+        expectedPairingID: pairingID,
+        pairedDevicePublicKey: device.publicKeyData,
+        now: now
+      )
+    )
+    let challengeResponse = SignedRenewalHelperChallengeResponse(
+      payload: challengePayload,
+      signature: try helper.signature(for: challengePayload)
+    )
+    XCTAssertNoThrow(
+      try RenewalBridgeSecurity.validate(
+        challengeResponse,
+        expectedChallenge: challengePayload,
+        helperPublicKey: helper.publicKeyData,
+        now: now
+      )
+    )
+
+    let requestPayload = RenewalRequestPayload(
+      protocolVersion: RenewalBridgeConstants.protocolVersion,
+      requestID: challengePayload.requestID,
+      issuedAt: now,
+      expiresAt: now.addingTimeInterval(120),
+      nonce: Data(repeating: 0x42, count: 32),
+      pairingID: pairingID,
+      bundleIdentifier: RenewalBridgeConstants.expectedBundleIdentifier,
+      installedBuildID: "15",
+      authorization: .oneTap
+    )
+    let signedRequest = SignedRenewalRequest(
+      payload: requestPayload,
+      signature: try device.signature(for: requestPayload)
+    )
+    let encryptedRequest = try RenewalEncryptionIdentity.seal(
+      signedRequest,
+      to: helperEncryption.publicKeyData
+    )
+    XCTAssertEqual(
+      try helperEncryption.open(SignedRenewalRequest.self, from: encryptedRequest),
+      signedRequest
+    )
+    XCTAssertThrowsError(
+      try wrongHelperEncryption.open(SignedRenewalRequest.self, from: encryptedRequest)
     )
   }
 

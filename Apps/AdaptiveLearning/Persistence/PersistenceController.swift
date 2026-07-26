@@ -23,7 +23,7 @@ final class PersistenceController: ObservableObject {
   @Published private(set) var state: State = .idle
   @Published private(set) var failureReason: FailureReason?
   @Published private(set) var recoveryArchiveName: String?
-  @Published private(set) var checkpoint: SessionRecord?
+  @Published var checkpoint: SessionRecord?
   @Published private(set) var snapshotFilename: String?
   @Published private(set) var schemaVersion: Int?
   @Published var writeGeneration: Int = 0
@@ -54,6 +54,9 @@ final class PersistenceController: ObservableObject {
   @Published var renewalWarningsEnabled = false
   @Published var renewalStandingAuthorization = false
   @Published var renewalAuditEvents: [RenewalAuditEvent] = []
+  @Published var localDataSummary: LocalDataSummary = .empty
+  @Published var dataManagementNotice: DataManagementNotice?
+  @Published var isDataOperationWorking = false
 
   private(set) var repository: SQLiteLearningRepository?
   private var protectedDirectoryURL: URL?
@@ -140,6 +143,7 @@ final class PersistenceController: ObservableObject {
       await reloadLibrary()
       await recoverLatestSessionIfNeeded()
       await reloadToday()
+      await reloadLocalDataSummary()
     } catch {
       recordFailure(error)
     }
@@ -189,6 +193,10 @@ final class PersistenceController: ObservableObject {
       )
 
       let existing = try await repository.sessionRecord(id: Self.syntheticSessionID)
+      let priorSequence = existing?.checkpointSequence ?? 0
+      guard priorSequence < SessionRecord.maximumCheckpointSequence else {
+        throw DomainValidationError.invalidCheckpointSequence
+      }
       let session = SessionRecord(
         id: Self.syntheticSessionID,
         profileID: Self.syntheticProfileID,
@@ -199,7 +207,7 @@ final class PersistenceController: ObservableObject {
         startedAt: existing?.startedAt ?? now,
         completedAt: nil,
         resumeToken: UUID(),
-        checkpointSequence: (existing?.checkpointSequence ?? 0) + 1,
+        checkpointSequence: priorSequence + 1,
         updatedAt: now
       )
       try await repository.saveSessionCheckpoint(session, events: [])
@@ -388,6 +396,9 @@ final class PersistenceController: ObservableObject {
     renewalWarningsEnabled = false
     renewalStandingAuthorization = false
     renewalAuditEvents = []
+    localDataSummary = .empty
+    dataManagementNotice = nil
+    isDataOperationWorking = false
     hasAttemptedSessionRecovery = false
   }
 

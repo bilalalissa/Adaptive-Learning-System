@@ -133,22 +133,48 @@ extension PersistenceController {
     do {
       let packs = try await repository.allLearningPacks().filter { $0.importedDocument != nil }
       let grouped = Dictionary(grouping: packs, by: \.packID)
-      libraryPacks = grouped.values.compactMap { revisions in
+      var summaries: [LibraryPackSummary] = []
+      summaries.reserveCapacity(grouped.count)
+
+      for revisions in grouped.values {
         let ordered = revisions.sorted { $0.revision > $1.revision }
         guard let latest = ordered.first, let document = latest.importedDocument else {
-          return nil
+          continue
         }
-        return LibraryPackSummary(
-          latest: latest,
-          document: document,
-          revisions: ordered,
-          unitCount: document.units.count,
-          itemCount: document.units.reduce(0) { $0 + $1.items.count },
-          evidenceCount: document.evidence.count,
-          sourceCount: document.sources.count
+        let storedUnitIDs = Set(
+          try await repository.learningUnits(
+            packID: latest.packID,
+            revision: latest.revision
+          ).map(\.id)
+        )
+        let activeUnits = document.units.filter { unit in
+          storedUnitIDs.contains(
+            LearningPackStableIdentifier.uuid(
+              packID: latest.packID,
+              revision: latest.revision,
+              kind: "unit",
+              externalID: unit.id
+            )
+          )
+        }
+        guard !activeUnits.isEmpty else {
+          continue
+        }
+        summaries.append(
+          LibraryPackSummary(
+            latest: latest,
+            document: document,
+            activeUnits: activeUnits,
+            revisions: ordered,
+            unitCount: activeUnits.count,
+            itemCount: activeUnits.reduce(0) { $0 + $1.items.count },
+            evidenceCount: document.evidence.count,
+            sourceCount: document.sources.count
+          )
         )
       }
-      .sorted { left, right in
+
+      libraryPacks = summaries.sorted { left, right in
         left.latest.title.localizedStandardCompare(right.latest.title) == .orderedAscending
       }
     } catch {

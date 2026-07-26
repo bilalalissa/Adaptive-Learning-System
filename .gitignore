@@ -49,6 +49,8 @@ Backups/
 PersonalLearningPacks/
 PrivateVaults/
 ResourceInbox/
+# In-app portable exports can contain answers, progress, recognition text, and ink.
+Adaptive-Learning-*.json
 
 # Learning Boost local backups/working copies must never be committed
 LLM-Agent-Learning-Boost-Backup-*/

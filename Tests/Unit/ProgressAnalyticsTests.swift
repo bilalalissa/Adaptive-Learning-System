@@ -157,6 +157,29 @@ final class ProgressAnalyticsTests: XCTestCase {
     XCTAssertTrue(snapshot.delayedRecall.allSatisfy { $0.attemptCount == 0 })
   }
 
+  func testLargeSingleConceptHistoryComputesPriorMediansWithoutPrefixSorting() throws {
+    let start = date(2026, 1, 1)
+    let events = (0..<10_000).map { index in
+      event(
+        at: start.addingTimeInterval(Double(index)),
+        score: index.isMultiple(of: 2) ? 1 : 0.5,
+        confidence: 70,
+        latency: 1_000 + (index % 101)
+      )
+    }
+
+    let snapshot = ProgressAnalytics().makeSnapshot(
+      items: [itemContext(events: events)],
+      sessions: [],
+      calendar: calendar
+    )
+
+    let concept = try XCTUnwrap(snapshot.concepts.first)
+    XCTAssertEqual(concept.attemptCount, 10_000)
+    XCTAssertEqual(snapshot.eligibleAttemptCount, 10_000)
+    XCTAssertNotNil(concept.latestLatencyRatioToPriorTypical)
+  }
+
   @MainActor
   func testProgressRefreshPolicyRunsOnlyForSelectedReadyProgress() {
     XCTAssertFalse(
@@ -340,7 +363,7 @@ final class ProgressAnalyticsTests: XCTestCase {
   ) -> SessionRecord {
     SessionRecord(
       id: id,
-      profileID: PersistenceController.localLearnerProfileID,
+      profileID: UUID(uuidString: "07070000-0000-4000-8000-000000000001")!,
       plannedItemIDs: [itemID],
       currentItemIndex: 0,
       currentStep: status == .completed ? .close : .attempt,

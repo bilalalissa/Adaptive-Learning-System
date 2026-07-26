@@ -52,7 +52,7 @@ extension PersistenceController {
         feedbackLanguage: feedbackLanguage
       )
       let configuredProvider = semanticAssessmentProvider
-      let route = SemanticAssessmentRouter.decision(
+      let route = OfflineLearningCorePolicy.assessmentDecision(
         cloudPolicy: cloudAssessmentPolicy,
         sensitiveContentPolicy: sensitiveContentPolicy,
         sensitivity: request.sensitivity,

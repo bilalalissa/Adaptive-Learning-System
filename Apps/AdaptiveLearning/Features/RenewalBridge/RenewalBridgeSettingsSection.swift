@@ -273,7 +273,9 @@
     }
 
     private var latestRenewalAttemptAt: Date? {
-      persistenceController.renewalAuditEvents.map(\.completedAt).max()
+      renewalController.latestStandingAttemptAt(
+        completedAuditAttemptAt: persistenceController.renewalAuditEvents.map(\.requestedAt).max()
+      )
     }
 
     private var expirationText: String {

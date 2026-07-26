@@ -95,6 +95,19 @@ protocol PersistenceSnapshotExporting: Sendable {
   func exportSnapshot(to destinationURL: URL) async throws
 }
 
+protocol PortableLearningDataRepository: Sendable {
+  func makePortableArchive(scope: PortableArchiveScope) async throws -> PortableLearningArchive
+  func restoreCompletePortableArchive(_ archive: PortableLearningArchive) async throws
+  func localDataSummary() async throws -> LocalDataSummary
+  func deleteLocalData(scope: LocalDataDeletionScope) async throws
+  func deleteLearningPackAndHistory(packID: String, revision: Int) async throws
+  func deleteLearningUnitAndHistory(
+    unitID: UUID,
+    packID: String,
+    revision: Int
+  ) async throws
+}
+
 protocol LearningRepository:
   UserProfileRepository,
   LearningPackRepository,
@@ -106,5 +119,6 @@ protocol LearningRepository:
   InkArtifactRepository,
   AppSettingsRepository,
   SessionCheckpointRepository,
-  PersistenceSnapshotExporting
+  PersistenceSnapshotExporting,
+  PortableLearningDataRepository
 {}

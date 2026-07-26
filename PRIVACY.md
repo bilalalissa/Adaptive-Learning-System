@@ -58,7 +58,29 @@ answers, ink, assessment results, or progress. Removing the Mac pairing deletes 
 record; disabling warnings removes pending expiry notifications. Release builds do not compile the
 iPad bridge client or include its local-network discovery declaration.
 
-An explicit synthetic-test action can create a protected local SQLite snapshot for recovery verification. The snapshot remains encrypted with the same device key, stays inside the protected app container, is never uploaded, and can be removed from Settings with its synthetic checkpoint. Portable user export and full-data deletion interfaces remain required later-phase work.
+An explicit synthetic-test action can create a protected local SQLite snapshot for recovery verification. The snapshot remains encrypted with the same device key, stays inside the protected app container, is never uploaded, and can be removed from Settings with its synthetic checkpoint.
+
+Approved Phase 15 adds user-controlled portable export, complete restore, and granular/full
+deletion. Exported archives are readable JSON and are not protected by the app's device-only
+database key after the user saves them. Depending on scope, they may contain learning content,
+typed answers, progress, recognition text, or retained handwriting. The app never uploads these
+files; the user chooses their destination through the system file interface. A full restore accepts
+only a complete bounded archive whose structure, checksum, identifiers, and relationships validate,
+then replaces the protected store in one transaction. A checksum detects accidental modification;
+it is not proof that an archive from another person is trustworthy.
+
+Deletion can remove history while retaining imported content, remove content and its related
+history, or remove all learning data and encrypted app settings. Deleting one topic removes only
+that topic from the latest revision plus its directly related events, review state, checkpoints,
+and ink; a session containing sibling items is retained with deleted items removed. Sibling topics
+and older revisions remain. If it was the final topic, the empty latest revision is removed.
+Deleting the latest revision removes every topic and linked history in that revision, while older
+revisions remain and may become the displayed revision. Neither action silently deletes every
+revision of a pack. The two actions therefore have the same content result only when the latest
+revision contains one topic.
+
+The optional app passcode, trusted-Mac pairing, and protected recovery archives are separate
+security records and are not silently deleted by learning-data actions.
 
 ## Authentication
 

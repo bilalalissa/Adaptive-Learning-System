@@ -121,6 +121,24 @@ final class AppLockControllerTests: XCTestCase {
     XCTAssertTrue(controller.isContentAccessible)
   }
 
+  func testReturningActiveAfterInactiveTimeoutLocksBeforeRemovingShield() async {
+    var currentDate = Date(timeIntervalSince1970: 1_000)
+    let controller = makeController(now: { currentDate })
+    controller.handleLifecycle(.active)
+    await controller.requestUnlock(reason: "Synthetic reason")
+    controller.handleLifecycle(.inactive)
+
+    currentDate.addTimeInterval(AutoLockInterval.thirtySeconds.duration + 1)
+    controller.handleLifecycle(
+      .active,
+      autoLockInterval: .thirtySeconds
+    )
+
+    XCTAssertEqual(controller.state, .locked)
+    XCTAssertEqual(controller.lockCause, .timeout)
+    XCTAssertFalse(controller.isContentAccessible)
+  }
+
   func testBackgroundAlwaysCancelsAndLocksImmediately() async {
     let authenticator = StubAuthenticator(result: .success)
     let controller = makeController(authenticator: authenticator)

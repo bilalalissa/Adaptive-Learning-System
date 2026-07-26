@@ -101,6 +101,29 @@ final class SemanticAssessmentTests: XCTestCase {
     }
   }
 
+  func testStoredAssessmentRejectsOversizedNestedCollections() {
+    let oversized = SemanticAssessmentResult(
+      score: 1,
+      matchedPoints: Array(
+        repeating: "recall",
+        count: SemanticAssessmentResultValidator.maximumCollectionCount + 1
+      ),
+      missingPoints: [],
+      misconceptions: [],
+      unsupportedClaims: [],
+      feedback: "Looks correct.",
+      correction: "Attempt recall before checking.",
+      evidence: [],
+      confidence: 0.9
+    )
+
+    XCTAssertThrowsError(
+      try SemanticAssessmentResultValidator.validateStored(oversized)
+    ) { error in
+      XCTAssertEqual(error as? SemanticAssessmentError, .invalidProviderResult)
+    }
+  }
+
   func testCoordinatorPreservesOfflineFailureForPermanentManualFallback() async {
     let provider = ThrowingSemanticProvider(error: .providerOffline)
 
@@ -202,6 +225,37 @@ final class SemanticAssessmentTests: XCTestCase {
         cloudPolicy: .askEveryTime,
         sensitiveContentPolicy: .alwaysLocal,
         sensitivity: .sensitive,
+        cloudProvider: provider,
+        consent: receipt,
+        at: now
+      ),
+      .onDevice
+    )
+  }
+
+  func testShippingOfflinePolicyRejectsAnOtherwiseAuthorizedCloudRoute() {
+    let now = Date(timeIntervalSince1970: 10_000)
+    let provider = SemanticAssessmentProviderDescriptor(
+      id: "example.cloud",
+      version: "1",
+      route: .cloud
+    )
+    let receipt = CloudAssessmentConsentReceipt(
+      id: UUID(),
+      providerID: provider.id,
+      disclosureVersion: "phase15-test",
+      grantedAt: now.addingTimeInterval(-1),
+      expiresAt: now.addingTimeInterval(60),
+      permitsSensitiveContent: true
+    )
+
+    XCTAssertFalse(OfflineLearningCorePolicy.permitsNetworkedAssessment)
+    XCTAssertFalse(OfflineLearningCorePolicy.emitsLearningTelemetry)
+    XCTAssertEqual(
+      OfflineLearningCorePolicy.assessmentDecision(
+        cloudPolicy: .askEveryTime,
+        sensitiveContentPolicy: .askEveryTime,
+        sensitivity: .standard,
         cloudProvider: provider,
         consent: receipt,
         at: now

@@ -181,7 +181,7 @@ extension PersistenceController {
   }
 
   func performSessionAction(_ action: SessionAction) async {
-    guard let repository, var next = sessionRuntime, state == .ready, !isSessionWorking else {
+    guard let repository, state == .ready, !isSessionWorking else {
       return
     }
     isSessionWorking = true
@@ -195,6 +195,10 @@ extension PersistenceController {
     defer { isSessionWorking = false }
 
     do {
+      await flushPendingSessionDraftsForDataOperation()
+      guard var next = sessionRuntime else {
+        throw SessionEngineError.invalidStatus
+      }
       let currentItemID = next.currentItem?.id
       let currentArtifact = currentItemID.flatMap { sessionInkArtifactsByItemID[$0] }
       try next.apply(action, at: Date(), resumeToken: UUID())
@@ -254,7 +258,8 @@ extension PersistenceController {
     guard let runtime = sessionRuntime,
       runtime.record.id == update.sessionID,
       runtime.currentItem?.id == update.itemID,
-      runtime.record.status == .active
+      runtime.record.status == .active,
+      !isSessionWorking
     else {
       return
     }
@@ -271,7 +276,8 @@ extension PersistenceController {
       runtime.record.id == update.sessionID,
       runtime.currentItem?.id == update.itemID,
       runtime.record.status == .active,
-      runtime.record.currentStep == .attempt
+      runtime.record.currentStep == .attempt,
+      !isSessionWorking
     else {
       return
     }
@@ -284,8 +290,7 @@ extension PersistenceController {
   }
 
   func submitHandwritingAttempt(_ update: SessionInkDraftUpdate) async {
-    guard let repository, var next = sessionRuntime, state == .ready, !isSessionWorking,
-      !update.isEmpty
+    guard let repository, state == .ready, !isSessionWorking, !update.isEmpty
     else {
       return
     }
@@ -297,6 +302,10 @@ extension PersistenceController {
     defer { isSessionWorking = false }
 
     do {
+      await flushPendingSessionDraftsForDataOperation()
+      guard var next = sessionRuntime else {
+        throw SessionEngineError.invalidStatus
+      }
       let now = Date()
       try next.applyInkDraft(update, at: now, resumeToken: UUID())
       try next.apply(.submitHandwriting(update.artifactID), at: now, resumeToken: UUID())
@@ -326,9 +335,7 @@ extension PersistenceController {
   }
 
   func deleteSessionInkArtifact(itemID: UUID) async {
-    guard let repository, let runtime = sessionRuntime,
-      let artifact = sessionInkArtifactsByItemID[itemID],
-      state == .ready, !isSessionWorking
+    guard let repository, state == .ready, !isSessionWorking
     else {
       return
     }
@@ -337,6 +344,12 @@ extension PersistenceController {
     defer { isSessionWorking = false }
 
     do {
+      await flushPendingSessionDraftsForDataOperation()
+      guard let runtime = sessionRuntime,
+        let artifact = sessionInkArtifactsByItemID[itemID]
+      else {
+        throw SessionEngineError.invalidStatus
+      }
       var artifacts = sessionInkArtifactsByItemID
       artifacts[itemID] = nil
       try await repository.saveSessionCheckpoint(
@@ -355,6 +368,15 @@ extension PersistenceController {
 
   func dismissSessionNotice() {
     sessionNotice = nil
+  }
+
+  func flushPendingSessionDraftsForDataOperation() async {
+    if let task = sessionDraftSaveTask {
+      await task.value
+    }
+    if pendingSessionDraft != nil || pendingSessionInkDraft != nil {
+      await drainSessionDrafts()
+    }
   }
 
   private func drainSessionDrafts() async {

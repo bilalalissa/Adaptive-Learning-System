@@ -189,6 +189,34 @@ final class HandwritingRecognitionTests: XCTestCase {
     XCTAssertTrue(model.editedText.isEmpty)
     XCTAssertNil(model.reviewStatus)
   }
+
+  @MainActor
+  func testInkChangeRejectsAnInFlightRecognitionResult() async {
+    let candidate = InkRecognitionCandidate(text: "stale result", confidence: 0.91)
+    let model = HandwritingRecognitionModel(
+      artifact: nil,
+      recognizer: DelayedHandwritingRecognizer(
+        result: HandwritingRecognitionResult(
+          providerID: "delayed-local",
+          candidates: [candidate],
+          suggestedContentKind: .text,
+          failure: nil
+        )
+      )
+    )
+
+    let task = Task {
+      await model.recognize(previewData: Data([1]), languages: [.english])
+    }
+    try? await Task.sleep(nanoseconds: 20_000_000)
+    model.invalidateForInkChange()
+
+    let accepted = await task.value
+    XCTAssertFalse(accepted)
+    XCTAssertTrue(model.candidates.isEmpty)
+    XCTAssertTrue(model.editedText.isEmpty)
+    XCTAssertNil(model.reviewStatus)
+  }
 }
 
 private func transparentTextImage(_ text: String) -> UIImage {
@@ -225,5 +253,17 @@ private struct StubHandwritingRecognizer: HandwritingRecognizer {
     case .success(let result): return result
     case .failure(let failure): throw failure
     }
+  }
+}
+
+private struct DelayedHandwritingRecognizer: HandwritingRecognizer {
+  let providerID = "delayed-local"
+  let result: HandwritingRecognitionResult
+
+  func recognize(_ input: HandwritingRecognitionInput) async throws
+    -> HandwritingRecognitionResult
+  {
+    try await Task.sleep(nanoseconds: 100_000_000)
+    return result
   }
 }

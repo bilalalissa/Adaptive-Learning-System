@@ -357,8 +357,12 @@ private struct LearningPackPreviewView: View {
 }
 
 private struct LibraryPackDetailView: View {
+  @Environment(\.dismiss) private var dismiss
   @EnvironmentObject private var languageSettings: LanguageSettings
+  @EnvironmentObject private var persistenceController: PersistenceController
   let summary: LibraryPackSummary
+  @State private var pendingTopicDeletion: LearningPackUnitDocument?
+  @State private var showsPackDeletion = false
 
   private var document: LearningPackDocument {
     summary.document
@@ -371,16 +375,8 @@ private struct LibraryPackDetailView: View {
       }
 
       Section(L10n.string(.libraryDetailUnits, language: languageSettings.uiLocale)) {
-        ForEach(document.units) { unit in
-          VStack(alignment: .leading, spacing: 4) {
-            contentText(unit.title, identifier: "library.detail.unit.title.\(unit.id)")
-              .font(.headline)
-            contentText(unit.summary, identifier: "library.detail.unit.summary.\(unit.id)")
-              .foregroundStyle(.secondary)
-            Text("\(unit.items.count)")
-              .font(.caption.monospacedDigit())
-              .foregroundStyle(.secondary)
-          }
+        ForEach(summary.activeUnits) { unit in
+          topicRow(unit)
         }
       }
 
@@ -439,10 +435,125 @@ private struct LibraryPackDetailView: View {
           }
         }
       }
+
+      dataControlsSection
     }
     .navigationTitle(summary.latest.title)
     .navigationBarTitleDisplayMode(.inline)
     .accessibilityIdentifier("library.detail.\(summary.id)")
+    .confirmationDialog(
+      languageSettings.uiLocale == .arabic
+        ? "هل تريد حذف هذا الموضوع نهائيًا؟"
+        : "Permanently delete this topic?",
+      isPresented: Binding(
+        get: { pendingTopicDeletion != nil },
+        set: { if !$0 { pendingTopicDeletion = nil } }
+      ),
+      titleVisibility: .visible
+    ) {
+      if let unit = pendingTopicDeletion {
+        Button(
+          languageSettings.uiLocale == .arabic
+            ? "حذف الموضوع وسجله"
+            : "Delete topic and history",
+          role: .destructive
+        ) {
+          pendingTopicDeletion = nil
+          Task {
+            await persistenceController.deleteLearningTopicAndHistory(unit, from: summary)
+            dismiss()
+          }
+        }
+      }
+      Button(
+        languageSettings.uiLocale == .arabic ? "إلغاء" : "Cancel",
+        role: .cancel
+      ) {}
+    } message: {
+      Text(
+        languageSettings.uiLocale == .arabic
+          ? "سيتم حذف عناصر الموضوع ومحاولاته ومراجعاته والحبر المرتبط به. لا يمكن التراجع عن ذلك."
+          : "Its items, attempts, reviews, and related ink will be deleted. This cannot be undone."
+      )
+    }
+    .confirmationDialog(
+      languageSettings.uiLocale == .arabic
+        ? "هل تريد حذف أحدث نسخة نهائيًا؟"
+        : "Permanently delete the latest revision?",
+      isPresented: $showsPackDeletion,
+      titleVisibility: .visible
+    ) {
+      Button(
+        languageSettings.uiLocale == .arabic
+          ? "حذف النسخة وسجلها"
+          : "Delete revision and history",
+        role: .destructive
+      ) {
+        Task {
+          await persistenceController.deleteLearningPackAndHistory(summary)
+          dismiss()
+        }
+      }
+      Button(
+        languageSettings.uiLocale == .arabic ? "إلغاء" : "Cancel",
+        role: .cancel
+      ) {}
+    } message: {
+      Text(
+        languageSettings.uiLocale == .arabic
+          ? "سيتم حذف النسخة الأحدث ومحاولاتها ومراجعاتها والحبر المرتبط بها. لا يمكن التراجع عن ذلك."
+          : "The latest revision, its attempts, reviews, and related ink will be deleted. This cannot be undone."
+      )
+    }
+  }
+
+  private func topicRow(_ unit: LearningPackUnitDocument) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      contentText(unit.title, identifier: "library.detail.unit.title.\(unit.id)")
+        .font(.headline)
+      contentText(unit.summary, identifier: "library.detail.unit.summary.\(unit.id)")
+        .foregroundStyle(.secondary)
+      Text("\(unit.items.count)")
+        .font(.caption.monospacedDigit())
+        .foregroundStyle(.secondary)
+      Button(role: .destructive) {
+        pendingTopicDeletion = unit
+      } label: {
+        Label(
+          languageSettings.uiLocale == .arabic
+            ? "حذف هذا الموضوع وسجله"
+            : "Delete this topic and its history",
+          systemImage: "trash"
+        )
+        .font(.footnote)
+      }
+      .padding(.top, 4)
+      .accessibilityIdentifier("library.topic.delete.\(unit.id)")
+    }
+  }
+
+  private var dataControlsSection: some View {
+    Section {
+      Button(role: .destructive) {
+        showsPackDeletion = true
+      } label: {
+        Label(
+          languageSettings.uiLocale == .arabic
+            ? "حذف أحدث نسخة وسجلها"
+            : "Delete latest revision and its history",
+          systemImage: "trash"
+        )
+      }
+      .accessibilityIdentifier("library.pack.delete")
+    } header: {
+      Text(languageSettings.uiLocale == .arabic ? "التحكم بالبيانات" : "Data controls")
+    } footer: {
+      Text(
+        languageSettings.uiLocale == .arabic
+          ? "يؤدي حذف المحتوى إلى حذف المحاولات والمراجعات والحبر المرتبط به أيضًا. صدّر بياناتك أولًا عند الحاجة."
+          : "Deleting content also deletes its linked attempts, reviews, and ink. Export first if needed."
+      )
+    }
   }
 
   private func contentText(_ text: String, identifier: String) -> some View {

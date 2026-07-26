@@ -147,6 +147,8 @@ enum SessionStep: String, Codable, CaseIterable, Sendable {
 }
 
 struct SessionRecord: Codable, Equatable, Identifiable, Sendable {
+  static let maximumCheckpointSequence = 1_000_000_000
+
   let id: UUID
   let profileID: UUID
   var plannedItemIDs: [UUID]
@@ -228,6 +230,8 @@ struct InkRecognitionCandidate: Codable, Equatable, Sendable {
 /// Deliberately contains behavior only. Answer text belongs on `PracticeEvent.answerText`
 /// and can never be inserted into analytics metadata by adding an arbitrary dictionary key.
 struct PracticeBehaviorMetadata: Codable, Equatable, Sendable {
+  static let maximumHintCount = 10_000
+
   var inputMode: PracticeInputMode
   var responseLatencyMilliseconds: Int
   var hintCount: Int
@@ -341,6 +345,8 @@ struct PracticeEvent: Codable, Equatable, Identifiable, Sendable {
 }
 
 struct ReviewState: Codable, Equatable, Identifiable, Sendable {
+  static let maximumLapseCount = 1_000_000
+
   let id: UUID
   let memoryItemID: UUID
   var dueAt: Date
@@ -522,12 +528,18 @@ enum DomainValidationError: Error, Equatable {
   case inkPreviewTooLarge
   case invalidStudyLimit
   case invalidDailyPlanLimits
+  case invalidStudyDayOverrides
   case invalidRenewalAudit
 }
 
 extension LearningPack {
   func validate() throws {
-    guard !packID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+    guard !packID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      packID.count <= 256,
+      packID.unicodeScalars.allSatisfy({
+        !CharacterSet.controlCharacters.contains($0)
+      })
+    else {
       throw DomainValidationError.emptyIdentifier
     }
     guard revision > 0 else { throw DomainValidationError.invalidRevision }
@@ -552,7 +564,7 @@ extension SessionRecord {
     guard currentItemIndex >= 0 && currentItemIndex <= plannedItemIDs.count else {
       throw DomainValidationError.invalidCurrentItemIndex
     }
-    guard checkpointSequence >= 0 else {
+    guard (0...Self.maximumCheckpointSequence).contains(checkpointSequence) else {
       throw DomainValidationError.invalidCheckpointSequence
     }
     guard (packID == nil) == (packRevision == nil), (packRevision ?? 1) > 0 else {
@@ -564,7 +576,7 @@ extension SessionRecord {
 extension PracticeEvent {
   func validate() throws {
     guard behavior.responseLatencyMilliseconds >= 0,
-      behavior.hintCount >= 0,
+      (0...PracticeBehaviorMetadata.maximumHintCount).contains(behavior.hintCount),
       behavior.attemptNumber > 0
     else {
       throw DomainValidationError.invalidBehaviorValue
@@ -662,7 +674,7 @@ extension PracticeEvent {
 
 extension ReviewState {
   func validate() throws {
-    guard intervalDays >= 0, lapseCount >= 0 else {
+    guard intervalDays >= 0, (0...Self.maximumLapseCount).contains(lapseCount) else {
       throw DomainValidationError.invalidReviewInterval
     }
   }
@@ -730,6 +742,14 @@ extension InkArtifact {
 
 extension AppSettings {
   func validate() throws {
+    guard !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+      id.count <= 128,
+      id.unicodeScalars.allSatisfy({
+        !CharacterSet.controlCharacters.contains($0)
+      })
+    else {
+      throw DomainValidationError.emptyIdentifier
+    }
     guard (1...1_440).contains(dailyStudyLimitMinutes) else {
       throw DomainValidationError.invalidStudyLimit
     }
@@ -738,6 +758,15 @@ extension AppSettings {
     }
     if let dailyReviewItemLimit, !(0...500).contains(dailyReviewItemLimit) {
       throw DomainValidationError.invalidDailyPlanLimits
+    }
+    if let studyDayOverrides {
+      let keys = studyDayOverrides.map(\.dateKey)
+      guard studyDayOverrides.count <= 10_000,
+        Set(keys).count == keys.count,
+        keys.allSatisfy(Self.isValidStudyDayKey)
+      else {
+        throw DomainValidationError.invalidStudyDayOverrides
+      }
     }
     if let renewalAuditEvents {
       guard renewalAuditEvents.count <= 20,
@@ -750,5 +779,17 @@ extension AppSettings {
         throw DomainValidationError.invalidRenewalAudit
       }
     }
+  }
+
+  private static func isValidStudyDayKey(_ key: String) -> Bool {
+    guard key.count == 10 else { return false }
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.calendar = Calendar(identifier: .gregorian)
+    formatter.timeZone = TimeZone(secondsFromGMT: 0)
+    formatter.dateFormat = "yyyy-MM-dd"
+    formatter.isLenient = false
+    guard let date = formatter.date(from: key) else { return false }
+    return formatter.string(from: date) == key
   }
 }

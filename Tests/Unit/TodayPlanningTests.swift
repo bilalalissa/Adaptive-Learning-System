@@ -125,6 +125,25 @@ final class TodayPlanningTests: XCTestCase {
     XCTAssertNil(snapshot.resumableSessionID)
   }
 
+  func testDuplicateDayOverridesResolveWithoutCrashing() throws {
+    let calendar = utcCalendar()
+    let now = try date(2026, 7, 26, calendar: calendar)
+    let key = TodayPlanningSnapshot.dateKey(for: now, calendar: calendar)
+
+    let snapshot = TodayPlanningSnapshot.make(
+      now: now,
+      calendar: calendar,
+      sessions: [],
+      currentSession: nil,
+      overrides: [
+        StudyDayOverride(dateKey: key, kind: .plannedRest, updatedAt: now),
+        StudyDayOverride(dateKey: key, kind: .deferred, updatedAt: now),
+      ]
+    )
+
+    XCTAssertEqual(snapshot.todayOverride, .deferred)
+  }
+
   private func session(
     itemCount: Int = 1,
     status: SessionStatus,

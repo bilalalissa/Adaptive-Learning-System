@@ -6,6 +6,7 @@
     let name: String
     let pairingID: String
     let publicKey: Data
+    let encryptionPublicKey: Data
   }
 
   enum RenewalBridgeConnectionState: Equatable {
@@ -46,6 +47,7 @@
     private let browser: MCNearbyServiceBrowser
     private var availablePeers: [MCPeerID] = []
     private var pendingPairingRequest: SignedRenewalPairingRequest?
+    private var pendingHelperChallenge: SignedRenewalHelperChallenge?
     private var pendingRenewalRequest: SignedRenewalRequest?
     private var hasStarted = false
     private var hasAttemptedStandingRenewal = false
@@ -134,6 +136,7 @@
           payload: payload,
           signature: try identity.signature(for: payload)
         )
+        pendingHelperChallenge = nil
         pendingRenewalRequest = nil
         state = .pairing
         let intent = RenewalInvitationIntent(
@@ -180,6 +183,18 @@
           payload: payload,
           signature: try identity.signature(for: payload)
         )
+        let challengePayload = RenewalHelperChallengePayload(
+          protocolVersion: RenewalBridgeConstants.protocolVersion,
+          requestID: payload.requestID,
+          issuedAt: now,
+          expiresAt: payload.expiresAt,
+          nonce: RenewalBridgeSecurity.randomNonce(),
+          pairingID: trustedHelper.pairingID
+        )
+        pendingHelperChallenge = SignedRenewalHelperChallenge(
+          payload: challengePayload,
+          signature: try identity.signature(for: challengePayload)
+        )
         pendingPairingRequest = nil
         try keychain.set(
           try RenewalCanonicalCoding.encode(
@@ -209,6 +224,7 @@
           authorization: payload.authorization
         )
       } catch {
+        pendingHelperChallenge = nil
         pendingRenewalRequest = nil
         state = .failed(.invalidRequest)
         recordLocalFailure(
@@ -232,10 +248,27 @@
       requestRenewal(standingAuthorization: true)
     }
 
+    func latestStandingAttemptAt(completedAuditAttemptAt: Date?) -> Date? {
+      let pendingAttemptAt: Date? = {
+        guard let data = try? keychain.data(for: "pending-renewal"),
+          let pending = try? RenewalCanonicalCoding.decode(
+            PendingRenewalEvidence.self,
+            from: data
+          )
+        else {
+          return nil
+        }
+        return pending.requestedAt
+      }()
+      return [completedAuditAttemptAt, pendingAttemptAt].compactMap { $0 }.max()
+    }
+
     func removePairing() {
       try? keychain.delete("trusted-helper")
       trustedHelper = nil
       pendingTrustedHelper = nil
+      pendingHelperChallenge = nil
+      pendingRenewalRequest = nil
       session.disconnect()
       state = availablePeers.isEmpty ? .searching : .helperAvailable
     }
@@ -274,6 +307,7 @@
         try? await Task.sleep(nanoseconds: 35_000_000_000)
         guard let self, pendingPairingRequest?.payload.requestID == requestID else { return }
         pendingPairingRequest = nil
+        pendingHelperChallenge = nil
         state = .failed(.helperOffline)
       }
     }
@@ -285,6 +319,7 @@
       Task { [weak self] in
         try? await Task.sleep(nanoseconds: 35_000_000_000)
         guard let self, pendingRenewalRequest?.payload.requestID == requestID else { return }
+        pendingHelperChallenge = nil
         pendingRenewalRequest = nil
         state = .failed(.helperOffline)
         recordLocalFailure(.helperOffline, authorization: authorization)
@@ -299,10 +334,19 @@
             kind: .pairingRequest,
             payload: try RenewalCanonicalCoding.encode(pendingPairingRequest)
           )
-        } else if let pendingRenewalRequest {
+        } else if let pendingHelperChallenge {
+          message = RenewalWireMessage(
+            kind: .helperChallenge,
+            payload: try RenewalCanonicalCoding.encode(pendingHelperChallenge)
+          )
+        } else if let pendingRenewalRequest, let trustedHelper {
+          let encryptedRequest = try RenewalEncryptionIdentity.seal(
+            pendingRenewalRequest,
+            to: trustedHelper.encryptionPublicKey
+          )
           message = RenewalWireMessage(
             kind: .renewalRequest,
-            payload: try RenewalCanonicalCoding.encode(pendingRenewalRequest)
+            payload: try RenewalCanonicalCoding.encode(encryptedRequest)
           )
         } else {
           return
@@ -348,12 +392,30 @@
           let helper = RenewalTrustedHelper(
             name: peer.displayName,
             pairingID: response.payload.pairingID ?? "",
-            publicKey: response.payload.helperPublicKey
+            publicKey: response.payload.helperPublicKey,
+            encryptionPublicKey: response.payload.helperEncryptionPublicKey
           )
           pendingTrustedHelper = helper
           pendingPairingRequest = nil
           state = .pairing
           session.disconnect()
+        case .helperChallengeResponse:
+          guard let challenge = pendingHelperChallenge, let trustedHelper,
+            pendingRenewalRequest?.payload.requestID == challenge.payload.requestID
+          else {
+            throw RenewalBridgeError.invalidPairing
+          }
+          let response = try RenewalCanonicalCoding.decode(
+            SignedRenewalHelperChallengeResponse.self,
+            from: message.payload
+          )
+          try RenewalBridgeSecurity.validate(
+            response,
+            expectedChallenge: challenge.payload,
+            helperPublicKey: trustedHelper.publicKey
+          )
+          pendingHelperChallenge = nil
+          sendPendingMessage(to: peer)
         case .renewalResponse:
           guard let request = pendingRenewalRequest, let trustedHelper else {
             throw RenewalBridgeError.invalidPairing
@@ -378,16 +440,28 @@
             signatureExpirationDate: response.payload.signatureExpirationDate
           )
           publishAudit(audit)
+          pendingHelperChallenge = nil
           pendingRenewalRequest = nil
           state =
             response.payload.resultCode == .success
             ? .succeeded : .failed(response.payload.resultCode)
           session.disconnect()
-        case .pairingRequest, .renewalRequest:
+        case .pairingRequest, .helperChallenge, .renewalRequest:
           throw RenewalBridgeError.invalidEncoding
         }
       } catch {
-        state = .failed(.invalidRequest)
+        if let request = pendingRenewalRequest {
+          pendingHelperChallenge = nil
+          pendingRenewalRequest = nil
+          state = .failed(.invalidRequest)
+          recordLocalFailure(
+            .invalidRequest,
+            authorization: request.payload.authorization
+          )
+          session.cancelConnectPeer(peer)
+        } else {
+          state = .failed(.invalidRequest)
+        }
       }
     }
 
@@ -512,14 +586,20 @@
       didReceive stream: InputStream,
       withName streamName: String,
       fromPeer peerID: MCPeerID
-    ) {}
+    ) {
+      stream.close()
+      session.cancelConnectPeer(peerID)
+    }
 
     nonisolated func session(
       _ session: MCSession,
       didStartReceivingResourceWithName resourceName: String,
       fromPeer peerID: MCPeerID,
       with progress: Progress
-    ) {}
+    ) {
+      progress.cancel()
+      session.cancelConnectPeer(peerID)
+    }
 
     nonisolated func session(
       _ session: MCSession,
@@ -527,6 +607,11 @@
       fromPeer peerID: MCPeerID,
       at localURL: URL?,
       withError error: Error?
-    ) {}
+    ) {
+      if let localURL {
+        try? FileManager.default.removeItem(at: localURL)
+      }
+      session.cancelConnectPeer(peerID)
+    }
   }
 #endif

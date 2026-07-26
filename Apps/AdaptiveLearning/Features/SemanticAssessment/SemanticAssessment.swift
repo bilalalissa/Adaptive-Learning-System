@@ -170,6 +170,33 @@ enum SemanticAssessmentRouter {
   }
 }
 
+/// Phase 15's shipping learning loop is deliberately network-incapable. The
+/// generic router remains testable for a future, separately approved provider,
+/// while the app-level decision always falls back to the on-device assessor.
+enum OfflineLearningCorePolicy {
+  static let permitsNetworkedAssessment = false
+  static let emitsLearningTelemetry = false
+
+  static func assessmentDecision(
+    cloudPolicy: CloudAssessmentPolicy,
+    sensitiveContentPolicy: SensitiveContentPolicy,
+    sensitivity: SemanticContentSensitivity,
+    cloudProvider: SemanticAssessmentProviderDescriptor?,
+    consent: CloudAssessmentConsentReceipt?,
+    at date: Date
+  ) -> SemanticAssessmentRouteDecision {
+    guard permitsNetworkedAssessment else { return .onDevice }
+    return SemanticAssessmentRouter.decision(
+      cloudPolicy: cloudPolicy,
+      sensitiveContentPolicy: sensitiveContentPolicy,
+      sensitivity: sensitivity,
+      cloudProvider: cloudProvider,
+      consent: consent,
+      at: date
+    )
+  }
+}
+
 enum SemanticAssessmentError: Error, Equatable, Sendable {
   case responseUnavailable
   case providerOffline
@@ -313,16 +340,35 @@ enum SemanticAssessmentResultValidator {
   }
 
   static func validateStored(_ result: SemanticAssessmentResult) throws {
+    let collections = [
+      result.matchedPoints,
+      result.missingPoints,
+      result.misconceptions,
+      result.unsupportedClaims,
+    ]
     guard (0...1).contains(result.score),
       (0...1).contains(result.confidence),
       !trimmed(result.feedback).isEmpty,
       !trimmed(result.correction).isEmpty,
       result.feedback.count <= maximumTextLength,
       result.correction.count <= maximumTextLength,
+      collections.allSatisfy({ collection in
+        collection.count <= maximumCollectionCount
+          && collection.allSatisfy({
+            !trimmed($0).isEmpty && $0.count <= maximumTextLength
+          })
+      }),
+      result.evidence.count <= maximumCollectionCount,
+      Set(result.matchedPoints).isDisjoint(with: Set(result.missingPoints)),
       result.evidence.allSatisfy({
         !trimmed($0.id).isEmpty && !trimmed($0.rationale).isEmpty
+          && $0.id.count <= 256
+          && $0.id.unicodeScalars.allSatisfy({
+            !CharacterSet.controlCharacters.contains($0)
+          })
           && $0.rationale.count <= maximumTextLength
-      })
+      }),
+      !result.matchedPoints.isEmpty || result.score <= 0.4
     else {
       throw SemanticAssessmentError.invalidProviderResult
     }

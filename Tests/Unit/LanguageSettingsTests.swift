@@ -35,7 +35,7 @@ final class LanguageSettingsTests: XCTestCase {
     XCTAssertEqual(settings.feedbackLanguage, .english)
   }
 
-  func testAllLanguageChoicesPersistAndRestore() {
+  func testLanguageChoicesAreNotMirroredIntoPlaintextDefaults() {
     var settings: LanguageSettings? = LanguageSettings(defaults: defaults)
     settings?.uiLocale = .arabic
     settings?.contentLanguage = .automatic
@@ -45,10 +45,13 @@ final class LanguageSettingsTests: XCTestCase {
 
     let restored = LanguageSettings(defaults: defaults)
 
-    XCTAssertEqual(restored.uiLocale, .arabic)
-    XCTAssertEqual(restored.contentLanguage, .automatic)
-    XCTAssertEqual(restored.answerLanguage, .automatic)
-    XCTAssertEqual(restored.feedbackLanguage, .automatic)
+    XCTAssertEqual(restored.uiLocale, .english)
+    XCTAssertEqual(restored.contentLanguage, .english)
+    XCTAssertEqual(restored.answerLanguage, .english)
+    XCTAssertEqual(restored.feedbackLanguage, .english)
+    for key in LanguageSettings.StorageKey.allCases {
+      XCTAssertNil(defaults.object(forKey: key.rawValue))
+    }
   }
 
   func testAutomaticPreferencesResolveTextDirectionFeedbackAndRecognitionLocally() {
@@ -84,14 +87,20 @@ final class LanguageSettingsTests: XCTestCase {
     XCTAssertEqual(settings.recognitionLanguages, [.arabic, .english])
   }
 
-  func testExistingEnglishAndArabicPreferenceValuesRemainCompatible() {
+  func testLegacyPlaintextPreferenceValuesAreRemovedAndIgnored() {
     defaults.set("ar", forKey: LanguageSettings.StorageKey.contentLanguage.rawValue)
     defaults.set("en", forKey: LanguageSettings.StorageKey.answerLanguage.rawValue)
 
     let settings = LanguageSettings(defaults: defaults)
 
-    XCTAssertEqual(settings.contentLanguage, .arabic)
+    XCTAssertEqual(settings.contentLanguage, .english)
     XCTAssertEqual(settings.answerLanguage, .english)
+    XCTAssertNil(
+      defaults.object(forKey: LanguageSettings.StorageKey.contentLanguage.rawValue)
+    )
+    XCTAssertNil(
+      defaults.object(forKey: LanguageSettings.StorageKey.answerLanguage.rawValue)
+    )
   }
 
   func testInvalidStoredValuesFallBackToEnglish() {

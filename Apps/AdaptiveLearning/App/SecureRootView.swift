@@ -2,6 +2,7 @@ import Combine
 import SwiftUI
 
 struct SecureRootView: View {
+  @Environment(\.accessibilityReduceMotion) private var reducesMotion
   @Environment(\.scenePhase) private var scenePhase
   @EnvironmentObject private var languageSettings: LanguageSettings
   @EnvironmentObject private var securitySettings: SecuritySettings
@@ -27,7 +28,7 @@ struct SecureRootView: View {
           .zIndex(10)
       }
     }
-    .animation(.easeOut(duration: 0.15), value: lockController.state)
+    .animation(reducesMotion ? nil : .easeOut(duration: 0.15), value: lockController.state)
     .background(
       UserActivityMonitor {
         lockController.recordActivity()
@@ -67,7 +68,10 @@ struct SecureRootView: View {
   private func handleScenePhase(_ phase: ScenePhase) {
     switch phase {
     case .active:
-      lockController.handleLifecycle(.active)
+      lockController.handleLifecycle(
+        .active,
+        autoLockInterval: securitySettings.autoLockInterval
+      )
       guard allowsAutomaticUnlock else { return }
       Task {
         await lockController.requestAutomaticUnlock(

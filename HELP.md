@@ -201,6 +201,48 @@ Shows delayed recall, independent recall, confidence calibration, hint use, item
 
 Controls interface language, answer and feedback languages, secure access, auto-lock, accessibility, study limits, privacy, AI policy, data export, and deletion.
 
+## Approved Phase 15 — privacy, data, and accessibility
+
+Open **Settings → Privacy & Data** to see the current offline, telemetry, on-device assessment,
+storage-protection, and accessibility status. The app follows VoiceOver, Dynamic Type, Reduce
+Motion, Increased Contrast, Differentiate Without Color, and hardware-keyboard navigation settings.
+
+Portable exports are explicit user actions:
+
+- **Export everything** creates the only archive that can later replace the complete local store.
+- **Export learning content**, **Export attempts and progress**, and **Export settings** create
+  inspection or transfer subsets; they cannot be restored as a complete store.
+- Portable archives are readable JSON, not encrypted database snapshots. They can contain private
+  answers or handwriting and must be saved only to a trusted location.
+
+Before replacing the local store, the app validates the archive version, bounds, checksum, record
+relationships, and identifiers. The replacement is one transaction, so an invalid archive or
+interruption leaves the current protected store unchanged. Export the current store first whenever
+you may need to return to it.
+
+Deletion requires a destructive confirmation. You can delete attempts/progress only, delete
+content with its related history, or delete all learning data and encrypted settings. Library
+deletion offers two intentionally different scopes:
+
+- **Delete this topic and its history** removes only the selected topic from the displayed latest
+  revision, including its items and linked attempts, reviews, checkpoints, and ink. A session that
+  also contains sibling-topic items is retained with the deleted items removed. Sibling topics and
+  older revisions remain. If it was the last topic, the now-empty latest revision is also removed.
+- **Delete latest revision and its history** removes the entire displayed latest revision, all of
+  its topics, and their linked history and ink. Older revisions remain; the newest surviving
+  revision may become the one displayed in Library. It does not delete every revision of the pack.
+
+Both actions remain available because one supports granular topic cleanup and the other removes an
+entire imported revision. When the latest revision contains only one topic, they produce the same
+content result. Export everything first if you may need to reverse either deletion; after granular
+deletion, restoring the original content requires a complete archive restore or a newer valid pack
+revision. App passcode and trusted-Mac pairing are separate device-security records managed under
+**Secure access** and **Development renewal**.
+
+The shipping learning loop enforces offline processing: it has no learning telemetry, analytics
+upload, cloud-assessment endpoint, or background content transfer. Opening an evidence link and
+using the development-only trusted-Mac renewal bridge are separate, visible user actions.
+
 ## Languages
 
 Arabic and English are supported as interface languages. Open Settings to select the explicit interface language and separate content, answer, and feedback preferences. The three learning-language preferences also offer **Auto Detect**, which determines each text block's English/Arabic direction locally and persists after relaunch. Switching the interface takes effect immediately. It never translates, rewrites, or loses learning content.
@@ -236,6 +278,11 @@ Core sessions work offline. Cloud AI is optional and must follow the user's sele
 - **Local persistence is unavailable:** do not reinstall or clear the app container; record the last action and report the warning so the protected store can be inspected.
 - **Synthetic checkpoint changed after force-close:** report both displayed tokens and save numbers. Do not press Save again before reporting.
 - **Handwriting recognition is wrong:** correct the proposed text before assessment, or choose self-assessment.
+- **A portable archive will not restore:** confirm that it came from **Export everything** and was
+  not edited or truncated. A checksum verifies accidental change; it does not make an archive from
+  an untrusted person safe or authoritative.
+- **A data operation fails:** the app accepts no partial restore or deletion. Preserve the current
+  app container, record the action and message, and retry only after protected storage is ready.
 
 ## Developer feedback format
 

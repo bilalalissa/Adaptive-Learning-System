@@ -32,7 +32,8 @@ struct SQLiteRow {
     else {
       return nil
     }
-    return String(cString: value)
+    let count = Int(sqlite3_column_bytes(statement, index))
+    return String(decoding: UnsafeBufferPointer(start: value, count: count), as: UTF8.self)
   }
 
   func integer(at index: Int32) -> Int64 {
@@ -256,7 +257,15 @@ final class SQLiteConnection {
       let result: Int32
       switch binding {
       case .text(let value):
-        result = sqlite3_bind_text(statement, index, value, -1, sqliteTransient)
+        result = value.utf8CString.withUnsafeBufferPointer { buffer in
+          sqlite3_bind_text(
+            statement,
+            index,
+            buffer.baseAddress,
+            Int32(buffer.count - 1),
+            sqliteTransient
+          )
+        }
       case .integer(let value):
         result = sqlite3_bind_int64(statement, index, value)
       case .real(let value):

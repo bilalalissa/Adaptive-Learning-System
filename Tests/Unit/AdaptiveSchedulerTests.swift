@@ -67,6 +67,23 @@ final class AdaptiveSchedulerTests: XCTestCase {
     XCTAssertTrue(lowImportance.reasons.contains(.lowImportance))
   }
 
+  func testMaximumImportedLapseCountCannotOverflowScheduling() throws {
+    let result = try AdaptiveScheduler().decision(
+      item: makeItem(),
+      event: makeEvent(
+        assessment: .incorrect,
+        confidence: 90,
+        latencyMilliseconds: 5_000
+      ),
+      previousIntervalDays: 1,
+      previousLapseCount: ReviewState.maximumLapseCount,
+      at: Date(timeIntervalSince1970: 10_000),
+      calendar: utcCalendar()
+    )
+
+    XCTAssertEqual(result.resultingLapseCount, ReviewState.maximumLapseCount)
+  }
+
   func testIncorrectAssessmentAddsExactlyOneLapse() throws {
     let incorrect = try schedule(assessment: .incorrect, previousLapseCount: 3)
     let correct = try schedule(assessment: .correct, previousLapseCount: 3)

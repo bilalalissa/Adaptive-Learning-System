@@ -6,6 +6,24 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 15 — 2026-07-26
+
+- Added a bilingual Privacy & Data screen with offline/telemetry/storage and live accessibility
+  status, plus VoiceOver, Dynamic Type, Reduce Motion, Increased Contrast, non-color, keyboard, and
+  session-layout hardening.
+- Added explicit JSON exports for all data, learning content, history, or settings; bounded complete
+  archive validation; and one-transaction full-store restore with rollback on interruption.
+- Added confirmed deletion for history, content with related history, all learning data/settings,
+  individual topics, and pack revisions, with relational cleanup, deleted-topic redaction from
+  retained documents, empty-pack removal, post-commit state refresh, and bilingual scope guidance.
+- Hardened session draft/ink ordering, stale checkpoint rejection, in-flight handwriting
+  invalidation, encrypted-only language settings, SQLite embedded-NUL handling, restore ownership
+  checks, duplicate planning override validation, renewal gating, and unpaired Mac-resource denial.
+- Added offline-core enforcement and no-learning-telemetry status, portable archive/deletion/
+  rollback/migration/large-data tests, bilingual help, and privacy/security documentation.
+- Built, signed, installed over the existing MPad app without resetting its protected data, and
+  received successful developer testing plus explicit publication approval.
+
 ## Phase 14 — 2026-07-26
 
 - Added the approved Phase 14 development-only Personal Team renewal bridge: real installed

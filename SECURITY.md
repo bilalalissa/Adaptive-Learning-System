@@ -130,6 +130,40 @@ non-synchronizing `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` Keychain item. 
 constant-time. Five failed attempts trigger an escalating local lockout. The pairing and passcode
 surfaces use an in-app numeric keypad and never open the iPad system keyboard.
 
+## Approved Phase 15 hardening boundary
+
+Approved Phase 15 makes the production learning core explicitly offline-only: no production
+assessment route may select a network provider, and learning telemetry is disabled. The
+development-only renewal bridge remains separately feature-gated and Release builds omit its iPad
+local-network surface.
+
+Portable archives are bounded to 64 MB and 200,000 records. Before restore, the app validates the
+archive format and schema version, checksum, typed domain invariants, unique keys, identifier
+controls, and all cross-record relationships. Restore deletes and inserts only inside one SQLite
+transaction; interruption or validation failure rolls back to the prior store. Explicit UTF-8 byte
+lengths are used for SQLite text binding, preventing embedded-NUL truncation from changing record
+identity. A checksum is an integrity check, not source authentication.
+
+Granular and full deletion use the same transactional boundary and refresh in-memory session,
+Today, Progress, Library, language, and security settings only after commit. Topic deletion removes
+the selected latest-revision unit, its items, attempts, reviews, checkpoints, and ink. A mixed
+session is retained with the removed items excised; sibling units and older revisions remain. The
+transaction redacts the unit from the retained imported document and removes the latest revision if
+no unit remains. Revision deletion removes the whole selected latest revision and its linked
+history while preserving older revisions. Session draft/ink writes are drained before state
+transitions and stale sequence or resume tokens cannot overwrite a newer accepted checkpoint.
+Handwriting edits invalidate any in-flight recognition result before it can be approved.
+
+Language preferences no longer mirror into plaintext defaults; legacy plaintext keys are removed
+and ignored, then authenticated settings are applied after unlock. Restore also rejects malformed
+or duplicate day overrides and cross-linked ink/event ownership. The trusted-Mac helper cancels
+unpaired resource transfers, counts pending renewal attempts toward its gate, and retains its
+no-shell, signed-request boundary.
+
+VoiceOver, Dynamic Type, Reduce Motion, Increased Contrast, Differentiate Without Color, and
+hardware keyboard support use system semantics and do not weaken the secure-root or privacy-shield
+boundary. Accessibility status is informational and contains no learning content.
+
 ## Learning Boost integration
 
 The original Learning Boost directory must remain untouched until the approved integration phase. Before modification, create a verified local backup and a separate working copy. Imported integration code must be sanitized and published only to the new Adaptive Learning System repository.

@@ -413,7 +413,7 @@ private struct SessionActiveView: View {
       }
     }
     .padding(.horizontal)
-    .frame(height: 44)
+    .frame(minHeight: 44)
     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
   }
 
@@ -602,19 +602,27 @@ private struct SessionActiveView: View {
       }
       .labelStyle(.iconOnly)
 
-      HandwritingCanvas(model: handwritingModel)
-        .frame(minHeight: 340)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay {
-          RoundedRectangle(cornerRadius: 12)
-            .stroke(Color.secondary.opacity(0.25))
+      HandwritingCanvas(
+        model: handwritingModel,
+        accessibilityLabel: languageSettings.uiLocale == .arabic
+          ? "لوحة الكتابة بخط اليد"
+          : "Handwriting canvas",
+        accessibilityHint: languageSettings.uiLocale == .arabic
+          ? "اكتب باستخدام Apple Pencil أو اللمس. استخدم أزرار الأداة والتراجع والإعادة والمسح المسمّاة أعلاه."
+          : "Draw with Apple Pencil or touch. Use the labeled tool, undo, redo, and clear controls above."
+      )
+      .frame(minHeight: 340)
+      .clipShape(RoundedRectangle(cornerRadius: 12))
+      .overlay {
+        RoundedRectangle(cornerRadius: 12)
+          .stroke(Color.secondary.opacity(0.25))
+      }
+      .onAppear {
+        handwritingModel.onChange = { snapshot in
+          recognitionModel.invalidateForInkChange()
+          queueInkDraft(makeInkUpdate(snapshot))
         }
-        .onAppear {
-          handwritingModel.onChange = { snapshot in
-            recognitionModel.invalidateForInkChange()
-            queueInkDraft(makeInkUpdate(snapshot))
-          }
-        }
+      }
 
       Picker(
         L10n.string(.sessionInkContentType, language: languageSettings.uiLocale),
@@ -1331,10 +1339,13 @@ private struct SessionActiveView: View {
   private func recognizeInk() {
     let snapshot = handwritingModel.snapshot()
     Task { @MainActor in
-      await recognitionModel.recognize(
+      let accepted = await recognitionModel.recognize(
         previewData: snapshot.previewData,
         languages: languageSettings.recognitionLanguages
       )
+      guard accepted, handwritingModel.snapshot().inkData == snapshot.inkData else {
+        return
+      }
       queueInkDraft(makeInkUpdate(snapshot))
     }
   }

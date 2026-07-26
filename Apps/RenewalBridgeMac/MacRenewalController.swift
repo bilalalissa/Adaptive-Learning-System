@@ -35,12 +35,14 @@ final class MacRenewalController: NSObject, ObservableObject {
 
   private let keychain: MacRenewalKeychain
   private let identity: RenewalSigningIdentity
+  private let encryptionIdentity: RenewalEncryptionIdentity
   private let localPeer = MCPeerID(displayName: "Adaptive Learning Mac")
   private let session: MCSession
   private let advertiser: MCNearbyServiceAdvertiser
   private let pipeline: FixedRenewalPipeline
   private let auditStore: MacRenewalAuditStore?
   private var expectedOperations: [MCPeerID: RenewalInvitationOperation] = [:]
+  private var authenticatedRenewalRequests: [MCPeerID: UUID] = [:]
   private var pendingPairingContext: PendingPairingContext?
   private var replayLedger = RenewalReplayLedger()
   private var isStarted = false
@@ -55,6 +57,15 @@ final class MacRenewalController: NSObject, ObservableObject {
     } else {
       identity = RenewalSigningIdentity()
       try? keychain.set(identity.privateKeyData, for: "helper-signing-key")
+    }
+    let encryptionIdentity: RenewalEncryptionIdentity
+    if let stored = try? keychain.data(for: "helper-encryption-key"),
+      let loaded = try? RenewalEncryptionIdentity(rawRepresentation: stored)
+    {
+      encryptionIdentity = loaded
+    } else {
+      encryptionIdentity = RenewalEncryptionIdentity()
+      try? keychain.set(encryptionIdentity.privateKeyData, for: "helper-encryption-key")
     }
     let configuration: MacRenewalConfiguration
     if let data = try? keychain.data(for: "allowlist"),
@@ -76,6 +87,7 @@ final class MacRenewalController: NSObject, ObservableObject {
     }
     self.keychain = keychain
     self.identity = identity
+    self.encryptionIdentity = encryptionIdentity
     self.configuration = configuration
     self.pairedDevice = pairedDevice
     session = MCSession(
@@ -223,7 +235,7 @@ final class MacRenewalController: NSObject, ObservableObject {
 
   private func receive(_ data: Data, from peer: MCPeerID) {
     guard data.count <= RenewalBridgeConstants.maximumMessageBytes else {
-      state = .failed(.invalidRequest)
+      rejectPeer(peer)
       return
     }
     do {
@@ -234,11 +246,11 @@ final class MacRenewalController: NSObject, ObservableObject {
           SignedRenewalPairingRequest.self,
           from: message.payload
         )
-        try RenewalBridgeSecurity.validate(request)
         guard expectedOperations[peer] == .pair,
           request.payload.pairingCode == pairingCode,
           Date() <= pairingCodeExpiresAt,
-          !screenIsLocked
+          !screenIsLocked,
+          pendingPairingContext == nil
         else {
           try? sendPairingResponse(
             to: peer,
@@ -247,8 +259,10 @@ final class MacRenewalController: NSObject, ObservableObject {
             resultCode: .pairingRejected,
             pairingID: nil
           )
+          rejectPeer(peer, updateState: false)
           return
         }
+        try RenewalBridgeSecurity.validate(request)
         pendingPairingContext = PendingPairingContext(peer: peer, request: request)
         pendingPairing = PendingMacPairing(
           peerName: peer.displayName,
@@ -258,22 +272,70 @@ final class MacRenewalController: NSObject, ObservableObject {
         )
         state = .awaitingPairingApproval
       case .renewalRequest:
-        let request = try RenewalCanonicalCoding.decode(
-          SignedRenewalRequest.self,
+        let encryptedRequest = try RenewalCanonicalCoding.decode(
+          RenewalEncryptedMessage.self,
           from: message.payload
         )
+        let request = try encryptionIdentity.open(
+          SignedRenewalRequest.self,
+          from: encryptedRequest
+        )
+        guard
+          authenticatedRenewalRequests.removeValue(forKey: peer)
+            == request.payload.requestID
+        else {
+          rejectPeer(peer)
+          return
+        }
         processRenewal(request, from: peer)
-      case .pairingResponse, .renewalResponse:
-        state = .failed(.invalidRequest)
+      case .helperChallenge:
+        let challenge = try RenewalCanonicalCoding.decode(
+          SignedRenewalHelperChallenge.self,
+          from: message.payload
+        )
+        processHelperChallenge(challenge, from: peer)
+      case .pairingResponse, .helperChallengeResponse, .renewalResponse:
+        rejectPeer(peer)
       }
     } catch {
-      state = .failed(.invalidRequest)
+      rejectPeer(peer)
+    }
+  }
+
+  private func processHelperChallenge(
+    _ challenge: SignedRenewalHelperChallenge,
+    from peer: MCPeerID
+  ) {
+    guard expectedOperations[peer] == .renew, let pairedDevice, !screenIsLocked else {
+      rejectPeer(peer)
+      return
+    }
+    do {
+      try RenewalBridgeSecurity.validate(
+        challenge,
+        expectedPairingID: pairedDevice.pairingID,
+        pairedDevicePublicKey: pairedDevice.publicKey
+      )
+      let response = SignedRenewalHelperChallengeResponse(
+        payload: challenge.payload,
+        signature: try identity.signature(for: challenge.payload)
+      )
+      authenticatedRenewalRequests[peer] = challenge.payload.requestID
+      try send(
+        RenewalWireMessage(
+          kind: .helperChallengeResponse,
+          payload: try RenewalCanonicalCoding.encode(response)
+        ),
+        to: peer
+      )
+    } catch {
+      rejectPeer(peer)
     }
   }
 
   private func processRenewal(_ request: SignedRenewalRequest, from peer: MCPeerID) {
     guard expectedOperations[peer] == .renew else {
-      state = .failed(.invalidRequest)
+      rejectPeer(peer)
       return
     }
     guard let pairedDevice else {
@@ -367,7 +429,17 @@ final class MacRenewalController: NSObject, ObservableObject {
       }
     } catch let error as RenewalBridgeError where error == .replayedRequest {
       state = .failed(.replayRejected)
+      session.cancelConnectPeer(peer)
     } catch {
+      rejectPeer(peer)
+    }
+  }
+
+  private func rejectPeer(_ peer: MCPeerID, updateState: Bool = true) {
+    expectedOperations[peer] = nil
+    authenticatedRenewalRequests[peer] = nil
+    session.cancelConnectPeer(peer)
+    if updateState {
       state = .failed(.invalidRequest)
     }
   }
@@ -389,6 +461,7 @@ final class MacRenewalController: NSObject, ObservableObject {
       pairingID: pairingID,
       helperName: localPeer.displayName,
       helperPublicKey: identity.publicKeyData,
+      helperEncryptionPublicKey: encryptionIdentity.publicKeyData,
       devicePublicKeyFingerprint: RenewalBridgeSecurity.fingerprint(
         publicKey: request.payload.devicePublicKey
       ),
@@ -514,7 +587,10 @@ extension MacRenewalController: MCSessionDelegate {
     didChange state: MCSessionState
   ) {
     if state == .notConnected {
-      Task { @MainActor in expectedOperations[peerID] = nil }
+      Task { @MainActor in
+        expectedOperations[peerID] = nil
+        authenticatedRenewalRequests[peerID] = nil
+      }
     }
   }
 
@@ -531,14 +607,22 @@ extension MacRenewalController: MCSessionDelegate {
     didReceive stream: InputStream,
     withName streamName: String,
     fromPeer peerID: MCPeerID
-  ) {}
+  ) {
+    stream.close()
+    session.cancelConnectPeer(peerID)
+  }
 
   nonisolated func session(
     _ session: MCSession,
     didStartReceivingResourceWithName resourceName: String,
     fromPeer peerID: MCPeerID,
     with progress: Progress
-  ) {}
+  ) {
+    // Renewal Bridge accepts only the bounded canonical Data messages. Reject
+    // Multipeer streams/resources before an unpaired peer can consume disk or I/O.
+    progress.cancel()
+    session.cancelConnectPeer(peerID)
+  }
 
   nonisolated func session(
     _ session: MCSession,
@@ -546,5 +630,10 @@ extension MacRenewalController: MCSessionDelegate {
     fromPeer peerID: MCPeerID,
     at localURL: URL?,
     withError error: Error?
-  ) {}
+  ) {
+    if let localURL {
+      try? FileManager.default.removeItem(at: localURL)
+    }
+    session.cancelConnectPeer(peerID)
+  }
 }

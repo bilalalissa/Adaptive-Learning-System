@@ -5,6 +5,7 @@ struct LibraryPackSummary: Equatable, Identifiable, Sendable {
 
   let latest: LearningPack
   let document: LearningPackDocument
+  let activeUnits: [LearningPackUnitDocument]
   let revisions: [LearningPack]
   let unitCount: Int
   let itemCount: Int

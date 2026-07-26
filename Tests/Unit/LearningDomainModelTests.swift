@@ -64,12 +64,65 @@ final class LearningDomainModelTests: XCTestCase {
       XCTAssertEqual(error as? DomainValidationError, .invalidDailyPlanLimits)
     }
 
+    settings.dailyNewItemLimit = 3
+    settings.studyDayOverrides = [
+      StudyDayOverride(
+        dateKey: "2026-07-26",
+        kind: .plannedRest,
+        updatedAt: Date()
+      ),
+      StudyDayOverride(
+        dateKey: "2026-07-26",
+        kind: .deferred,
+        updatedAt: Date()
+      ),
+    ]
+    XCTAssertThrowsError(try settings.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidStudyDayOverrides)
+    }
+
     var event = Phase05SyntheticFixtures.make().event
     event.learningCompletedAt = event.occurredAt
     event.scheduledIntervalDays = nil
     event.scheduledReviewAt = nil
     XCTAssertThrowsError(try event.validate()) { error in
       XCTAssertEqual(error as? DomainValidationError, .invalidSchedulingDecision)
+    }
+
+    var session = Phase05SyntheticFixtures.make().session
+    session.checkpointSequence = SessionRecord.maximumCheckpointSequence + 1
+    XCTAssertThrowsError(try session.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidCheckpointSequence)
+    }
+
+    var review = Phase05SyntheticFixtures.make().review
+    review.lapseCount = ReviewState.maximumLapseCount + 1
+    XCTAssertThrowsError(try review.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidReviewInterval)
+    }
+
+    event = Phase05SyntheticFixtures.make().event
+    event.behavior.hintCount = PracticeBehaviorMetadata.maximumHintCount + 1
+    XCTAssertThrowsError(try event.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .invalidBehaviorValue)
+    }
+  }
+
+  func testPersistedStringIdentifiersRejectControlCharacters() {
+    let invalidPack = LearningPack(
+      packID: "pack\u{0}suffix",
+      revision: 1,
+      title: "Invalid",
+      learningGoal: "Validate imported identifiers",
+      languages: [.english]
+    )
+    XCTAssertThrowsError(try invalidPack.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .emptyIdentifier)
+    }
+
+    let invalidSettings = AppSettings(id: "settings\u{0}suffix")
+    XCTAssertThrowsError(try invalidSettings.validate()) { error in
+      XCTAssertEqual(error as? DomainValidationError, .emptyIdentifier)
     }
   }
 
