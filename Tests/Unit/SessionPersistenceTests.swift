@@ -482,6 +482,49 @@ final class SessionPersistenceTests: XCTestCase {
     }
   }
 
+  func testPhaseFourteenRenewalPreferencesAndSafeAuditSurviveEncryptedRepositoryReopen()
+    async throws
+  {
+    let store = try Phase07TemporaryStore()
+    defer { store.remove() }
+    let buildSentinel = "PHASE14_PRIVATE_BUILD_SENTINEL"
+    let event = RenewalAuditEvent(
+      id: UUID(uuidString: "66000000-0000-0000-0000-000000000001")!,
+      requestedAt: date(1),
+      completedAt: date(2),
+      resultCode: .success,
+      authorization: .oneTap,
+      previousBuildID: "13",
+      installedBuildID: buildSentinel,
+      signatureExpirationDate: date(3)
+    )
+    let settings = AppSettings(
+      renewalWarningsEnabled: true,
+      renewalStandingAuthorization: true,
+      renewalAuditEvents: [event],
+      updatedAt: date(4)
+    )
+
+    do {
+      let repository = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+      try await repository.saveAppSettings(settings)
+    }
+
+    let reopened = try SQLiteLearningRepository(databaseURL: store.databaseURL, keyData: key)
+    let recovered = try await reopened.appSettings(id: settings.id)
+    XCTAssertEqual(recovered?.renewalWarningsEnabled, true)
+    XCTAssertEqual(recovered?.renewalStandingAuthorization, true)
+    XCTAssertEqual(recovered?.renewalAuditEvents, [event])
+
+    for file in try FileManager.default.contentsOfDirectory(
+      at: store.directoryURL,
+      includingPropertiesForKeys: [.isRegularFileKey]
+    ) where (try file.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true {
+      let bytes = try Data(contentsOf: file)
+      XCTAssertNil(bytes.range(of: Data(buildSentinel.utf8)))
+    }
+  }
+
   private func makeFixture() -> (
     profile: UserProfile,
     pack: LearningPack,

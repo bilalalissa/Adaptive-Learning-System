@@ -717,6 +717,120 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock Adaptive Learning System to view your private learning content." } }
       }
     },
+    "security.app_passcode.cancel" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إلغاء" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }
+      }
+    },
+    "security.app_passcode.change" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تغيير رمز دخول التطبيق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Change app passcode" } }
+      }
+    },
+    "security.app_passcode.confirm" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أكد رمز الدخول الجديد" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirm the new passcode" } }
+      }
+    },
+    "security.app_passcode.continue" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "متابعة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Continue" } }
+      }
+    },
+    "security.app_passcode.current" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أدخل رمز دخول التطبيق الحالي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter the current app passcode" } }
+      }
+    },
+    "security.app_passcode.error.incorrect" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "رمز الدخول غير صحيح. تبقت %1$lld محاولات." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Incorrect passcode. %1$lld attempts remain." } }
+      }
+    },
+    "security.app_passcode.error.invalid" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يجب أن يتكون رمز دخول التطبيق من ستة أرقام." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The app passcode must contain exactly six digits." } }
+      }
+    },
+    "security.app_passcode.error.locked" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "محاولات كثيرة غير صحيحة. انتظر حتى تنتهي مهلة الحماية ثم حاول مرة أخرى." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Too many incorrect attempts. Wait for the security delay to expire, then try again." } }
+      }
+    },
+    "security.app_passcode.error.mismatch" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "رمزا الدخول غير متطابقين. حاول مرة أخرى." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The passcodes do not match. Try again." } }
+      }
+    },
+    "security.app_passcode.error.unavailable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذر الوصول إلى رمز دخول التطبيق المخزن بأمان." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The securely stored app passcode is unavailable." } }
+      }
+    },
+    "security.app_passcode.new" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "أدخل رمز دخول جديدًا من ستة أرقام" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a new six-digit passcode" } }
+      }
+    },
+    "security.app_passcode.remove" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إزالة رمز دخول التطبيق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove app passcode" } }
+      }
+    },
+    "security.app_passcode.save" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حفظ رمز الدخول" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save passcode" } }
+      }
+    },
+    "security.app_passcode.set" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعيين رمز دخول للتطبيق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Set app passcode" } }
+      }
+    },
+    "security.app_passcode.unlock" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "فتح برمز دخول التطبيق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock with app passcode" } }
+      }
+    },
+    "security.biometric.unlock" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "فتح ببصمة الوجه أو رمز الجهاز" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock with Face ID or device passcode" } }
+      }
+    },
+    "security.numeric_code.clear" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مسح الكل" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear all" } }
+      }
+    },
+    "security.numeric_code.delete" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حذف" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } }
+      }
+    },
+    "security.numeric_code.replacement_hint" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اضغط أي رقم لبدء رمز جديد، أو اختر «مسح الكل»." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tap any number to start a new code, or choose Clear all." } }
+      }
+    },
     "security.error.cancelled" : {
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "أُلغي التحقق. حاول مرة أخرى عندما تكون مستعدًا." } },
@@ -785,8 +899,8 @@
     },
     "settings.security.footer" : {
       "localizations" : {
-        "ar" : { "stringUnit" : { "state" : "translated", "value" : "يُقفل التطبيق فور انتقاله إلى الخلفية ويُخفي محتواه في مبدّل التطبيقات." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "The app locks immediately in the background and hides its content in the app switcher." } }
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "عيّن رمزًا من ستة أرقام لفتح التطبيق عندما لا تتوفر بصمة الوجه. يبقى الرمز على هذا الجهاز، وتظل مصادقة Apple متاحة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Set a six-digit app passcode to unlock when Face ID is unavailable. It stays on this device, and Apple authentication remains available." } }
       }
     },
     "settings.security.interval.15_minutes" : {
@@ -2341,6 +2455,222 @@
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "نعم" } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Yes" } }
+      }
+    },
+    "settings.renewal.section" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تجديد نسخة التطوير" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Development renewal" } }
+      }
+    },
+    "settings.renewal.footer" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ميزة Personal Team للتطوير فقط. تبقى بيانات Apple والتوقيع ومعرّف الجهاز على Mac الموثوق، ولا يقبل المساعد أوامر shell عامة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Personal Team renewal is development-only. Apple/signing configuration and the device identifier stay on the trusted Mac, and the helper accepts no general shell command." } }
+      }
+    },
+    "settings.renewal.build_id" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "معرّف البنية المثبتة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Installed build ID" } }
+      }
+    },
+    "settings.renewal.expiry" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "انتهاء توقيع التطوير" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Development signature expires" } }
+      }
+    },
+    "settings.renewal.expiry_unavailable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "غير متاح في هذه النسخة" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unavailable in this build" } }
+      }
+    },
+    "settings.renewal.warning.unavailable" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تعذر قراءة تاريخ انتهاء ملف التطوير." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The development-profile expiry could not be read." } }
+      }
+    },
+    "settings.renewal.warning.expired" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "انتهى توقيع التطوير؛ جدّد النسخة من Mac الموثوق." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The development signature has expired; renew from the trusted Mac." } }
+      }
+    },
+    "settings.renewal.warning.six" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ينتهي التوقيع خلال 6 ساعات." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The signature expires within 6 hours." } }
+      }
+    },
+    "settings.renewal.warning.twenty_four" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ينتهي التوقيع خلال 24 ساعة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The signature expires within 24 hours." } }
+      }
+    },
+    "settings.renewal.warning.seventy_two" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ينتهي التوقيع خلال 72 ساعة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The signature expires within 72 hours." } }
+      }
+    },
+    "settings.renewal.warning.healthy" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "توقيع التطوير صالح لأكثر من 72 ساعة." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The development signature is valid for more than 72 hours." } }
+      }
+    },
+    "settings.renewal.pairing_status" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "حالة Mac الموثوق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Trusted Mac status" } }
+      }
+    },
+    "settings.renewal.helper_available" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "المساعد المتاح: %1$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Available helper: %1$@" } }
+      }
+    },
+    "settings.renewal.pairing_code" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "رمز الاقتران من Mac (6 أرقام)" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mac pairing code (6 digits)" } }
+      }
+    },
+    "settings.renewal.device_fingerprint" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بصمة مفتاح iPad: %1$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "iPad key fingerprint: %1$@" } }
+      }
+    },
+    "settings.renewal.helper_fingerprint" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بصمة مفتاح Mac: %1$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mac key fingerprint: %1$@" } }
+      }
+    },
+    "settings.renewal.pair" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اقتران مع Mac الموثوق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pair with trusted Mac" } }
+      }
+    },
+    "settings.renewal.confirm_helper" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تأكيد Mac الموثوق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirm trusted Mac" } }
+      }
+    },
+    "settings.renewal.cancel_helper" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إلغاء طلب الاقتران" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel pairing request" } }
+      }
+    },
+    "settings.renewal.now" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تجديد الآن" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Renew now" } }
+      }
+    },
+    "settings.renewal.warnings" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تنبيهات قبل 72 و24 و6 ساعات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warnings at 72, 24, and 6 hours" } }
+      }
+    },
+    "settings.renewal.standing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تفويض التجديد التلقائي عند التحذير" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Standing renewal authorization at warning" } }
+      }
+    },
+    "settings.renewal.remove_pairing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "إزالة اقتران Mac" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove Mac pairing" } }
+      }
+    },
+    "settings.renewal.audit.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "سجل التجديد المحلي" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Local renewal history" } }
+      }
+    },
+    "settings.renewal.audit.empty" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "لا توجد محاولات تجديد بعد." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No renewal attempts yet." } }
+      }
+    },
+    "settings.renewal.audit.build" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "البنية المثبتة: %1$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Installed build: %1$@" } }
+      }
+    },
+    "settings.renewal.audit.result" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "النتيجة: %1$@" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Result: %1$@" } }
+      }
+    },
+    "settings.renewal.status.searching" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جارٍ البحث" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Searching" } }
+      }
+    },
+    "settings.renewal.status.available" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "متاح للاقتران" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Available to pair" } }
+      }
+    },
+    "settings.renewal.status.pairing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "بانتظار موافقة Mac" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Waiting for Mac approval" } }
+      }
+    },
+    "settings.renewal.status.paired" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "مقترن" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paired" } }
+      }
+    },
+    "settings.renewal.status.renewing" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "جارٍ البناء والتحقق والتثبيت" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Building, verifying, and installing" } }
+      }
+    },
+    "settings.renewal.status.succeeded" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "نجح التجديد والتحقق" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Renewal and verification succeeded" } }
+      }
+    },
+    "settings.renewal.status.failed" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "فشل التجديد بأمان؛ لم تُحذف البيانات" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Renewal failed safely; no app data was deleted" } }
+      }
+    },
+    "settings.renewal.notification.title" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "تجديد نسخة التطوير" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Development build renewal" } }
+      }
+    },
+    "settings.renewal.notification.body" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "ينتهي توقيع التطبيق خلال %d ساعة. افتح الإعدادات للتجديد من Mac الموثوق." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The app signature expires within %d hours. Open Settings to renew from the trusted Mac." } }
       }
     },
     "tab.library" : {

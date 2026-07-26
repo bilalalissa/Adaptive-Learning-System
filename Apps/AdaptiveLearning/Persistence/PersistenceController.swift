@@ -51,6 +51,9 @@ final class PersistenceController: ObservableObject {
   @Published var sensitiveContentPolicy: SensitiveContentPolicy = .alwaysLocal
   @Published var isSemanticAssessmentWorking = false
   @Published var semanticAssessmentFailure: SemanticAssessmentError?
+  @Published var renewalWarningsEnabled = false
+  @Published var renewalStandingAuthorization = false
+  @Published var renewalAuditEvents: [RenewalAuditEvent] = []
 
   private(set) var repository: SQLiteLearningRepository?
   private var protectedDirectoryURL: URL?
@@ -116,6 +119,9 @@ final class PersistenceController: ObservableObject {
         studyDayOverrides = persistedSettings.studyDayOverrides ?? []
         cloudAssessmentPolicy = persistedSettings.cloudAssessmentPolicy ?? .localOnly
         sensitiveContentPolicy = persistedSettings.sensitiveContentPolicy ?? .alwaysLocal
+        renewalWarningsEnabled = persistedSettings.renewalWarningsEnabled ?? false
+        renewalStandingAuthorization = persistedSettings.renewalStandingAuthorization ?? false
+        renewalAuditEvents = persistedSettings.renewalAuditEvents ?? []
       } else {
         try await repository.saveAppSettings(
           currentSettings(
@@ -323,6 +329,9 @@ final class PersistenceController: ObservableObject {
       studyDayOverrides: studyDayOverrides,
       cloudAssessmentPolicy: cloudAssessmentPolicy,
       sensitiveContentPolicy: sensitiveContentPolicy,
+      renewalWarningsEnabled: renewalWarningsEnabled,
+      renewalStandingAuthorization: renewalStandingAuthorization,
+      renewalAuditEvents: renewalAuditEvents,
       updatedAt: Date()
     )
   }
@@ -376,6 +385,9 @@ final class PersistenceController: ObservableObject {
     sensitiveContentPolicy = .alwaysLocal
     isSemanticAssessmentWorking = false
     semanticAssessmentFailure = nil
+    renewalWarningsEnabled = false
+    renewalStandingAuthorization = false
+    renewalAuditEvents = []
     hasAttemptedSessionRecovery = false
   }
 

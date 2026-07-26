@@ -8,6 +8,10 @@ Adaptive Learning System is a local-first, native iPadOS learning coach designed
 
 Phases 00 through 13 are approved and published. Phase 13 adds optional local-first semantic assessment after a committed recall attempt and confidence: bounded English/Arabic rubric matching, structured feedback, three graded hints, and transparent learner override. The shipped build has no cloud provider or assessment network request, and permanent manual self-assessment remains available.
 
+Approved Phase 14 adds a development-only trusted-Mac renewal bridge for
+Personal Team installs, while keeping credentials and device configuration on the Mac and compiling
+the iPad bridge out of Release builds.
+
 ## Core principles
 
 - Attempt before assistance.

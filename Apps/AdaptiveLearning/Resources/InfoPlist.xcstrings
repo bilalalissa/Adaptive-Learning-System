@@ -12,6 +12,12 @@
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "استخدم بصمة الوجه لفتح محتوى التعلّم الخاص بك بأمان." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Use Face ID to securely unlock your private learning content." } }
       }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "localizations" : {
+        "ar" : { "stringUnit" : { "state" : "translated", "value" : "اتصل فقط بمساعد Mac التطويري المقترن لتجديد نسخة Personal Team هذه." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Connect only to your paired Mac development helper to renew this Personal Team build." } }
+      }
     }
   },
   "version" : "1.0"

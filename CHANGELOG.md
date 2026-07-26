@@ -6,6 +6,29 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 14 — 2026-07-26
+
+- Added the approved Phase 14 development-only Personal Team renewal bridge: real installed
+  profile expiry/build display, optional 72/24/6-hour local warnings, encrypted device-specific
+  pairing, signed short-lived requests, one-tap renewal, bounded standing authorization, and safe
+  encrypted iPad audit history.
+- Added a native Mac menu helper with optional login registration, Keychain-only allowlist and
+  pairing state, manual fingerprint approval, persistent replay rejection, unlocked-screen checks,
+  a fixed no-shell Xcode/codesign/devicectl pipeline, install/signature/inventory/relaunch
+  verification, and a cable fallback that never uninstalls the app.
+- Added reinstall/relaunch proof using the installed provisioning-profile fingerprint or increased
+  expiry, backward-compatible settings fields, encrypted persistence tests, request/pairing/replay/
+  warning/failure tests, and a focused development UI test. Release keeps the bridge disabled.
+- Made safe early renewal verifiable instead of accepting Xcode's reuse of a valid cached profile:
+  signed requests bind the current expiry/fingerprint, matching Xcode-managed profiles are staged
+  with interruption-safe rollback, and install is blocked until a different profile advances the
+  expiry. Manual and unrelated profiles remain untouched.
+- Replaced the renewal pairing `TextField` with a fixed in-app numeric keypad, avoiding the iPad
+  floating-keyboard Auto Layout crash on entry and long press.
+- Added an optional six-digit app passcode alongside Apple device-owner authentication, including
+  device-only Keychain storage, salted PBKDF2 derivation, bounded retry lockout, and set/change/
+  remove controls. Face ID, Touch ID, and Apple device-passcode authentication remain available.
+
 ## Phase 13 — 2026-07-22
 
 - Added a replaceable local-first semantic-assessment protocol and deterministic on-device English/Arabic rubric matcher, with permanent manual self-assessment and no production cloud provider, endpoint, credential, or network request.

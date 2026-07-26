@@ -4,6 +4,7 @@ options:
   createIntermediateGroups: true
   deploymentTarget:
     iOS: "17.0"
+    macOS: "14.0"
 
 settings:
   base:
@@ -20,8 +21,11 @@ targets:
         excludes:
           - "**/.gitkeep"
           - "Resources/Info.plist"
+          - "Resources/Info-Development.plist"
+      - path: Shared/RenewalBridge
     dependencies:
       - sdk: libsqlite3.tbd
+      - sdk: MultipeerConnectivity.framework
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bilalalissa.AdaptiveLearningSystem
@@ -33,6 +37,34 @@ targets:
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: false
         GENERATE_INFOPLIST_FILE: false
         INFOPLIST_FILE: Apps/AdaptiveLearning/Resources/Info.plist
+      configs:
+        Debug:
+          INFOPLIST_FILE: Apps/AdaptiveLearning/Resources/Info-Development.plist
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DEBUG RENEWAL_BRIDGE_ENABLED"
+        Release:
+          INFOPLIST_FILE: Apps/AdaptiveLearning/Resources/Info.plist
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited)"
+
+  RenewalBridgeMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: Apps/RenewalBridgeMac
+        excludes:
+          - ".gitkeep"
+          - "Info.plist"
+      - path: Shared/RenewalBridge
+    dependencies:
+      - sdk: MultipeerConnectivity.framework
+      - sdk: Security.framework
+      - sdk: ServiceManagement.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bilalalissa.AdaptiveLearningSystem.RenewalBridgeMac
+        CODE_SIGN_STYLE: Automatic
+        GENERATE_INFOPLIST_FILE: false
+        INFOPLIST_FILE: Apps/RenewalBridgeMac/Info.plist
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) RENEWAL_BRIDGE_ENABLED"
 
   AdaptiveLearningTests:
     type: bundle.unit-test
@@ -63,6 +95,18 @@ targets:
         GENERATE_INFOPLIST_FILE: true
         TEST_TARGET_NAME: AdaptiveLearning
 
+  RenewalBridgeMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/MacUnit
+      - path: Apps/RenewalBridgeMac/MacRenewalInfrastructure.swift
+      - path: Shared/RenewalBridge
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bilalalissa.AdaptiveLearningSystem.RenewalBridgeMacTests
+        GENERATE_INFOPLIST_FILE: true
+
 schemes:
   AdaptiveLearning:
     build:
@@ -75,3 +119,22 @@ schemes:
       targets:
         - name: AdaptiveLearningTests
         - name: AdaptiveLearningUITests
+
+  AdaptiveLearningUnitTests:
+    build:
+      targets:
+        AdaptiveLearning: all
+        AdaptiveLearningTests: [test]
+    test:
+      gatherCoverageData: true
+      targets:
+        - name: AdaptiveLearningTests
+
+  RenewalBridgeMac:
+    build:
+      targets:
+        RenewalBridgeMac: all
+        RenewalBridgeMacTests: [test]
+    test:
+      targets:
+        - name: RenewalBridgeMacTests

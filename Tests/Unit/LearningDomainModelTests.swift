@@ -260,6 +260,22 @@ final class LearningDomainModelTests: XCTestCase {
     XCTAssertNil(settings.sensitiveContentPolicy)
   }
 
+  func testPhaseThirteenSettingsPayloadDecodesWithoutRenewalBridgeFields() throws {
+    let fixtures = Phase05SyntheticFixtures.make()
+    let settingsData = try removing(
+      keys: [
+        "renewalWarningsEnabled", "renewalStandingAuthorization", "renewalAuditEvents",
+      ],
+      from: JSONEncoder().encode(fixtures.settings)
+    )
+
+    let settings = try JSONDecoder().decode(AppSettings.self, from: settingsData)
+
+    XCTAssertNil(settings.renewalWarningsEnabled)
+    XCTAssertNil(settings.renewalStandingAuthorization)
+    XCTAssertNil(settings.renewalAuditEvents)
+  }
+
   func testSemanticAssessmentAuditContainsNoLearnerOrReferenceAnswerText() throws {
     let fixtures = Phase05SyntheticFixtures.make()
     let sentinel = "PHASE13_PRIVATE_ANSWER_SENTINEL"

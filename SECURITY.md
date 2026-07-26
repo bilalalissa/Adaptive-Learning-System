@@ -8,6 +8,7 @@ Adaptive Learning System stores potentially sensitive learning content, handwrit
 
 - Secure app access through Apple's `LocalAuthentication` device-owner policy.
 - Face ID or Touch ID where available, with system passcode fallback.
+- Optional six-digit app passcode stored only as a salted derived value in device-only Keychain.
 - Configurable auto-lock and immediate manual lock.
 - Privacy shield while backgrounded so personal content is not exposed in the app switcher.
 - Keychain storage for cryptographic keys and secrets.
@@ -90,6 +91,44 @@ The renewal bridge must:
 - verify build, signature expiry, installation, and relaunch status;
 - keep a local audit log;
 - be excluded or disabled in production/App Store builds.
+
+## Approved Phase 14 renewal-bridge boundary
+
+The candidate implements the bridge only in the iOS Debug configuration behind
+`RENEWAL_BRIDGE_ENABLED`; Release uses a separate Info plist and does not compile the iPad bridge
+surface or local-network client. The Mac helper is a separate development target. Each side keeps
+its Curve25519 signing identity, paired public key, and pairing state in a non-synchronizing,
+device-only Keychain item. Pairing uses an encrypted local session, an expiring code, two-way
+fingerprint comparison, explicit approval on the unlocked Mac, and final Mac-key confirmation on
+the iPad.
+
+The Mac accepts only five-minute signed requests from the paired device, validates a persistent
+replay ledger, and fails closed while the screen is locked. Optional standing authorization is
+limited to one attempt per 24 hours while a warning is active. The fixed pipeline directly invokes
+only official Xcode, codesign, and device-control tools for the repository/project, scheme, bundle,
+team, and device stored in the Mac Keychain. It accepts no shell text or execution parameter from
+the iPad, discards tool output, never uninstalls the application, and verifies built signature and
+profile, installed build inventory, and relaunch.
+
+The signed request binds the renewal to the iPad's current profile expiry and SHA-256 fingerprint.
+For safe early renewal, the helper temporarily stages only exact-team-and-bundle Xcode-managed
+cached profiles in a private recovery directory. It restores them after a build failure,
+interruption, or unchanged-profile result and never moves manual or unrelated profiles. No install
+can begin unless the replacement fingerprint differs and its expiry advances by more than one
+minute.
+
+The iPad contains no Apple credential, signing private key, Personal Team identifier, registered
+device identifier, or provisioning profile copy. Relaunch recovery records success only after the
+newly installed profile fingerprint or expiry proves that the signed app changed. Safe audit
+records exclude key material, pairing/device/team identifiers, repository paths, command output,
+and learning content.
+
+Approved Phase 14 also supports an optional app-specific six-digit passcode without replacing
+Apple device-owner authentication. It uses a random 128-bit salt and PBKDF2-HMAC-SHA256 with
+80,000 iterations; only the salt, derived value, and bounded failure/lockout state are stored in a
+non-synchronizing `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` Keychain item. Comparison is
+constant-time. Five failed attempts trigger an escalating local lockout. The pairing and passcode
+surfaces use an in-app numeric keypad and never open the iPad system keyboard.
 
 ## Learning Boost integration
 
