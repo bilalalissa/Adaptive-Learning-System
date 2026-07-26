@@ -73,7 +73,7 @@ Check Source Capture settings:
 
 - Source Capture must be enabled.
 - The folder must be explicitly listed in `watchFolders`.
-- Relative common folder names such as `Downloads` are normalized to your home folder, for example `/Users/ba/Downloads`.
+- Relative common folder names such as `Downloads` are normalized to your home folder, for example `~/Downloads`.
 - The file extension must be supported by raw ingest. Common documents, images, audio/video, subtitle, URL, and text/data files are queued as best-effort sources.
 - By default, only direct files are scanned. Enable recursive watch-folder scanning only for intentionally scoped folders.
 - Files under the vault's `raw/processed` or capture output folders are skipped to avoid loops.
@@ -101,7 +101,7 @@ If an image, audio, or video file is captured but not fully analyzed, check the 
 
 If the status says `Learning automation failed: Auto-ingest worker timed out`, first update/relaunch the app so the bounded scheduler is active. Current builds report a retrying/blocker state instead of treating the timeout as a completed ingest. They only start the worker when a vault has pending raw files, queueable captured resources, or provider-ready media retries. Capture permission problems are shown as Source Capture attention. Provider failures are shown only after the selected provider fails a short readiness probe or a real processing call. Subscription-provider readiness probes are intentionally short so Autopilot does not spend the whole worker budget checking login before useful ingest work starts.
 
-For audio/video transcription, install or expose a working `whisper` command on the app PATH, or set `LEARNING_BOOST_WHISPER_COMMAND` to the executable path before launch. The macOS app also checks common local paths such as `/Users/ba/Library/Python/3.11/bin/whisper`, `/usr/local/bin/ffmpeg`, `/usr/local/bin/ffprobe`, and `/usr/local/bin/tesseract` because app bundles often have a smaller PATH than Terminal. For Arabic image OCR, install the Arabic `tesseract` language data; otherwise Learning Boost falls back to smaller available language sets and records the limitation.
+For audio/video transcription, install or expose a working `whisper` command on the app PATH, or set `LEARNING_BOOST_WHISPER_COMMAND` to the executable path before launch. The macOS app also checks common local paths such as `~/Library/Python/3.11/bin/whisper`, `/usr/local/bin/ffmpeg`, `/usr/local/bin/ffprobe`, and `/usr/local/bin/tesseract` because app bundles often have a smaller PATH than Terminal. For Arabic image OCR, install the Arabic `tesseract` language data; otherwise Learning Boost falls back to smaller available language sets and records the limitation.
 
 ## Unexpected "Choose Application" Window
 

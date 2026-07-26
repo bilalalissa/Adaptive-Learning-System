@@ -44,7 +44,7 @@ export function extractAudioTranscript(file, metadata = {}, options = {}) {
   const whisperCommand = resolveCommand([
     requestedWhisper,
     "whisper",
-    "/Users/ba/Library/Python/3.11/bin/whisper",
+    path.join(os.homedir(), "Library", "Python", "3.11", "bin", "whisper"),
     "/opt/homebrew/bin/whisper",
     "/usr/local/bin/whisper"
   ]);

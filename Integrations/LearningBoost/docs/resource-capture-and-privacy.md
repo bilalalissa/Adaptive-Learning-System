@@ -94,7 +94,7 @@ Watch folders are normal capture only when source capture is enabled and the fol
 
 By default, watch folders scan direct files only. Enable recursive watch-folder scanning only for folders that are intentionally scoped for Learning Boost.
 
-The collector normalizes common relative folders such as `Downloads` to the local home folder, for example `/Users/ba/Downloads`. This avoids accidentally scanning from the app's working directory.
+The collector normalizes common relative folders such as `Downloads` to the local home folder, for example `~/Downloads`. This avoids accidentally scanning from the app's working directory.
 
 The collector queues best-effort sources for common formats instead of silently ignoring them:
 
@@ -125,7 +125,7 @@ Copy failures, including iCloud or macOS permission errors such as `EPERM`, are 
 
 Screenshot capture is disabled by default. When enabled, Learning Boost scans only configured local folders and preserves readable image files as local evidence. It does not start live screen recording, attach to browser sessions, or call cloud services during the safe scan.
 
-Image, audio, and video files are queued as best-effort local sources when their extension is supported. Learning Boost first tries local extraction: `tesseract` OCR for images, transcript sidecars for audio/video, bounded local `whisper` ASR for audio/video, and bounded `ffmpeg` keyframe OCR for video when no transcript is available. The macOS app checks common tool locations such as `/usr/local/bin`, `/opt/homebrew/bin`, and `/Users/ba/Library/Python/3.11/bin` because GUI apps do not always inherit the Terminal PATH. If Learning Boost can only preserve metadata, the resulting source is marked `pending_content`; it stays visible as a preserved asset but does not create cards, bits, concepts, or plans until extraction and provider analysis can use real content.
+Image, audio, and video files are queued as best-effort local sources when their extension is supported. Learning Boost first tries local extraction: `tesseract` OCR for images, transcript sidecars for audio/video, bounded local `whisper` ASR for audio/video, and bounded `ffmpeg` keyframe OCR for video when no transcript is available. The macOS app checks common tool locations such as `/usr/local/bin`, `/opt/homebrew/bin`, and `~/Library/Python/3.11/bin` because GUI apps do not always inherit the Terminal PATH. If Learning Boost can only preserve metadata, the resulting source is marked `pending_content`; it stays visible as a preserved asset but does not create cards, bits, concepts, or plans until extraction and provider analysis can use real content.
 
 The source page's `Provider Input` section tells you exactly what happened. `Raw media file sent to provider: no` is expected with the current provider adapters. Learning Boost sends extracted text, OCR, transcripts, manual descriptions, and metadata; it does not send raw image/audio/video bytes or raw document files. If the page says `Provider call attempted: no`, fix extraction first. If it says `Provider call attempted: yes` but the status is still pending, fix the selected provider and reprocess the same preserved asset.
 

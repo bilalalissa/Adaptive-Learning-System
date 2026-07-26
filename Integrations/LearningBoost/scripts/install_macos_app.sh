@@ -38,7 +38,7 @@ if [[ -d "$TARGET" ]]; then
 fi
 /usr/bin/ditto "$APP" "$TARGET"
 xattr -cr "$TARGET" 2>/dev/null || true
-SIGN_IDENTITY="${CODE_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | awk -F '"' '/Apple Development:/{print $2; exit}')}"
+SIGN_IDENTITY="${CODE_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | awk '/Apple Development:/{print $2; exit}')}"
 if [[ -z "$SIGN_IDENTITY" ]]; then
   SIGN_IDENTITY="-"
 fi

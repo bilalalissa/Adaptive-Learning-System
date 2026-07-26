@@ -23,7 +23,7 @@ detect_sign_identity() {
     return
   fi
   local identity
-  identity="$(security find-identity -v -p codesigning 2>/dev/null | awk -F '"' '/Apple Development:/{print $2; exit}')"
+  identity="$(security find-identity -v -p codesigning 2>/dev/null | awk '/Apple Development:/{print $2; exit}')"
   if [ -n "$identity" ]; then
     printf '%s\n' "$identity"
   else

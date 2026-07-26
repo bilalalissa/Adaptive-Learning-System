@@ -364,12 +364,12 @@ test("supervisor does not launch a duplicate when router process is already runn
   const supervisor = createLocalAiRouterSupervisor({
     getConfig: () => ({
       configFile: "/tmp/config.env",
-      localAiRouter: router({ command: "/Users/ba/Code/Local-Ai-Model-Router/apps/desktop/src-tauri/target/debug/local-ai-router-desktop" })
+      localAiRouter: router({ command: "/Users/example/Code/Local-Ai-Model-Router/apps/desktop/src-tauri/target/debug/local-ai-router-desktop" })
     }),
     applyProviderConfig: () => {},
     deps: {
       fetch: fakeFetch([new Error("connection refused")]),
-      processList: async () => "/Users/ba/Code/Local-Ai-Model-Router/apps/desktop/src-tauri/target/debug/local-ai-router-desktop",
+      processList: async () => "/Users/example/Code/Local-Ai-Model-Router/apps/desktop/src-tauri/target/debug/local-ai-router-desktop",
       spawn(program, args) {
         launches.push({ program, args });
         return { unref() {} };
