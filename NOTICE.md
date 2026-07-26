@@ -11,6 +11,17 @@ When Learning Boost is imported at the approved integration phase:
 
 Third-party dependencies and visual assets must be recorded here with their versions, licenses, and source references before an approved phase is published.
 
+## Phase 04 visual assets
+
+- The Memory Mosaic app icon, its light/dark/tinted variants, its accent colors, and the matching lock mark are original project artwork released with this repository under the MIT License. Reproducible SVG masters and provenance are recorded in `Design/AppIcon/README.md`.
+- The review images under `Design/AppIcon/Concepts/` were generated on 2026-07-19 with OpenAI's built-in image generation tool as composition and visual-identity studies. They are retained for design provenance and are not shipping sources. No third-party image or logo was supplied or copied.
+- In-app semantic icons use Apple SF Symbols by name through platform APIs. SF Symbols artwork is not redistributed; its use remains subject to Apple's platform and SF Symbols terms.
+
 ## Development tooling
 
 - XcodeGen 2.44.1 (MIT License, <https://github.com/yonaskolb/XcodeGen>) generates `AdaptiveLearningSystem.xcodeproj` from `project.yml`. XcodeGen is not linked into or distributed with the application.
+
+## Phase 05 platform components
+
+- SQLite is linked from Apple's iPadOS system SDK as `libsqlite3.tbd`; no SQLite source or binary is redistributed by this repository.
+- CryptoKit and Security framework APIs provide authenticated record encryption, secure random generation, and device-only Keychain storage. They are Apple platform components and are not redistributed third-party dependencies.

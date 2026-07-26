@@ -1,0 +1,21 @@
+# Phase 13 — Semantic assessment and feedback
+
+Phase: 13
+
+Branch: `phase/13-semantic-ai-assessment`
+
+Scope completed: Added a replaceable local-first semantic-assessment protocol with a deterministic on-device English/Arabic rubric matcher and permanent manual self-assessment fallback; bounded structured results containing score, matched and missing points, misconceptions, unsupported claims, feedback, correction, permitted evidence, and provider confidence; strict attempt-and-confidence gating before assessment; three sequential graded hints; transparent learner override whose final rating remains authoritative; fail-closed provider validation, timeout, future cloud-consent, and sensitive-content policy; and atomic encrypted result, hint, override, audit, session, and compatibility persistence. Production contains no cloud provider, endpoint, credential, or assessment network request.
+
+Files changed: 24 approved project, application source, localization, persistence, session-state, test, changelog, bilingual README/help, security/privacy, decision, and development-log paths. No generated build product, personal data, answer, database, signing material, provisioning profile, device record, credential, or private LearningPack is part of the snapshot.
+
+Automated checks: Deterministic Xcode project generation, strict Swift Format lint, JSON parsing for both string catalogs and the LearningPack schema, whitespace validation, privacy/network scans, generic unsigned iOS device build, all 153 unit tests, and the focused Phase 13 semantic-assessment UI test passed with zero failures. Coverage includes English paraphrase and partial meaning, Arabic meaning, high-confidence known misconception, unsupported claims, hallucinated evidence rejection, offline behavior, timeout, consent expiry/mismatch, sensitive local routing, attempt-before-assistance, sequential hints, learner override, backward decoding, encrypted round trip, and permanent manual fallback.
+
+Real iPad build/install result: Passed. The final Phase 13 application source was built for MPad, signed with the existing Xcode-managed Personal Team development assets, signature-verified, installed over the existing app without resetting its protected container, verified as bundle version 0.1.0 build 1, and launched successfully. The developer completed real-device acceptance, reported `PASS`, and explicitly authorized publication with `APPROVE AND PUBLISH PHASE 13`.
+
+Developer test steps: On the real MPad, import the fixed English synthetic LearningPack, start a session, enter a meaningful paraphrase, save pre-feedback confidence, run **Assess meaning on this device**, inspect the structured result, reveal hints 1 through 3 in order, and deliberately choose a self-rating different from the provider suggestion. Confirm the override notice, force-close and reopen, and verify the session and encrypted assessment result recover. Repeat with a partial answer and a confidently wrong known misconception, then complete an attempt using permanent manual self-assessment and confirm operation in airplane mode.
+
+Known limitations: The shipped provider is a conservative deterministic local rubric matcher, not a general-purpose generative language model, so novel paraphrases may receive conservative results. Provider confidence and the suggested rating are advisory; the learner's rating is authoritative. The build intentionally contains no cloud provider. Cloud-provider implementation, if ever approved, requires a separate phase, disclosure, consent, security, privacy, and accuracy review.
+
+Data/privacy impact: Assessment source text and results remain inside existing authenticated encrypted practice-event payloads under complete file protection. Atomic persistence includes the active checkpoint and result, while the safe audit record excludes prompts, learner responses, reference answers, feedback, correction, and evidence text. The production provider runs locally; no assessment upload, telemetry, generic answer log, API key, endpoint, or background network route was added. Optional fields decode older Phase 12 records without destructive migration or reset.
+
+Waiting for: Phase 13 was explicitly approved with `APPROVE AND PUBLISH PHASE 13` on 2026-07-22. After verified publication, stop before Phase 14 and wait for `START PHASE 14`.

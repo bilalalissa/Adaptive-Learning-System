@@ -1,6 +1,6 @@
 import Foundation
 
-enum AutoLockInterval: Int, CaseIterable, Identifiable {
+enum AutoLockInterval: Int, CaseIterable, Codable, Identifiable, Sendable {
   case thirtySeconds = 30
   case oneMinute = 60
   case fiveMinutes = 300

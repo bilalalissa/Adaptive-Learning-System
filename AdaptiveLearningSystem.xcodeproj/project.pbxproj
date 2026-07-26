@@ -7,44 +7,114 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		02C3EE18C52AA0F94DA10EA3 /* RenewalBridgeSettingsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1B28EBFCA0F9FD858D4B90 /* RenewalBridgeSettingsSection.swift */; };
 		05DEBC8D980B5FB3A8AB1670 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0EDC2339B863FCCB492A543 /* L10n.swift */; };
+		064EB643FF11CE7D44829B3B /* ServiceManagement.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 812ED6F8033C899DF4C64A31 /* ServiceManagement.framework */; };
+		09E6F81BAD6C7CFA90861C62 /* ProgressAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BCF209C1FC5D2380497BBC5 /* ProgressAnalytics.swift */; };
+		0D0B4C93702A445C74A4755E /* PersistenceController+SemanticAssessment.swift in Sources */ = {isa = PBXBuildFile; fileRef = E78764CF38900CC6887ABA5B /* PersistenceController+SemanticAssessment.swift */; };
 		105C6B231EC925C4DE28E8D2 /* UserActivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11247BB157563170AD094944 /* UserActivityMonitor.swift */; };
 		11989AF91AD02E9AF8AFFE3E /* SecuritySettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 570CA8BE1E1831220C745BDC /* SecuritySettingsTests.swift */; };
+		18E7456EBDDD08F055541D9A /* UserActivityMonitorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70FDAABD804730D0A4C87DE1 /* UserActivityMonitorTests.swift */; };
 		193F3A5348E16DB77DB47FBB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0BF5C02F646CEBD8D0C537A2 /* Localizable.xcstrings */; };
 		1BB8A63D705DAF4FB829BD92 /* LanguageSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70B0D87F29D2131C70DEE01C /* LanguageSettings.swift */; };
+		1D869C621C50720008010328 /* SQLiteLearningRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB08DF930C5C82B923BB299 /* SQLiteLearningRepositoryTests.swift */; };
+		1E5447A33C8FE6C45BB36EE4 /* LearningDomainModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D77280CECCB298D651D37685 /* LearningDomainModelTests.swift */; };
+		2090C29F0773E85738A61E6F /* Phase05SyntheticFixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E962B37546C885BFE0CD0EB /* Phase05SyntheticFixtures.swift */; };
+		20BB21961E68DF8A98465B71 /* BrandAssetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 932B7EA8A5440DCC051105F2 /* BrandAssetTests.swift */; };
 		2442C7D21EBD3E9F937EC1B6 /* LocalAuthenticationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F9DC800FE2B1C75BB33574 /* LocalAuthenticationClient.swift */; };
+		25B21FE7FAE929FC39FCC714 /* DailyPlannerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E37CC20287BEC5A94AC17AAB /* DailyPlannerTests.swift */; };
 		25B85D05D8789C785337FA95 /* AppLockControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED0C76373119FFB6CDCAE976 /* AppLockControllerTests.swift */; };
+		26CE5716A5FD1193DD677FAA /* SQLiteLearningRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11601CDD6E51F2CBF6531FCB /* SQLiteLearningRepository.swift */; };
+		2715ED9A2D5B9E39556A2652 /* HandwritingCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D80EDEE66C813641F677AB /* HandwritingCanvas.swift */; };
+		2B58016D50686217B9829BE9 /* MultipeerConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E4EAF91726FE341AC1988224 /* MultipeerConnectivity.framework */; };
+		2D00F454D1917C6C1834B7CA /* SQLiteConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD6925AC84F95B637C4FCBFF /* SQLiteConnection.swift */; };
+		2DD3D0989A0BF801B6124806 /* MultipeerConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E4EAF91726FE341AC1988224 /* MultipeerConnectivity.framework */; };
+		32F03EEE5FDF6241A554516C /* LearningPackValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 386F987BC8CC323DEE025522 /* LearningPackValidator.swift */; };
 		346E0321C3F7EEAD645231D3 /* DirectionalText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67347C21128372A23FEB3778 /* DirectionalText.swift */; };
+		35AAA7E3AE9CEE507D9EE811 /* PersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22F5F57DE8D12BAB4464D41B /* PersistenceController.swift */; };
+		3996A4487D7697B14B945C78 /* DataAndPrivacyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D55D72B747582164224E666C /* DataAndPrivacyView.swift */; };
+		3B451FEECF102EA9EBECA595 /* Phase06SyntheticLearningPacks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56FD48C5FDFEC65A48703BBC /* Phase06SyntheticLearningPacks.swift */; };
 		3BFAA371ACC005CB717879C4 /* FeaturePlaceholderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00B64378045DB8F7E60690B6 /* FeaturePlaceholderView.swift */; };
 		3E07682F8BF5E94A8347EA84 /* AppLanguageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AAAD5F6017B307BA86D9604 /* AppLanguageTests.swift */; };
+		3E94947E554D197E5D01964D /* PersistenceController+LearningPack.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71BD7A17027378622023F8D5 /* PersistenceController+LearningPack.swift */; };
+		4182F84392EFA96B8F45621D /* MacRenewalInfrastructure.swift in Sources */ = {isa = PBXBuildFile; fileRef = D507712145DEF86AF58885D9 /* MacRenewalInfrastructure.swift */; };
+		453AD1CEE580EDFE927A3323 /* AppPasscodeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A78B784F56A101C1D1DEFF /* AppPasscodeStore.swift */; };
+		4941C6B6BD8CBB0897BF94BB /* MacRenewalController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CE880F185329D15BE8CDA5D /* MacRenewalController.swift */; };
+		4B55C463858EB79C1991BE4E /* PersistenceController+Today.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BD26AC7F5E3E59F6E2439FD /* PersistenceController+Today.swift */; };
 		4BAFC3C5002421DE198883D3 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36A1AD586867864456C3A9B8 /* SettingsView.swift */; };
+		4D2B40EED8BB4E819489F755 /* SessionPersistenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D720FC11AD18021048CB8395 /* SessionPersistenceTests.swift */; };
 		4DED2307E437D83A8F3820B2 /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE6278306FB9DEEDF387179A /* LibraryView.swift */; };
+		4E0163353048D4BD65879394 /* MacRenewalInfrastructure.swift in Sources */ = {isa = PBXBuildFile; fileRef = D507712145DEF86AF58885D9 /* MacRenewalInfrastructure.swift */; };
+		5615C89B46E3DB556960657A /* HandwritingRecognizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7FCF3468CA66BE69F45DDA9 /* HandwritingRecognizer.swift */; };
+		5E3B91302811176AAE8B8E05 /* NumericCodePad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5504AC9C86ED6387FE7EAAEB /* NumericCodePad.swift */; };
 		5E4924DB8FBDC74F45ABBBAD /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DDD366D63093A02D032634E /* KeychainStore.swift */; };
+		5FDA59AD58A8CFA1E1E3C02F /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6B04FB8C46AECD5B335E66F1 /* Security.framework */; };
+		609E7A390D03C821B7C6CFF3 /* EncryptedRecordCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BDADCC1E232B6F8B41BA4B3 /* EncryptedRecordCodec.swift */; };
 		64FB29A2087D28960076E376 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429B6E9245EF48FB29349A30 /* TodayView.swift */; };
+		6672353A358CF64C0DB2BB2A /* SemanticAssessment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42F22334096216E49A382123 /* SemanticAssessment.swift */; };
+		6914325BAB6F2794ADF66533 /* ProvisioningProfileReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 113E57824B88669ABD57155E /* ProvisioningProfileReader.swift */; };
+		6931157BC78EB4F4A11B5A65 /* LearningDomainModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 146C51EB50B9ED17E59D8429 /* LearningDomainModels.swift */; };
+		6E2F5348C16EB08E78D37F7B /* PersistenceController+RenewalBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFA793108A741D6C49289E5D /* PersistenceController+RenewalBridge.swift */; };
+		743E5F25D782AF1B64F6BF75 /* RenewalBridgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093C7B882223A64C91D48CA2 /* RenewalBridgeTests.swift */; };
 		7510F3D2B4CFF2E9FA33B539 /* ProtectedDataDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585370BDB33BE8758EA3BC0B /* ProtectedDataDirectory.swift */; };
 		758836646700F3F8031D9FD3 /* AdaptiveLearningUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0513EBE80ED22560CEFD830F /* AdaptiveLearningUITests.swift */; };
 		75FBA754504F0BC5FC0A91F5 /* AppSectionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94BA19A28F38CC7F37E51BAC /* AppSectionTests.swift */; };
 		7744BA0432680FC1BDFA5D92 /* AppSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66BF1271424208F819DC44B9 /* AppSection.swift */; };
+		77F379F2F0F495B174A6914C /* RenewalBridgeProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA814E697C6E3C94639CC687 /* RenewalBridgeProtocol.swift */; };
 		795A0E1AA44660D327B9FE7A /* PrivacyShieldView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F0BA09CDA2FE0B2B3DDD2AA /* PrivacyShieldView.swift */; };
+		7999CFC3C8C330641EA36F84 /* PersistenceController+Progress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96965A8F357CBC7C91027887 /* PersistenceController+Progress.swift */; };
+		7D3E582A58BCA20C0A405470 /* PersistenceController+DataManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD1A873C9D6F78DF25E8CE96 /* PersistenceController+DataManagement.swift */; };
+		812827DFA00663C6FD6D665D /* SemanticIconTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4B209DCB91E138FFFB8DF76 /* SemanticIconTests.swift */; };
+		849DCAE375CEDEAE140C78AE /* AdaptiveSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B726BE1295D3F19B70BC0C6 /* AdaptiveSchedulerTests.swift */; };
+		8514BFFDF531E6989E5827E6 /* AppPasscodeStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FDEB5F7750354CCA8A183F3 /* AppPasscodeStoreTests.swift */; };
+		858BD1317949BC76CF01D029 /* RenewalBridgeMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A1B470B528951B440476A56 /* RenewalBridgeMacApp.swift */; };
+		8B4ABA048DD90D4B74CDAF3B /* PortableLearningArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26B32B9C4D609CB198BCA5DB /* PortableLearningArchive.swift */; };
+		8BD9778D21E4B058096C8843 /* PersistenceController+Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6390E6D652DC84E819F45843 /* PersistenceController+Session.swift */; };
 		8CFAAD3FF5168080F0F7D937 /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71D451227B2052C76D513C36 /* AppLanguage.swift */; };
+		8FFFC86FA4ACAD252713F4EE /* RenewalBridgeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6BAF53B558DED87FEA7208E7 /* RenewalBridgeController.swift */; };
+		92EBF409E7B39C9D838B13CF /* SemanticIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B611DE03F6CCAC55F3CE4EF /* SemanticIcon.swift */; };
+		94C37E1105A5E5B3BB6C5C1F /* TodayPlanning.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B21EC048A08BFB47AF17C6A /* TodayPlanning.swift */; };
+		9A7B4BCFD3CCF46A9DEF3DD6 /* SessionStateMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E00FBC1E274106F00FD296A8 /* SessionStateMachine.swift */; };
+		9DE2E01CF3B232D74D3571BE /* AdaptiveScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0587DB6740760B84E7CF417 /* AdaptiveScheduler.swift */; };
 		A14CC5A8CBFF790C1461FD1D /* AppLockController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3D035733715DA1B62C80DE /* AppLockController.swift */; };
+		A425957AEBEC14015FB1AB46 /* RenewalBridgeProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA814E697C6E3C94639CC687 /* RenewalBridgeProtocol.swift */; };
 		A4948B510BB0FF7EED0DE4A6 /* LockScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E209047191EC6417959E8F /* LockScreenView.swift */; };
 		A7B63BD570DC701B3C7792D4 /* AutoLockInterval.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0BFC4D3669EB62DFE70D370 /* AutoLockInterval.swift */; };
 		A9B847DA578B1DBF54DFB19E /* LocalizationCompletenessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04C416758EA2CF77269B41A3 /* LocalizationCompletenessTests.swift */; };
+		A9EAEC72AF836B4C226DB989 /* SQLiteSchema.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE2750EF418B069442EABA1E /* SQLiteSchema.swift */; };
+		AA8EB51103E1268B4B6754FB /* DatabaseProtectionKeyProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 417736ADA00B4DB341087EEA /* DatabaseProtectionKeyProvider.swift */; };
 		AAF748BC05C28767E80D2790 /* AuthenticationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14429D0D709FAAD993FB520D /* AuthenticationClient.swift */; };
 		B0091B4EA81A0F615EF49363 /* SecureStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 522E31EA829F03F4AED92BBB /* SecureStorageTests.swift */; };
 		B4FD151AFE18A8613F9AF819 /* SecuritySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B28503175E0517709964A8E /* SecuritySettings.swift */; };
 		B80831481BE6EEBBE6B4B825 /* BuildInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = E576F19BD3055A6EFF2E40BA /* BuildInfo.swift */; };
 		BB3920B9B7E65B914A0883AD /* SecureRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7329DB4F73D35B643287D64D /* SecureRootView.swift */; };
+		BBBED320CE77AB1AA0ABAC2E /* RenewalBridgeProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA814E697C6E3C94639CC687 /* RenewalBridgeProtocol.swift */; };
+		BC72B73218FD51D74A118C1F /* TodayPlanningTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AE92372A33870002EFAE049 /* TodayPlanningTests.swift */; };
 		BFCA32A5F73216CDA5662497 /* SessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CA9611DE561DF0053422DF /* SessionView.swift */; };
 		C2A977E42F7FD11842DA0201 /* LanguageSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0252E8A8D7E27ED12CE0BD9 /* LanguageSettingsTests.swift */; };
 		C73113ED4DA9B0525B073017 /* DebugAuthenticationClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A5CAB2CE471A278335F8419 /* DebugAuthenticationClient.swift */; };
 		C874532E36A7E03ABA548D56 /* SecureStorageBootstrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = F72E09A27ED4333DBA119F99 /* SecureStorageBootstrapper.swift */; };
 		C8D3F1E41A0416E0C9550F55 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AC86FD7FA98DDBF20EF13702 /* InfoPlist.xcstrings */; };
+		CAC6224850FF8E31FAE2DE17 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 01F9E73B3CB7B5945CF6791E /* Assets.xcassets */; };
+		CCF789A4E157885B9085421A /* DailyPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7DE9BEF6D5FBDB79E138AAD /* DailyPlanner.swift */; };
+		CD7050BF020DC6423ECFC8F9 /* LearningPackLocalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 615F3CE936ED8A1201C7C391 /* LearningPackLocalization.swift */; };
+		CDACD8EA7BE437C1A0089BD2 /* LearningPackImportRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF285007424B2546A97F4091 /* LearningPackImportRepositoryTests.swift */; };
+		CE45618D0D36393AACCB9567 /* AppPasscodeSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDFFB6117AD319FCE7234470 /* AppPasscodeSetupView.swift */; };
 		D16BD9C83A87EAC2EFC80342 /* AdaptiveLearningApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D8314BE60490929BA6A3CE2 /* AdaptiveLearningApp.swift */; };
+		D1C6AC06E81108BAFAD1FE5F /* HandwritingRecognitionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FA456595F597873DBC8232E /* HandwritingRecognitionTests.swift */; };
+		D495FE604AC67A810E9375E1 /* SessionStateMachineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DD17F04FEB5760A34337F59 /* SessionStateMachineTests.swift */; };
 		DF15A1FB366AC167E6698BAA /* BuildInfoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BE7CCFCEC075A2B2B7449E /* BuildInfoTests.swift */; };
+		E2598BA6229F63BC92E60B6D /* ProgressAnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2B213868DCB06E51B288A8 /* ProgressAnalyticsTests.swift */; };
 		E30C12947B5EC5B119617DE2 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CA936259E24D21C936B6C8B /* RootTabView.swift */; };
+		E7ED3E67AF38E616EDACBFC6 /* SemanticAssessmentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DF4BF8E39E3B207E9744450 /* SemanticAssessmentTests.swift */; };
 		E9DC4A2867D987DD6F7A9D56 /* ProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BA162F1DC6FECB78A771027 /* ProgressView.swift */; };
+		EC3D680C2387993AD9A0A745 /* LearningPackImportState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BFFDEB3F6A6A4E47727ABE8 /* LearningPackImportState.swift */; };
+		EE7DB45D5EEE8460C2B3CF02 /* RenewalWarningScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A0DB93CE727A340259FB864 /* RenewalWarningScheduler.swift */; };
+		F32032EDFEB218FCE80679C2 /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = FBA3DD561C4AA8E115823BB7 /* libsqlite3.tbd */; };
+		F4C8B942D3ECB2945AE395DB /* LearningRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB65153322BFCB4C06DE0391 /* LearningRepository.swift */; };
+		FA0D429C51EC8303D5771A4D /* LearningPackContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBDEFA4BADA15B7EFE637466 /* LearningPackContract.swift */; };
+		FC9BB9330AE809CC6526D168 /* LearningPackContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86145BEAA1375AFCB2CCD9B9 /* LearningPackContractTests.swift */; };
+		FDBAB5460C35917C0F88DBA4 /* RenewalPipelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B106B72A7C543801EA6DD101 /* RenewalPipelineTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -66,53 +136,161 @@
 
 /* Begin PBXFileReference section */
 		00B64378045DB8F7E60690B6 /* FeaturePlaceholderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturePlaceholderView.swift; sourceTree = "<group>"; };
+		01F9E73B3CB7B5945CF6791E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		04C416758EA2CF77269B41A3 /* LocalizationCompletenessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationCompletenessTests.swift; sourceTree = "<group>"; };
 		0513EBE80ED22560CEFD830F /* AdaptiveLearningUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveLearningUITests.swift; sourceTree = "<group>"; };
+		093C7B882223A64C91D48CA2 /* RenewalBridgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenewalBridgeTests.swift; sourceTree = "<group>"; };
+		0A0DB93CE727A340259FB864 /* RenewalWarningScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenewalWarningScheduler.swift; sourceTree = "<group>"; };
 		0BF5C02F646CEBD8D0C537A2 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		0BFFDEB3F6A6A4E47727ABE8 /* LearningPackImportState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningPackImportState.swift; sourceTree = "<group>"; };
 		11247BB157563170AD094944 /* UserActivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserActivityMonitor.swift; sourceTree = "<group>"; };
+		113E57824B88669ABD57155E /* ProvisioningProfileReader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvisioningProfileReader.swift; sourceTree = "<group>"; };
+		11601CDD6E51F2CBF6531FCB /* SQLiteLearningRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteLearningRepository.swift; sourceTree = "<group>"; };
 		14429D0D709FAAD993FB520D /* AuthenticationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationClient.swift; sourceTree = "<group>"; };
+		146C51EB50B9ED17E59D8429 /* LearningDomainModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningDomainModels.swift; sourceTree = "<group>"; };
 		16E209047191EC6417959E8F /* LockScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenView.swift; sourceTree = "<group>"; };
+		1A3D7F5441156C106C758E1B /* RenewalBridgeMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RenewalBridgeMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1AE7FF8DCD3C52342C60166B /* AdaptiveLearningUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AdaptiveLearningUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1BD26AC7F5E3E59F6E2439FD /* PersistenceController+Today.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+Today.swift"; sourceTree = "<group>"; };
 		1CA936259E24D21C936B6C8B /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		1D4677C71BC9F57A50ABD774 /* RenewalBridgeMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RenewalBridgeMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		20D80EDEE66C813641F677AB /* HandwritingCanvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandwritingCanvas.swift; sourceTree = "<group>"; };
+		22F5F57DE8D12BAB4464D41B /* PersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceController.swift; sourceTree = "<group>"; };
+		26B32B9C4D609CB198BCA5DB /* PortableLearningArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PortableLearningArchive.swift; sourceTree = "<group>"; };
 		280FD8D5D3892C374929B68D /* AdaptiveLearning.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = AdaptiveLearning.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2A1B470B528951B440476A56 /* RenewalBridgeMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenewalBridgeMacApp.swift; sourceTree = "<group>"; };
 		2D8314BE60490929BA6A3CE2 /* AdaptiveLearningApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveLearningApp.swift; sourceTree = "<group>"; };
 		36A1AD586867864456C3A9B8 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		386F987BC8CC323DEE025522 /* LearningPackValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningPackValidator.swift; sourceTree = "<group>"; };
+		3B726BE1295D3F19B70BC0C6 /* AdaptiveSchedulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveSchedulerTests.swift; sourceTree = "<group>"; };
 		3DDD366D63093A02D032634E /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		3FA456595F597873DBC8232E /* HandwritingRecognitionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandwritingRecognitionTests.swift; sourceTree = "<group>"; };
+		417736ADA00B4DB341087EEA /* DatabaseProtectionKeyProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseProtectionKeyProvider.swift; sourceTree = "<group>"; };
 		429B6E9245EF48FB29349A30 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
+		42F22334096216E49A382123 /* SemanticAssessment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SemanticAssessment.swift; sourceTree = "<group>"; };
+		4B2B213868DCB06E51B288A8 /* ProgressAnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressAnalyticsTests.swift; sourceTree = "<group>"; };
+		4CE880F185329D15BE8CDA5D /* MacRenewalController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacRenewalController.swift; sourceTree = "<group>"; };
 		4F0BA09CDA2FE0B2B3DDD2AA /* PrivacyShieldView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyShieldView.swift; sourceTree = "<group>"; };
 		522E31EA829F03F4AED92BBB /* SecureStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStorageTests.swift; sourceTree = "<group>"; };
+		5504AC9C86ED6387FE7EAAEB /* NumericCodePad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumericCodePad.swift; sourceTree = "<group>"; };
+		56FD48C5FDFEC65A48703BBC /* Phase06SyntheticLearningPacks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phase06SyntheticLearningPacks.swift; sourceTree = "<group>"; };
 		570CA8BE1E1831220C745BDC /* SecuritySettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecuritySettingsTests.swift; sourceTree = "<group>"; };
 		585370BDB33BE8758EA3BC0B /* ProtectedDataDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProtectedDataDirectory.swift; sourceTree = "<group>"; };
+		5BCF209C1FC5D2380497BBC5 /* ProgressAnalytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressAnalytics.swift; sourceTree = "<group>"; };
+		5DD17F04FEB5760A34337F59 /* SessionStateMachineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStateMachineTests.swift; sourceTree = "<group>"; };
+		615F3CE936ED8A1201C7C391 /* LearningPackLocalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningPackLocalization.swift; sourceTree = "<group>"; };
+		6390E6D652DC84E819F45843 /* PersistenceController+Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+Session.swift"; sourceTree = "<group>"; };
 		66BF1271424208F819DC44B9 /* AppSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSection.swift; sourceTree = "<group>"; };
 		67347C21128372A23FEB3778 /* DirectionalText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectionalText.swift; sourceTree = "<group>"; };
 		6A5CAB2CE471A278335F8419 /* DebugAuthenticationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugAuthenticationClient.swift; sourceTree = "<group>"; };
 		6AAAD5F6017B307BA86D9604 /* AppLanguageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguageTests.swift; sourceTree = "<group>"; };
+		6B04FB8C46AECD5B335E66F1 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		6B611DE03F6CCAC55F3CE4EF /* SemanticIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SemanticIcon.swift; sourceTree = "<group>"; };
+		6BAF53B558DED87FEA7208E7 /* RenewalBridgeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenewalBridgeController.swift; sourceTree = "<group>"; };
+		6E962B37546C885BFE0CD0EB /* Phase05SyntheticFixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Phase05SyntheticFixtures.swift; sourceTree = "<group>"; };
 		70B0D87F29D2131C70DEE01C /* LanguageSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSettings.swift; sourceTree = "<group>"; };
+		70FDAABD804730D0A4C87DE1 /* UserActivityMonitorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserActivityMonitorTests.swift; sourceTree = "<group>"; };
+		71BD7A17027378622023F8D5 /* PersistenceController+LearningPack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+LearningPack.swift"; sourceTree = "<group>"; };
 		71D451227B2052C76D513C36 /* AppLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLanguage.swift; sourceTree = "<group>"; };
 		7329DB4F73D35B643287D64D /* SecureRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureRootView.swift; sourceTree = "<group>"; };
 		75CA9611DE561DF0053422DF /* SessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionView.swift; sourceTree = "<group>"; };
+		7AE92372A33870002EFAE049 /* TodayPlanningTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayPlanningTests.swift; sourceTree = "<group>"; };
+		812ED6F8033C899DF4C64A31 /* ServiceManagement.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
+		86145BEAA1375AFCB2CCD9B9 /* LearningPackContractTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningPackContractTests.swift; sourceTree = "<group>"; };
 		8B28503175E0517709964A8E /* SecuritySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecuritySettings.swift; sourceTree = "<group>"; };
+		8DF4BF8E39E3B207E9744450 /* SemanticAssessmentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SemanticAssessmentTests.swift; sourceTree = "<group>"; };
+		932B7EA8A5440DCC051105F2 /* BrandAssetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrandAssetTests.swift; sourceTree = "<group>"; };
 		94BA19A28F38CC7F37E51BAC /* AppSectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSectionTests.swift; sourceTree = "<group>"; };
 		95F9DC800FE2B1C75BB33574 /* LocalAuthenticationClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAuthenticationClient.swift; sourceTree = "<group>"; };
+		96965A8F357CBC7C91027887 /* PersistenceController+Progress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+Progress.swift"; sourceTree = "<group>"; };
+		9B21EC048A08BFB47AF17C6A /* TodayPlanning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayPlanning.swift; sourceTree = "<group>"; };
 		9BA162F1DC6FECB78A771027 /* ProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressView.swift; sourceTree = "<group>"; };
+		9BDADCC1E232B6F8B41BA4B3 /* EncryptedRecordCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedRecordCodec.swift; sourceTree = "<group>"; };
+		9FDEB5F7750354CCA8A183F3 /* AppPasscodeStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPasscodeStoreTests.swift; sourceTree = "<group>"; };
 		A0EDC2339B863FCCB492A543 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		A7FCF3468CA66BE69F45DDA9 /* HandwritingRecognizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandwritingRecognizer.swift; sourceTree = "<group>"; };
 		AC86FD7FA98DDBF20EF13702 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		AE3D035733715DA1B62C80DE /* AppLockController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockController.swift; sourceTree = "<group>"; };
 		B0252E8A8D7E27ED12CE0BD9 /* LanguageSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageSettingsTests.swift; sourceTree = "<group>"; };
+		B106B72A7C543801EA6DD101 /* RenewalPipelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenewalPipelineTests.swift; sourceTree = "<group>"; };
+		BD1A873C9D6F78DF25E8CE96 /* PersistenceController+DataManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+DataManagement.swift"; sourceTree = "<group>"; };
+		BD1B28EBFCA0F9FD858D4B90 /* RenewalBridgeSettingsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenewalBridgeSettingsSection.swift; sourceTree = "<group>"; };
+		BFA793108A741D6C49289E5D /* PersistenceController+RenewalBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+RenewalBridge.swift"; sourceTree = "<group>"; };
 		C0BFC4D3669EB62DFE70D370 /* AutoLockInterval.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoLockInterval.swift; sourceTree = "<group>"; };
+		C2A78B784F56A101C1D1DEFF /* AppPasscodeStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPasscodeStore.swift; sourceTree = "<group>"; };
+		CA814E697C6E3C94639CC687 /* RenewalBridgeProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenewalBridgeProtocol.swift; sourceTree = "<group>"; };
+		CD6925AC84F95B637C4FCBFF /* SQLiteConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteConnection.swift; sourceTree = "<group>"; };
+		CE2750EF418B069442EABA1E /* SQLiteSchema.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteSchema.swift; sourceTree = "<group>"; };
 		CE6278306FB9DEEDF387179A /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		CF285007424B2546A97F4091 /* LearningPackImportRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningPackImportRepositoryTests.swift; sourceTree = "<group>"; };
+		D507712145DEF86AF58885D9 /* MacRenewalInfrastructure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacRenewalInfrastructure.swift; sourceTree = "<group>"; };
+		D55D72B747582164224E666C /* DataAndPrivacyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DataAndPrivacyView.swift; sourceTree = "<group>"; };
+		D720FC11AD18021048CB8395 /* SessionPersistenceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionPersistenceTests.swift; sourceTree = "<group>"; };
+		D77280CECCB298D651D37685 /* LearningDomainModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningDomainModelTests.swift; sourceTree = "<group>"; };
+		D7DE9BEF6D5FBDB79E138AAD /* DailyPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlanner.swift; sourceTree = "<group>"; };
 		E004835D3C35FE9F12B7D6B7 /* AdaptiveLearningTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = AdaptiveLearningTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E00FBC1E274106F00FD296A8 /* SessionStateMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStateMachine.swift; sourceTree = "<group>"; };
 		E1BE7CCFCEC075A2B2B7449E /* BuildInfoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildInfoTests.swift; sourceTree = "<group>"; };
+		E37CC20287BEC5A94AC17AAB /* DailyPlannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyPlannerTests.swift; sourceTree = "<group>"; };
+		E4B209DCB91E138FFFB8DF76 /* SemanticIconTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SemanticIconTests.swift; sourceTree = "<group>"; };
+		E4EAF91726FE341AC1988224 /* MultipeerConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MultipeerConnectivity.framework; path = System/Library/Frameworks/MultipeerConnectivity.framework; sourceTree = SDKROOT; };
 		E576F19BD3055A6EFF2E40BA /* BuildInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildInfo.swift; sourceTree = "<group>"; };
+		E78764CF38900CC6887ABA5B /* PersistenceController+SemanticAssessment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PersistenceController+SemanticAssessment.swift"; sourceTree = "<group>"; };
 		ED0C76373119FFB6CDCAE976 /* AppLockControllerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLockControllerTests.swift; sourceTree = "<group>"; };
+		EDB08DF930C5C82B923BB299 /* SQLiteLearningRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteLearningRepositoryTests.swift; sourceTree = "<group>"; };
+		EDFFB6117AD319FCE7234470 /* AppPasscodeSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppPasscodeSetupView.swift; sourceTree = "<group>"; };
+		F0587DB6740760B84E7CF417 /* AdaptiveScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptiveScheduler.swift; sourceTree = "<group>"; };
 		F72E09A27ED4333DBA119F99 /* SecureStorageBootstrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecureStorageBootstrapper.swift; sourceTree = "<group>"; };
+		FB65153322BFCB4C06DE0391 /* LearningRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningRepository.swift; sourceTree = "<group>"; };
+		FBA3DD561C4AA8E115823BB7 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
+		FBDEFA4BADA15B7EFE637466 /* LearningPackContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningPackContract.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFrameworksBuildPhase section */
+		02A35877C9EBB59139EF4B33 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2B58016D50686217B9829BE9 /* MultipeerConnectivity.framework in Frameworks */,
+				5FDA59AD58A8CFA1E1E3C02F /* Security.framework in Frameworks */,
+				064EB643FF11CE7D44829B3B /* ServiceManagement.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CDA505C6E1CDB54DD2D73DF1 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F32032EDFEB218FCE80679C2 /* libsqlite3.tbd in Frameworks */,
+				2DD3D0989A0BF801B6124806 /* MultipeerConnectivity.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
+		251D3695F900C78B984DC0DB /* Scheduling */ = {
+			isa = PBXGroup;
+			children = (
+				F0587DB6740760B84E7CF417 /* AdaptiveScheduler.swift */,
+				D7DE9BEF6D5FBDB79E138AAD /* DailyPlanner.swift */,
+			);
+			path = Scheduling;
+			sourceTree = "<group>";
+		};
+		252F4BCFD51BE1A63B4903A0 /* MacUnit */ = {
+			isa = PBXGroup;
+			children = (
+				B106B72A7C543801EA6DD101 /* RenewalPipelineTests.swift */,
+			);
+			path = MacUnit;
+			sourceTree = "<group>";
+		};
 		27EA5A0D0FB05D78AA63E4D4 /* Security */ = {
 			isa = PBXGroup;
 			children = (
 				AE3D035733715DA1B62C80DE /* AppLockController.swift */,
+				C2A78B784F56A101C1D1DEFF /* AppPasscodeStore.swift */,
 				14429D0D709FAAD993FB520D /* AuthenticationClient.swift */,
 				C0BFC4D3669EB62DFE70D370 /* AutoLockInterval.swift */,
 				6A5CAB2CE471A278335F8419 /* DebugAuthenticationClient.swift */,
@@ -136,6 +314,7 @@
 		2CECDB626C93500F3AB742DA /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				01F9E73B3CB7B5945CF6791E /* Assets.xcassets */,
 				AC86FD7FA98DDBF20EF13702 /* InfoPlist.xcstrings */,
 				0BF5C02F646CEBD8D0C537A2 /* Localizable.xcstrings */,
 			);
@@ -154,9 +333,31 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		2DC14FCEE1B3E2F2BA2EB328 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				FBA3DD561C4AA8E115823BB7 /* libsqlite3.tbd */,
+				E4EAF91726FE341AC1988224 /* MultipeerConnectivity.framework */,
+				6B04FB8C46AECD5B335E66F1 /* Security.framework */,
+				812ED6F8033C899DF4C64A31 /* ServiceManagement.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		2FB7E8393742368C04421A70 /* RenewalBridgeMac */ = {
+			isa = PBXGroup;
+			children = (
+				4CE880F185329D15BE8CDA5D /* MacRenewalController.swift */,
+				D507712145DEF86AF58885D9 /* MacRenewalInfrastructure.swift */,
+				2A1B470B528951B440476A56 /* RenewalBridgeMacApp.swift */,
+			);
+			path = RenewalBridgeMac;
+			sourceTree = "<group>";
+		};
 		35CEFEA203D4BF8460EB6A72 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
+				252F4BCFD51BE1A63B4903A0 /* MacUnit */,
 				296A89F2EB73323838FB13D1 /* UI */,
 				3FBCC12DBDF93EA94A106AE9 /* Unit */,
 			);
@@ -166,16 +367,64 @@
 		3FBCC12DBDF93EA94A106AE9 /* Unit */ = {
 			isa = PBXGroup;
 			children = (
+				3B726BE1295D3F19B70BC0C6 /* AdaptiveSchedulerTests.swift */,
 				6AAAD5F6017B307BA86D9604 /* AppLanguageTests.swift */,
 				ED0C76373119FFB6CDCAE976 /* AppLockControllerTests.swift */,
+				9FDEB5F7750354CCA8A183F3 /* AppPasscodeStoreTests.swift */,
 				94BA19A28F38CC7F37E51BAC /* AppSectionTests.swift */,
+				932B7EA8A5440DCC051105F2 /* BrandAssetTests.swift */,
 				E1BE7CCFCEC075A2B2B7449E /* BuildInfoTests.swift */,
+				E37CC20287BEC5A94AC17AAB /* DailyPlannerTests.swift */,
+				3FA456595F597873DBC8232E /* HandwritingRecognitionTests.swift */,
 				B0252E8A8D7E27ED12CE0BD9 /* LanguageSettingsTests.swift */,
+				D77280CECCB298D651D37685 /* LearningDomainModelTests.swift */,
+				86145BEAA1375AFCB2CCD9B9 /* LearningPackContractTests.swift */,
+				CF285007424B2546A97F4091 /* LearningPackImportRepositoryTests.swift */,
 				04C416758EA2CF77269B41A3 /* LocalizationCompletenessTests.swift */,
+				6E962B37546C885BFE0CD0EB /* Phase05SyntheticFixtures.swift */,
+				4B2B213868DCB06E51B288A8 /* ProgressAnalyticsTests.swift */,
+				093C7B882223A64C91D48CA2 /* RenewalBridgeTests.swift */,
 				522E31EA829F03F4AED92BBB /* SecureStorageTests.swift */,
 				570CA8BE1E1831220C745BDC /* SecuritySettingsTests.swift */,
+				8DF4BF8E39E3B207E9744450 /* SemanticAssessmentTests.swift */,
+				E4B209DCB91E138FFFB8DF76 /* SemanticIconTests.swift */,
+				D720FC11AD18021048CB8395 /* SessionPersistenceTests.swift */,
+				5DD17F04FEB5760A34337F59 /* SessionStateMachineTests.swift */,
+				EDB08DF930C5C82B923BB299 /* SQLiteLearningRepositoryTests.swift */,
+				7AE92372A33870002EFAE049 /* TodayPlanningTests.swift */,
+				70FDAABD804730D0A4C87DE1 /* UserActivityMonitorTests.swift */,
 			);
 			path = Unit;
+			sourceTree = "<group>";
+		};
+		426C9D966FBAB23F097AB9CC /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				417736ADA00B4DB341087EEA /* DatabaseProtectionKeyProvider.swift */,
+				9BDADCC1E232B6F8B41BA4B3 /* EncryptedRecordCodec.swift */,
+				FB65153322BFCB4C06DE0391 /* LearningRepository.swift */,
+				22F5F57DE8D12BAB4464D41B /* PersistenceController.swift */,
+				BD1A873C9D6F78DF25E8CE96 /* PersistenceController+DataManagement.swift */,
+				71BD7A17027378622023F8D5 /* PersistenceController+LearningPack.swift */,
+				96965A8F357CBC7C91027887 /* PersistenceController+Progress.swift */,
+				BFA793108A741D6C49289E5D /* PersistenceController+RenewalBridge.swift */,
+				E78764CF38900CC6887ABA5B /* PersistenceController+SemanticAssessment.swift */,
+				6390E6D652DC84E819F45843 /* PersistenceController+Session.swift */,
+				1BD26AC7F5E3E59F6E2439FD /* PersistenceController+Today.swift */,
+				26B32B9C4D609CB198BCA5DB /* PortableLearningArchive.swift */,
+				CD6925AC84F95B637C4FCBFF /* SQLiteConnection.swift */,
+				11601CDD6E51F2CBF6531FCB /* SQLiteLearningRepository.swift */,
+				CE2750EF418B069442EABA1E /* SQLiteSchema.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		5042F44B2D1B04B3FCA40178 /* RenewalBridge */ = {
+			isa = PBXGroup;
+			children = (
+				CA814E697C6E3C94639CC687 /* RenewalBridgeProtocol.swift */,
+			);
+			path = RenewalBridge;
 			sourceTree = "<group>";
 		};
 		5F9AA14C59B1439BE14FC66A /* CoreDomain */ = {
@@ -186,8 +435,30 @@
 				E576F19BD3055A6EFF2E40BA /* BuildInfo.swift */,
 				A0EDC2339B863FCCB492A543 /* L10n.swift */,
 				70B0D87F29D2131C70DEE01C /* LanguageSettings.swift */,
+				146C51EB50B9ED17E59D8429 /* LearningDomainModels.swift */,
+				6B611DE03F6CCAC55F3CE4EF /* SemanticIcon.swift */,
 			);
 			path = CoreDomain;
+			sourceTree = "<group>";
+		};
+		61E7C2558019DE12AB40820F /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				5042F44B2D1B04B3FCA40178 /* RenewalBridge */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		6A6FA9BBFD57F53A2402D048 /* LearningPack */ = {
+			isa = PBXGroup;
+			children = (
+				FBDEFA4BADA15B7EFE637466 /* LearningPackContract.swift */,
+				0BFFDEB3F6A6A4E47727ABE8 /* LearningPackImportState.swift */,
+				615F3CE936ED8A1201C7C391 /* LearningPackLocalization.swift */,
+				386F987BC8CC323DEE025522 /* LearningPackValidator.swift */,
+				56FD48C5FDFEC65A48703BBC /* Phase06SyntheticLearningPacks.swift */,
+			);
+			path = LearningPack;
 			sourceTree = "<group>";
 		};
 		713BA361404860F785CCA136 /* Library */ = {
@@ -198,9 +469,18 @@
 			path = Library;
 			sourceTree = "<group>";
 		};
+		8E8FD488B5DE38F70EFC6D4A /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				E00FBC1E274106F00FD296A8 /* SessionStateMachine.swift */,
+			);
+			path = Session;
+			sourceTree = "<group>";
+		};
 		99F43866FC794D5F0955801F /* Today */ = {
 			isa = PBXGroup;
 			children = (
+				9B21EC048A08BFB47AF17C6A /* TodayPlanning.swift */,
 				429B6E9245EF48FB29349A30 /* TodayView.swift */,
 			);
 			path = Today;
@@ -209,6 +489,7 @@
 		A0D76EF9532191E72D05D16C /* Progress */ = {
 			isa = PBXGroup;
 			children = (
+				5BCF209C1FC5D2380497BBC5 /* ProgressAnalytics.swift */,
 				9BA162F1DC6FECB78A771027 /* ProgressView.swift */,
 			);
 			path = Progress;
@@ -217,9 +498,12 @@
 		C698C2ABBF090DCBB44A1956 /* Features */ = {
 			isa = PBXGroup;
 			children = (
+				D4E48F9370127487AF4FE26E /* Handwriting */,
 				713BA361404860F785CCA136 /* Library */,
 				A0D76EF9532191E72D05D16C /* Progress */,
+				EC2993831CAEEC94CC55ED48 /* RenewalBridge */,
 				CB8B1476EF2C14BEB38C65D8 /* Security */,
+				CE4FBC490673148ABEB70831 /* SemanticAssessment */,
 				E2556433D9370974F16F7221 /* Session */,
 				F3C406BEBAA2B170995C70FC /* Settings */,
 				99F43866FC794D5F0955801F /* Today */,
@@ -233,6 +517,8 @@
 				280FD8D5D3892C374929B68D /* AdaptiveLearning.app */,
 				E004835D3C35FE9F12B7D6B7 /* AdaptiveLearningTests.xctest */,
 				1AE7FF8DCD3C52342C60166B /* AdaptiveLearningUITests.xctest */,
+				1A3D7F5441156C106C758E1B /* RenewalBridgeMac.app */,
+				1D4677C71BC9F57A50ABD774 /* RenewalBridgeMacTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -241,6 +527,7 @@
 			isa = PBXGroup;
 			children = (
 				F9A142ABE39872C5BD9509ED /* AdaptiveLearning */,
+				2FB7E8393742368C04421A70 /* RenewalBridgeMac */,
 			);
 			path = Apps;
 			sourceTree = "<group>";
@@ -248,10 +535,29 @@
 		CB8B1476EF2C14BEB38C65D8 /* Security */ = {
 			isa = PBXGroup;
 			children = (
+				EDFFB6117AD319FCE7234470 /* AppPasscodeSetupView.swift */,
 				16E209047191EC6417959E8F /* LockScreenView.swift */,
+				5504AC9C86ED6387FE7EAAEB /* NumericCodePad.swift */,
 				4F0BA09CDA2FE0B2B3DDD2AA /* PrivacyShieldView.swift */,
 			);
 			path = Security;
+			sourceTree = "<group>";
+		};
+		CE4FBC490673148ABEB70831 /* SemanticAssessment */ = {
+			isa = PBXGroup;
+			children = (
+				42F22334096216E49A382123 /* SemanticAssessment.swift */,
+			);
+			path = SemanticAssessment;
+			sourceTree = "<group>";
+		};
+		D4E48F9370127487AF4FE26E /* Handwriting */ = {
+			isa = PBXGroup;
+			children = (
+				20D80EDEE66C813641F677AB /* HandwritingCanvas.swift */,
+				A7FCF3468CA66BE69F45DDA9 /* HandwritingRecognizer.swift */,
+			);
+			path = Handwriting;
 			sourceTree = "<group>";
 		};
 		E2556433D9370974F16F7221 /* Session */ = {
@@ -262,11 +568,24 @@
 			path = Session;
 			sourceTree = "<group>";
 		};
+		EC2993831CAEEC94CC55ED48 /* RenewalBridge */ = {
+			isa = PBXGroup;
+			children = (
+				113E57824B88669ABD57155E /* ProvisioningProfileReader.swift */,
+				6BAF53B558DED87FEA7208E7 /* RenewalBridgeController.swift */,
+				BD1B28EBFCA0F9FD858D4B90 /* RenewalBridgeSettingsSection.swift */,
+				0A0DB93CE727A340259FB864 /* RenewalWarningScheduler.swift */,
+			);
+			path = RenewalBridge;
+			sourceTree = "<group>";
+		};
 		EFCCBC1AC48F9ABCCA33D8ED = {
 			isa = PBXGroup;
 			children = (
 				C95D7EA367B5D5C0ABB72F0D /* Apps */,
+				61E7C2558019DE12AB40820F /* Shared */,
 				35CEFEA203D4BF8460EB6A72 /* Tests */,
+				2DC14FCEE1B3E2F2BA2EB328 /* Frameworks */,
 				C8E6214463E8AE55D13828DD /* Products */,
 			);
 			sourceTree = "<group>";
@@ -274,6 +593,7 @@
 		F3C406BEBAA2B170995C70FC /* Settings */ = {
 			isa = PBXGroup;
 			children = (
+				D55D72B747582164224E666C /* DataAndPrivacyView.swift */,
 				67347C21128372A23FEB3778 /* DirectionalText.swift */,
 				36A1AD586867864456C3A9B8 /* SettingsView.swift */,
 			);
@@ -286,8 +606,12 @@
 				2D72E0A0CF2C45746BF796C5 /* App */,
 				5F9AA14C59B1439BE14FC66A /* CoreDomain */,
 				C698C2ABBF090DCBB44A1956 /* Features */,
+				6A6FA9BBFD57F53A2402D048 /* LearningPack */,
+				426C9D966FBAB23F097AB9CC /* Persistence */,
 				2CECDB626C93500F3AB742DA /* Resources */,
+				251D3695F900C78B984DC0DB /* Scheduling */,
 				27EA5A0D0FB05D78AA63E4D4 /* Security */,
+				8E8FD488B5DE38F70EFC6D4A /* Session */,
 			);
 			path = AdaptiveLearning;
 			sourceTree = "<group>";
@@ -331,12 +655,31 @@
 			productReference = E004835D3C35FE9F12B7D6B7 /* AdaptiveLearningTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		AA4648ADDD3BDF16D77FFFD2 /* RenewalBridgeMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D99CE6476612B1DE22EB6028 /* Build configuration list for PBXNativeTarget "RenewalBridgeMac" */;
+			buildPhases = (
+				CD02166E6BBEB24D1700CFE0 /* Sources */,
+				02A35877C9EBB59139EF4B33 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RenewalBridgeMac;
+			packageProductDependencies = (
+			);
+			productName = RenewalBridgeMac;
+			productReference = 1A3D7F5441156C106C758E1B /* RenewalBridgeMac.app */;
+			productType = "com.apple.product-type.application";
+		};
 		B082A5914CF8FB080071AD12 /* AdaptiveLearning */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D41DAFD2D63E2CDCF7835FCB /* Build configuration list for PBXNativeTarget "AdaptiveLearning" */;
 			buildPhases = (
 				A9CDA43AFDAAE31CEDEC23CA /* Sources */,
 				10190EE55328FEBD0B90C26C /* Resources */,
+				CDA505C6E1CDB54DD2D73DF1 /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -349,6 +692,23 @@
 			productReference = 280FD8D5D3892C374929B68D /* AdaptiveLearning.app */;
 			productType = "com.apple.product-type.application";
 		};
+		CD9288ADF3519087A9AF4601 /* RenewalBridgeMacTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4202BF9F930D50A74FC57ADD /* Build configuration list for PBXNativeTarget "RenewalBridgeMacTests" */;
+			buildPhases = (
+				EF35D4AD45DEF3073A8E61EC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RenewalBridgeMacTests;
+			packageProductDependencies = (
+			);
+			productName = RenewalBridgeMacTests;
+			productReference = 1D4677C71BC9F57A50ABD774 /* RenewalBridgeMacTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -360,6 +720,9 @@
 				TargetAttributes = {
 					3B0D4389EA6D9EC4A235A07F = {
 						TestTargetID = B082A5914CF8FB080071AD12;
+					};
+					AA4648ADDD3BDF16D77FFFD2 = {
+						ProvisioningStyle = Automatic;
 					};
 					B082A5914CF8FB080071AD12 = {
 						ProvisioningStyle = Automatic;
@@ -384,6 +747,8 @@
 				B082A5914CF8FB080071AD12 /* AdaptiveLearning */,
 				98FA9066F9D396B894203AE9 /* AdaptiveLearningTests */,
 				3B0D4389EA6D9EC4A235A07F /* AdaptiveLearningUITests */,
+				AA4648ADDD3BDF16D77FFFD2 /* RenewalBridgeMac */,
+				CD9288ADF3519087A9AF4601 /* RenewalBridgeMacTests */,
 			);
 		};
 /* End PBXProject section */
@@ -393,6 +758,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CAC6224850FF8E31FAE2DE17 /* Assets.xcassets in Resources */,
 				C8D3F1E41A0416E0C9550F55 /* InfoPlist.xcstrings in Resources */,
 				193F3A5348E16DB77DB47FBB /* Localizable.xcstrings in Resources */,
 			);
@@ -405,14 +771,32 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				849DCAE375CEDEAE140C78AE /* AdaptiveSchedulerTests.swift in Sources */,
 				3E07682F8BF5E94A8347EA84 /* AppLanguageTests.swift in Sources */,
 				25B85D05D8789C785337FA95 /* AppLockControllerTests.swift in Sources */,
+				8514BFFDF531E6989E5827E6 /* AppPasscodeStoreTests.swift in Sources */,
 				75FBA754504F0BC5FC0A91F5 /* AppSectionTests.swift in Sources */,
+				20BB21961E68DF8A98465B71 /* BrandAssetTests.swift in Sources */,
 				DF15A1FB366AC167E6698BAA /* BuildInfoTests.swift in Sources */,
+				25B21FE7FAE929FC39FCC714 /* DailyPlannerTests.swift in Sources */,
+				D1C6AC06E81108BAFAD1FE5F /* HandwritingRecognitionTests.swift in Sources */,
 				C2A977E42F7FD11842DA0201 /* LanguageSettingsTests.swift in Sources */,
+				1E5447A33C8FE6C45BB36EE4 /* LearningDomainModelTests.swift in Sources */,
+				FC9BB9330AE809CC6526D168 /* LearningPackContractTests.swift in Sources */,
+				CDACD8EA7BE437C1A0089BD2 /* LearningPackImportRepositoryTests.swift in Sources */,
 				A9B847DA578B1DBF54DFB19E /* LocalizationCompletenessTests.swift in Sources */,
+				2090C29F0773E85738A61E6F /* Phase05SyntheticFixtures.swift in Sources */,
+				E2598BA6229F63BC92E60B6D /* ProgressAnalyticsTests.swift in Sources */,
+				743E5F25D782AF1B64F6BF75 /* RenewalBridgeTests.swift in Sources */,
+				1D869C621C50720008010328 /* SQLiteLearningRepositoryTests.swift in Sources */,
 				B0091B4EA81A0F615EF49363 /* SecureStorageTests.swift in Sources */,
 				11989AF91AD02E9AF8AFFE3E /* SecuritySettingsTests.swift in Sources */,
+				E7ED3E67AF38E616EDACBFC6 /* SemanticAssessmentTests.swift in Sources */,
+				812827DFA00663C6FD6D665D /* SemanticIconTests.swift in Sources */,
+				4D2B40EED8BB4E819489F755 /* SessionPersistenceTests.swift in Sources */,
+				D495FE604AC67A810E9375E1 /* SessionStateMachineTests.swift in Sources */,
+				BC72B73218FD51D74A118C1F /* TodayPlanningTests.swift in Sources */,
+				18E7456EBDDD08F055541D9A /* UserActivityMonitorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -429,32 +813,92 @@
 			buildActionMask = 2147483647;
 			files = (
 				D16BD9C83A87EAC2EFC80342 /* AdaptiveLearningApp.swift in Sources */,
+				9DE2E01CF3B232D74D3571BE /* AdaptiveScheduler.swift in Sources */,
 				8CFAAD3FF5168080F0F7D937 /* AppLanguage.swift in Sources */,
 				A14CC5A8CBFF790C1461FD1D /* AppLockController.swift in Sources */,
+				CE45618D0D36393AACCB9567 /* AppPasscodeSetupView.swift in Sources */,
+				453AD1CEE580EDFE927A3323 /* AppPasscodeStore.swift in Sources */,
 				7744BA0432680FC1BDFA5D92 /* AppSection.swift in Sources */,
 				AAF748BC05C28767E80D2790 /* AuthenticationClient.swift in Sources */,
 				A7B63BD570DC701B3C7792D4 /* AutoLockInterval.swift in Sources */,
 				B80831481BE6EEBBE6B4B825 /* BuildInfo.swift in Sources */,
+				CCF789A4E157885B9085421A /* DailyPlanner.swift in Sources */,
+				3996A4487D7697B14B945C78 /* DataAndPrivacyView.swift in Sources */,
+				AA8EB51103E1268B4B6754FB /* DatabaseProtectionKeyProvider.swift in Sources */,
 				C73113ED4DA9B0525B073017 /* DebugAuthenticationClient.swift in Sources */,
 				346E0321C3F7EEAD645231D3 /* DirectionalText.swift in Sources */,
+				609E7A390D03C821B7C6CFF3 /* EncryptedRecordCodec.swift in Sources */,
 				3BFAA371ACC005CB717879C4 /* FeaturePlaceholderView.swift in Sources */,
+				2715ED9A2D5B9E39556A2652 /* HandwritingCanvas.swift in Sources */,
+				5615C89B46E3DB556960657A /* HandwritingRecognizer.swift in Sources */,
 				5E4924DB8FBDC74F45ABBBAD /* KeychainStore.swift in Sources */,
 				05DEBC8D980B5FB3A8AB1670 /* L10n.swift in Sources */,
 				1BB8A63D705DAF4FB829BD92 /* LanguageSettings.swift in Sources */,
+				6931157BC78EB4F4A11B5A65 /* LearningDomainModels.swift in Sources */,
+				FA0D429C51EC8303D5771A4D /* LearningPackContract.swift in Sources */,
+				EC3D680C2387993AD9A0A745 /* LearningPackImportState.swift in Sources */,
+				CD7050BF020DC6423ECFC8F9 /* LearningPackLocalization.swift in Sources */,
+				32F03EEE5FDF6241A554516C /* LearningPackValidator.swift in Sources */,
+				F4C8B942D3ECB2945AE395DB /* LearningRepository.swift in Sources */,
 				4DED2307E437D83A8F3820B2 /* LibraryView.swift in Sources */,
 				2442C7D21EBD3E9F937EC1B6 /* LocalAuthenticationClient.swift in Sources */,
 				A4948B510BB0FF7EED0DE4A6 /* LockScreenView.swift in Sources */,
+				5E3B91302811176AAE8B8E05 /* NumericCodePad.swift in Sources */,
+				7D3E582A58BCA20C0A405470 /* PersistenceController+DataManagement.swift in Sources */,
+				3E94947E554D197E5D01964D /* PersistenceController+LearningPack.swift in Sources */,
+				7999CFC3C8C330641EA36F84 /* PersistenceController+Progress.swift in Sources */,
+				6E2F5348C16EB08E78D37F7B /* PersistenceController+RenewalBridge.swift in Sources */,
+				0D0B4C93702A445C74A4755E /* PersistenceController+SemanticAssessment.swift in Sources */,
+				8BD9778D21E4B058096C8843 /* PersistenceController+Session.swift in Sources */,
+				4B55C463858EB79C1991BE4E /* PersistenceController+Today.swift in Sources */,
+				35AAA7E3AE9CEE507D9EE811 /* PersistenceController.swift in Sources */,
+				3B451FEECF102EA9EBECA595 /* Phase06SyntheticLearningPacks.swift in Sources */,
+				8B4ABA048DD90D4B74CDAF3B /* PortableLearningArchive.swift in Sources */,
 				795A0E1AA44660D327B9FE7A /* PrivacyShieldView.swift in Sources */,
+				09E6F81BAD6C7CFA90861C62 /* ProgressAnalytics.swift in Sources */,
 				E9DC4A2867D987DD6F7A9D56 /* ProgressView.swift in Sources */,
 				7510F3D2B4CFF2E9FA33B539 /* ProtectedDataDirectory.swift in Sources */,
+				6914325BAB6F2794ADF66533 /* ProvisioningProfileReader.swift in Sources */,
+				8FFFC86FA4ACAD252713F4EE /* RenewalBridgeController.swift in Sources */,
+				77F379F2F0F495B174A6914C /* RenewalBridgeProtocol.swift in Sources */,
+				02C3EE18C52AA0F94DA10EA3 /* RenewalBridgeSettingsSection.swift in Sources */,
+				EE7DB45D5EEE8460C2B3CF02 /* RenewalWarningScheduler.swift in Sources */,
 				E30C12947B5EC5B119617DE2 /* RootTabView.swift in Sources */,
+				2D00F454D1917C6C1834B7CA /* SQLiteConnection.swift in Sources */,
+				26CE5716A5FD1193DD677FAA /* SQLiteLearningRepository.swift in Sources */,
+				A9EAEC72AF836B4C226DB989 /* SQLiteSchema.swift in Sources */,
 				BB3920B9B7E65B914A0883AD /* SecureRootView.swift in Sources */,
 				C874532E36A7E03ABA548D56 /* SecureStorageBootstrapper.swift in Sources */,
 				B4FD151AFE18A8613F9AF819 /* SecuritySettings.swift in Sources */,
+				6672353A358CF64C0DB2BB2A /* SemanticAssessment.swift in Sources */,
+				92EBF409E7B39C9D838B13CF /* SemanticIcon.swift in Sources */,
+				9A7B4BCFD3CCF46A9DEF3DD6 /* SessionStateMachine.swift in Sources */,
 				BFCA32A5F73216CDA5662497 /* SessionView.swift in Sources */,
 				4BAFC3C5002421DE198883D3 /* SettingsView.swift in Sources */,
+				94C37E1105A5E5B3BB6C5C1F /* TodayPlanning.swift in Sources */,
 				64FB29A2087D28960076E376 /* TodayView.swift in Sources */,
 				105C6B231EC925C4DE28E8D2 /* UserActivityMonitor.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD02166E6BBEB24D1700CFE0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4941C6B6BD8CBB0897BF94BB /* MacRenewalController.swift in Sources */,
+				4182F84392EFA96B8F45621D /* MacRenewalInfrastructure.swift in Sources */,
+				858BD1317949BC76CF01D029 /* RenewalBridgeMacApp.swift in Sources */,
+				A425957AEBEC14015FB1AB46 /* RenewalBridgeProtocol.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF35D4AD45DEF3073A8E61EC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E0163353048D4BD65879394 /* MacRenewalInfrastructure.swift in Sources */,
+				BBBED320CE77AB1AA0ABAC2E /* RenewalBridgeProtocol.swift in Sources */,
+				FDBAB5460C35917C0F88DBA4 /* RenewalPipelineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -474,6 +918,22 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		029E2DC7004B4B1FFD36986A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bilalalissa.AdaptiveLearningSystem.RenewalBridgeMacTests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
 		046E9639348A0368B9A13FBF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -512,16 +972,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Adaptive Learning System";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to securely unlock your private learning content.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Apps/AdaptiveLearning/Resources/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -530,9 +985,46 @@
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
 				TARGETED_DEVICE_FAMILY = 2;
 			};
 			name = Release;
+		};
+		A6BB3C7190AE2850E23A03D5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Apps/RenewalBridgeMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bilalalissa.AdaptiveLearningSystem.RenewalBridgeMac;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) RENEWAL_BRIDGE_ENABLED";
+			};
+			name = Release;
+		};
+		AE0AD104F8199E13F73C9B8A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Apps/RenewalBridgeMac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bilalalissa.AdaptiveLearningSystem.RenewalBridgeMac;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) RENEWAL_BRIDGE_ENABLED";
+			};
+			name = Debug;
 		};
 		B9CADE51E6A9E25A7ACA8387 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -598,31 +1090,42 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
+		D9AE72332F6F38E79E1647A0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.bilalalissa.AdaptiveLearningSystem.RenewalBridgeMacTests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
 		DF4B59796C52F06EBA377577 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Adaptive Learning System";
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use Face ID to securely unlock your private learning content.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Apps/AdaptiveLearning/Resources/Info-Development.plist";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -631,6 +1134,7 @@
 				SDKROOT = iphoneos;
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG RENEWAL_BRIDGE_ENABLED";
 				TARGETED_DEVICE_FAMILY = 2;
 			};
 			name = Debug;
@@ -705,12 +1209,12 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				MARKETING_VERSION = 0.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -725,6 +1229,15 @@
 			buildConfigurations = (
 				B9CADE51E6A9E25A7ACA8387 /* Debug */,
 				8789AC77D5895E9DFED36CD5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4202BF9F930D50A74FC57ADD /* Build configuration list for PBXNativeTarget "RenewalBridgeMacTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D9AE72332F6F38E79E1647A0 /* Debug */,
+				029E2DC7004B4B1FFD36986A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
@@ -752,6 +1265,15 @@
 			buildConfigurations = (
 				DF4B59796C52F06EBA377577 /* Debug */,
 				A425E7D58B625DB9C3FDF8C6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D99CE6476612B1DE22EB6028 /* Build configuration list for PBXNativeTarget "RenewalBridgeMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE0AD104F8199E13F73C9B8A /* Debug */,
+				A6BB3C7190AE2850E23A03D5 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

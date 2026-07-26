@@ -6,7 +6,15 @@ Adaptive Learning System is a local-first, native iPadOS learning coach designed
 
 ## Current implementation status
 
-Phases 00 through 03 are approved and published. Phase 03 adds Apple device-owner authentication, launch/manual/background/inactivity locking, an app-switcher privacy shield, device-only Keychain protection material, and a protected local data directory. Learning content and personal data are not implemented yet.
+Phases 00 through 15 are approved and published. Phase 13 adds optional local-first semantic assessment after a committed recall attempt and confidence: bounded English/Arabic rubric matching, structured feedback, three graded hints, and transparent learner override. The shipped build has no cloud provider or assessment network request, and permanent manual self-assessment remains available.
+
+Approved Phase 14 adds a development-only trusted-Mac renewal bridge for
+Personal Team installs, while keeping credentials and device configuration on the Mac and compiling
+the iPad bridge out of Release builds.
+
+Approved Phase 15 adds accessibility hardening, explicit offline enforcement, security/privacy
+status, bounded portable export and atomic complete restore, granular/full deletion, stale-write
+and recovery protection, migration rehearsal, and large-data verification.
 
 ## Core principles
 

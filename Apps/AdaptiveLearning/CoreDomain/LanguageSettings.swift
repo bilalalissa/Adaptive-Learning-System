@@ -8,35 +8,20 @@ final class LanguageSettings: ObservableObject {
     case feedbackLanguage = "language.feedbackLanguage"
   }
 
-  @Published var uiLocale: AppLanguage {
-    didSet { persist(uiLocale, for: .uiLocale) }
-  }
-
-  @Published var contentLanguage: AppLanguage {
-    didSet { persist(contentLanguage, for: .contentLanguage) }
-  }
-
-  @Published var answerLanguage: AppLanguage {
-    didSet { persist(answerLanguage, for: .answerLanguage) }
-  }
-
-  @Published var feedbackLanguage: AppLanguage {
-    didSet { persist(feedbackLanguage, for: .feedbackLanguage) }
-  }
-
-  private let defaults: UserDefaults
+  @Published var uiLocale: AppLanguage
+  @Published var contentLanguage: LearningLanguagePreference
+  @Published var answerLanguage: LearningLanguagePreference
+  @Published var feedbackLanguage: LearningLanguagePreference
 
   init(defaults: UserDefaults = .standard) {
-    self.defaults = defaults
-
-    if ProcessInfo.processInfo.arguments.contains("--reset-language-settings") {
-      Self.reset(defaults: defaults)
-    }
-
-    uiLocale = Self.restore(.uiLocale, defaults: defaults)
-    contentLanguage = Self.restore(.contentLanguage, defaults: defaults)
-    answerLanguage = Self.restore(.answerLanguage, defaults: defaults)
-    feedbackLanguage = Self.restore(.feedbackLanguage, defaults: defaults)
+    // Phase 15 removes the legacy plaintext preference mirror. Defaults are
+    // shown only on the locked launch surface; the authenticated encrypted
+    // AppSettings record is applied immediately after protected storage opens.
+    Self.reset(defaults: defaults)
+    uiLocale = .english
+    contentLanguage = .english
+    answerLanguage = .english
+    feedbackLanguage = .english
   }
 
   static func reset(defaults: UserDefaults = .standard) {
@@ -45,18 +30,47 @@ final class LanguageSettings: ObservableObject {
     }
   }
 
-  private static func restore(_ key: StorageKey, defaults: UserDefaults) -> AppLanguage {
-    guard
-      let storedValue = defaults.string(forKey: key.rawValue),
-      let language = AppLanguage(rawValue: storedValue)
-    else {
-      return .english
+  func apply(_ settings: AppSettings) {
+    uiLocale = settings.interfaceLanguage
+    contentLanguage = settings.contentLanguage
+    answerLanguage = settings.answerLanguage
+    feedbackLanguage = settings.feedbackLanguage
+  }
+
+  var recognitionLanguages: [AppLanguage] {
+    var languages: [AppLanguage] = []
+    for language in [answerLanguage.explicitLanguage, contentLanguage.explicitLanguage].compactMap({
+      $0
+    }) where !languages.contains(language) {
+      languages.append(language)
     }
-
-    return language
+    if answerLanguage == .automatic || contentLanguage == .automatic {
+      for language in AppLanguage.allCases where !languages.contains(language) {
+        languages.append(language)
+      }
+    }
+    return languages
   }
 
-  private func persist(_ language: AppLanguage, for key: StorageKey) {
-    defaults.set(language.rawValue, forKey: key.rawValue)
+  func resolvedContentLanguage(for text: String) -> AppLanguage {
+    AppLanguage.inferredContentLanguage(
+      for: text,
+      fallback: contentLanguage.explicitLanguage ?? .english
+    )
   }
+
+  func resolvedAnswerLanguage(for text: String, contentText: String = "") -> AppLanguage {
+    answerLanguage.resolvedLanguage(
+      for: text,
+      fallback: resolvedContentLanguage(for: contentText)
+    )
+  }
+
+  func resolvedFeedbackLanguage(answerText: String, contentText: String) -> AppLanguage {
+    feedbackLanguage.resolvedLanguage(
+      for: answerText,
+      fallback: resolvedContentLanguage(for: contentText)
+    )
+  }
+
 }

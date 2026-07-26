@@ -26,6 +26,59 @@ final class AppLockControllerTests: XCTestCase {
     XCTAssertEqual(storage.preparationCount, 1)
   }
 
+  func testConfiguredAppPasscodeUnlocksWithoutInvokingFaceID() async {
+    let authenticator = StubAuthenticator(result: .failure(.failed))
+    let passcodeStore = StubPasscodeStore(passcode: "123456")
+    let storage = StubSecureStorage()
+    let controller = makeController(
+      authenticator: authenticator,
+      storage: storage,
+      passcodeStore: passcodeStore
+    )
+    controller.handleLifecycle(.active)
+
+    await controller.requestPasscodeUnlock("123456")
+
+    XCTAssertEqual(controller.state, .unlocked)
+    XCTAssertTrue(controller.isContentAccessible)
+    XCTAssertEqual(authenticator.authenticationCount, 0)
+    XCTAssertEqual(storage.preparationCount, 1)
+  }
+
+  func testIncorrectAppPasscodeRemainsLockedAndReportsRemainingAttempts() async {
+    let controller = makeController(passcodeStore: StubPasscodeStore(passcode: "123456"))
+    controller.handleLifecycle(.active)
+
+    await controller.requestPasscodeUnlock("654321")
+
+    XCTAssertEqual(controller.state, .locked)
+    XCTAssertEqual(controller.safeError, .incorrectPasscode(remainingAttempts: 4))
+    XCTAssertFalse(controller.isContentAccessible)
+  }
+
+  func testSettingChangingAndRemovingAppPasscodeRequiresMatchingCodes() async {
+    let passcodeStore = StubPasscodeStore()
+    let controller = makeController(passcodeStore: passcodeStore)
+
+    let mismatchResult = await controller.setAppPasscode("123456", confirmation: "123000")
+    XCTAssertEqual(mismatchResult, .mismatch)
+    XCTAssertFalse(controller.hasAppPasscode)
+
+    let setResult = await controller.setAppPasscode("123456", confirmation: "123456")
+    XCTAssertEqual(setResult, .success)
+    XCTAssertTrue(controller.hasAppPasscode)
+
+    let incorrectResult = await controller.verifyAppPasscode("000000")
+    XCTAssertEqual(incorrectResult, .incorrect(remainingAttempts: 4))
+    let incorrectRemoval = await controller.removeAppPasscode(currentPasscode: "000000")
+    XCTAssertEqual(incorrectRemoval, .incorrect(remainingAttempts: 4))
+    XCTAssertTrue(controller.hasAppPasscode)
+
+    let removalResult = await controller.removeAppPasscode(currentPasscode: "123456")
+    XCTAssertEqual(removalResult, .success)
+    XCTAssertFalse(controller.hasAppPasscode)
+  }
+
   func testFailureAndCancellationRemainLockedWithSafeTypedErrors() async {
     for failure in [AuthenticationFailure.failed, .cancelled, .interrupted, .unavailable] {
       let controller = makeController(authenticator: StubAuthenticator(result: .failure(failure)))
@@ -66,6 +119,24 @@ final class AppLockControllerTests: XCTestCase {
     controller.handleLifecycle(.active)
     XCTAssertFalse(controller.isPrivacyShieldVisible)
     XCTAssertTrue(controller.isContentAccessible)
+  }
+
+  func testReturningActiveAfterInactiveTimeoutLocksBeforeRemovingShield() async {
+    var currentDate = Date(timeIntervalSince1970: 1_000)
+    let controller = makeController(now: { currentDate })
+    controller.handleLifecycle(.active)
+    await controller.requestUnlock(reason: "Synthetic reason")
+    controller.handleLifecycle(.inactive)
+
+    currentDate.addTimeInterval(AutoLockInterval.thirtySeconds.duration + 1)
+    controller.handleLifecycle(
+      .active,
+      autoLockInterval: .thirtySeconds
+    )
+
+    XCTAssertEqual(controller.state, .locked)
+    XCTAssertEqual(controller.lockCause, .timeout)
+    XCTAssertFalse(controller.isContentAccessible)
   }
 
   func testBackgroundAlwaysCancelsAndLocksImmediately() async {
@@ -151,11 +222,13 @@ final class AppLockControllerTests: XCTestCase {
   private func makeController(
     authenticator: DeviceOwnerAuthenticating? = nil,
     storage: SecureStoragePreparing = StubSecureStorage(),
+    passcodeStore: AppPasscodeStoring = StubPasscodeStore(),
     now: @escaping () -> Date = Date.init
   ) -> AppLockController {
     AppLockController(
       authenticator: authenticator ?? StubAuthenticator(result: .success),
       secureStorage: storage,
+      passcodeStore: passcodeStore,
       now: now
     )
   }
@@ -217,4 +290,28 @@ private final class StubSecureStorage: SecureStoragePreparing {
 
 private enum SyntheticError: Error {
   case failed
+}
+
+private final class StubPasscodeStore: AppPasscodeStoring, @unchecked Sendable {
+  private var passcode: String?
+
+  init(passcode: String? = nil) {
+    self.passcode = passcode
+  }
+
+  var isConfigured: Bool {
+    passcode != nil
+  }
+
+  func set(_ passcode: String) throws {
+    self.passcode = passcode
+  }
+
+  func verify(_ passcode: String, now: Date) throws -> AppPasscodeVerification {
+    self.passcode == passcode ? .success : .incorrect(remainingAttempts: 4)
+  }
+
+  func remove() throws {
+    passcode = nil
+  }
 }

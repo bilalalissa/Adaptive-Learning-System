@@ -1,17 +1,23 @@
 import SwiftUI
+import UIKit
 
 @main
 struct AdaptiveLearningApp: App {
   @StateObject private var languageSettings = LanguageSettings()
   @StateObject private var securitySettings = SecuritySettings()
+  @StateObject private var persistenceController = PersistenceController()
   @StateObject private var lockController: AppLockController
+  #if RENEWAL_BRIDGE_ENABLED
+    @StateObject private var renewalBridgeController = RenewalBridgeController()
+  #endif
   @State private var selectedSection: AppSection = .today
 
   init() {
     _lockController = StateObject(
       wrappedValue: AppLockController(
         authenticator: Self.makeAuthenticator(),
-        secureStorage: SecureStorageBootstrapper()
+        secureStorage: SecureStorageBootstrapper(),
+        passcodeStore: AppPasscodeStore()
       )
     )
   }
@@ -25,9 +31,46 @@ struct AdaptiveLearningApp: App {
       .id(languageSettings.uiLocale)
       .environmentObject(languageSettings)
       .environmentObject(securitySettings)
+      .environmentObject(persistenceController)
       .environmentObject(lockController)
+      #if RENEWAL_BRIDGE_ENABLED
+        .environmentObject(renewalBridgeController)
+      #endif
       .environment(\.locale, languageSettings.uiLocale.locale)
       .environment(\.layoutDirection, languageSettings.uiLocale.layoutDirection)
+      .onChange(of: lockController.state, initial: true) { _, state in
+        guard state == .unlocked else { return }
+        preparePersistence()
+      }
+      .onReceive(
+        NotificationCenter.default.publisher(
+          for: UIApplication.protectedDataDidBecomeAvailableNotification
+        )
+      ) { _ in
+        guard lockController.state == .unlocked else { return }
+        preparePersistence()
+      }
+      .onChange(of: languageSettings.uiLocale) { _, _ in
+        persistCurrentSettings()
+      }
+      .onChange(of: languageSettings.contentLanguage) { _, _ in
+        persistCurrentSettings()
+      }
+      .onChange(of: languageSettings.answerLanguage) { _, _ in
+        persistCurrentSettings()
+      }
+      .onChange(of: languageSettings.feedbackLanguage) { _, _ in
+        persistCurrentSettings()
+      }
+      .onChange(of: securitySettings.autoLockInterval) { _, _ in
+        persistCurrentSettings()
+      }
+      .onOpenURL { url in
+        selectedSection = .library
+        Task {
+          await persistenceController.previewLearningPackFile(at: url)
+        }
+      }
     }
   }
 
@@ -68,5 +111,23 @@ struct AdaptiveLearningApp: App {
     #endif
 
     return true
+  }
+
+  private func persistCurrentSettings() {
+    Task {
+      await persistenceController.persistCurrentSettings(
+        languageSettings: languageSettings,
+        securitySettings: securitySettings
+      )
+    }
+  }
+
+  private func preparePersistence() {
+    Task {
+      await persistenceController.prepareIfNeeded(
+        languageSettings: languageSettings,
+        securitySettings: securitySettings
+      )
+    }
   }
 }
