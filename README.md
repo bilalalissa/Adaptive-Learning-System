@@ -12,6 +12,11 @@ Approved Phase 14 adds a development-only trusted-Mac renewal bridge for
 Personal Team installs, while keeping credentials and device configuration on the Mac and compiling
 the iPad bridge out of Release builds.
 
+The approved Phase 14 Mac helper is a transitional target. After the protected Learning Boost
+import, its renewal engine and UI will move into the single Mac Adaptive Learner application. The
+standalone helper will be retired only after pairing/configuration migration and renewal testing
+pass; it is not the permanent user-facing Mac product.
+
 Approved Phase 15 adds accessibility hardening, explicit offline enforcement, security/privacy
 status, bounded portable export and atomic complete restore, granular/full deletion, stale-write
 and recovery protection, migration rehearsal, and large-data verification.
@@ -32,7 +37,8 @@ and recovery protection, migration rehearsal, and large-data verification.
 ## Target platforms
 
 - **Primary:** native iPadOS app, independently installable and usable after signing and installation.
-- **Companion:** native macOS app or tools where required for content management and Personal Team renewal during development.
+- **Companion:** one native Mac Adaptive Learner application for content management and, in
+  development builds only, Personal Team renewal.
 - **Later:** an iPhone companion for short reviews and notifications.
 
 Swift and Xcode are development tools only. The installed iPad app does not require Swift, Xcode, or Simulator to run.
@@ -58,7 +64,7 @@ Adaptive-Learning-System/
 ├── AGENTS.md
 ├── Apps/
 │   ├── AdaptiveLearning/              # iPadOS/macOS SwiftUI application
-│   └── RenewalBridgeMac/              # development-only Personal Team renewal helper
+│   └── RenewalBridgeMac/              # transitional Phase 14 renewal source; migrated in Phase 17
 ├── Contracts/
 │   ├── LearningPack/
 │   └── PracticeEvent/

@@ -5,6 +5,10 @@
 Approved and published after real-MPad acceptance and the exact
 `APPROVE AND PUBLISH PHASE 14` authorization.
 
+This document remains the historical record of the approved Phase 14 implementation. Its
+standalone Mac-product boundary is superseded for future work by
+`0011-mac-adaptive-learner-renewal-host.md`; the protocol and security requirements remain binding.
+
 ## Development-only boundary
 
 The bridge exists only in the iOS Debug configuration behind `RENEWAL_BRIDGE_ENABLED`. Debug uses
