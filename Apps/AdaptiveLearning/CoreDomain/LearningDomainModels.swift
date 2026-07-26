@@ -454,6 +454,9 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
   var studyDayOverrides: [StudyDayOverride]?
   var cloudAssessmentPolicy: CloudAssessmentPolicy?
   var sensitiveContentPolicy: SensitiveContentPolicy?
+  var renewalWarningsEnabled: Bool?
+  var renewalStandingAuthorization: Bool?
+  var renewalAuditEvents: [RenewalAuditEvent]?
   var updatedAt: Date
 
   init(
@@ -471,6 +474,9 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
     studyDayOverrides: [StudyDayOverride]? = nil,
     cloudAssessmentPolicy: CloudAssessmentPolicy? = nil,
     sensitiveContentPolicy: SensitiveContentPolicy? = nil,
+    renewalWarningsEnabled: Bool? = nil,
+    renewalStandingAuthorization: Bool? = nil,
+    renewalAuditEvents: [RenewalAuditEvent]? = nil,
     updatedAt: Date = Date()
   ) {
     self.id = id
@@ -487,6 +493,9 @@ struct AppSettings: Codable, Equatable, Identifiable, Sendable {
     self.studyDayOverrides = studyDayOverrides
     self.cloudAssessmentPolicy = cloudAssessmentPolicy
     self.sensitiveContentPolicy = sensitiveContentPolicy
+    self.renewalWarningsEnabled = renewalWarningsEnabled
+    self.renewalStandingAuthorization = renewalStandingAuthorization
+    self.renewalAuditEvents = renewalAuditEvents
     self.updatedAt = updatedAt
   }
 }
@@ -513,6 +522,7 @@ enum DomainValidationError: Error, Equatable {
   case inkPreviewTooLarge
   case invalidStudyLimit
   case invalidDailyPlanLimits
+  case invalidRenewalAudit
 }
 
 extension LearningPack {
@@ -728,6 +738,17 @@ extension AppSettings {
     }
     if let dailyReviewItemLimit, !(0...500).contains(dailyReviewItemLimit) {
       throw DomainValidationError.invalidDailyPlanLimits
+    }
+    if let renewalAuditEvents {
+      guard renewalAuditEvents.count <= 20,
+        renewalAuditEvents.allSatisfy({ event in
+          !event.previousBuildID.isEmpty && event.previousBuildID.count <= 64
+            && (event.installedBuildID?.count ?? 0) <= 64
+            && event.completedAt >= event.requestedAt
+        })
+      else {
+        throw DomainValidationError.invalidRenewalAudit
+      }
     }
   }
 }

@@ -7,13 +7,17 @@ struct AdaptiveLearningApp: App {
   @StateObject private var securitySettings = SecuritySettings()
   @StateObject private var persistenceController = PersistenceController()
   @StateObject private var lockController: AppLockController
+  #if RENEWAL_BRIDGE_ENABLED
+    @StateObject private var renewalBridgeController = RenewalBridgeController()
+  #endif
   @State private var selectedSection: AppSection = .today
 
   init() {
     _lockController = StateObject(
       wrappedValue: AppLockController(
         authenticator: Self.makeAuthenticator(),
-        secureStorage: SecureStorageBootstrapper()
+        secureStorage: SecureStorageBootstrapper(),
+        passcodeStore: AppPasscodeStore()
       )
     )
   }
@@ -29,6 +33,9 @@ struct AdaptiveLearningApp: App {
       .environmentObject(securitySettings)
       .environmentObject(persistenceController)
       .environmentObject(lockController)
+      #if RENEWAL_BRIDGE_ENABLED
+        .environmentObject(renewalBridgeController)
+      #endif
       .environment(\.locale, languageSettings.uiLocale.locale)
       .environment(\.layoutDirection, languageSettings.uiLocale.layoutDirection)
       .onChange(of: lockController.state, initial: true) { _, state in

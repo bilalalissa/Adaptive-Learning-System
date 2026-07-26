@@ -96,6 +96,58 @@ final class AdaptiveLearningUITests: XCTestCase {
     }
   }
 
+  func testDevelopmentRenewalSectionShowsRealBuildExpiryWarningAndSafePairingState() {
+    let app = launchSecureApp(
+      arguments: [
+        "--reset-language-settings",
+        "--reset-persistence-store",
+        "--ui-testing-authentication-succeeds",
+        "--ui-testing-renewal-bridge",
+        "--ui-testing-renewal-expiry-six-hours",
+      ]
+    )
+    tabButton(in: app, label: "Settings").tap()
+
+    let buildID = identifiedElement(in: app, identifier: "settings.renewal.buildID")
+    scrollToElement(buildID, in: app)
+    XCTAssertTrue(buildID.waitForExistence(timeout: 5))
+    XCTAssertTrue(identifiedElement(in: app, identifier: "settings.renewal.expiry").exists)
+    XCTAssertTrue(identifiedElement(in: app, identifier: "settings.renewal.warning").exists)
+    XCTAssertTrue(identifiedElement(in: app, identifier: "settings.renewal.status").exists)
+
+    let firstDigit = app.buttons["settings.renewal.pairingCode.digit.1"]
+    scrollToElement(firstDigit, in: app)
+    XCTAssertTrue(firstDigit.waitForExistence(timeout: 5))
+    let clear = app.buttons["settings.renewal.pairingCode.clear"]
+    if clear.isEnabled {
+      clear.tap()
+    }
+    for digit in [1, 2, 3, 4, 5, 6] {
+      app.buttons["settings.renewal.pairingCode.digit.\(digit)"].tap()
+    }
+
+    let replacementDigit = app.buttons["settings.renewal.pairingCode.digit.9"]
+    XCTAssertTrue(replacementDigit.isEnabled)
+    XCTAssertTrue(clear.isEnabled)
+    clear.tap()
+    XCTAssertFalse(clear.isEnabled)
+
+    for digit in [6, 5, 4, 3, 2, 1] {
+      app.buttons["settings.renewal.pairingCode.digit.\(digit)"].tap()
+    }
+    replacementDigit.tap()
+    let delete = app.buttons["settings.renewal.pairingCode.delete"]
+    XCTAssertTrue(delete.isEnabled)
+    delete.tap()
+    XCTAssertFalse(delete.isEnabled)
+    XCTAssertTrue(app.navigationBars["Settings"].exists)
+    let pair = app.buttons["settings.renewal.pair"]
+    scrollToElement(pair, in: app)
+    XCTAssertTrue(pair.waitForExistence(timeout: 5))
+    XCTAssertFalse(pair.isEnabled)
+    XCTAssertFalse(app.buttons["settings.renewal.now"].exists)
+  }
+
   func testAuthenticationFailureAndCancellationDoNotExposeContent() {
     for argument in [
       "--ui-testing-authentication-fails",
@@ -135,6 +187,51 @@ final class AdaptiveLearningUITests: XCTestCase {
     app.launch()
     XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
     XCTAssertFalse(app.staticTexts["app.name"].exists)
+  }
+
+  func testAppPasscodeCanBeConfiguredAndUsedAlongsideFaceIDUnlock() {
+    let app = launchSecureApp(
+      arguments: [
+        "--ui-testing-authentication-succeeds",
+        "--reset-app-passcode",
+        "--reset-language-settings",
+      ]
+    )
+    tabButton(in: app, label: "Settings").tap()
+
+    let setPasscode = app.buttons["settings.passcode.set"]
+    scrollToElement(setPasscode, in: app)
+    XCTAssertTrue(setPasscode.waitForExistence(timeout: 5))
+    setPasscode.tap()
+
+    for _ in 0..<2 {
+      for digit in [1, 2, 3, 4, 5, 6] {
+        app.buttons["passcode.setup.code.digit.\(digit)"].tap()
+      }
+      app.buttons["passcode.setup.continue"].tap()
+    }
+
+    let changePasscode = app.buttons["settings.passcode.change"]
+    XCTAssertTrue(changePasscode.waitForExistence(timeout: 10))
+
+    let lockNow = app.buttons["settings.lockNow"]
+    scrollToElement(lockNow, in: app)
+    lockNow.tap()
+    XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["lock.unlock"].exists)
+
+    for digit in [1, 2, 3, 4, 5, 6] {
+      app.buttons["lock.passcode.digit.\(digit)"].tap()
+    }
+    app.buttons["lock.passcode.unlock"].tap()
+
+    XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
+
+    scrollToElement(lockNow, in: app)
+    lockNow.tap()
+    XCTAssertTrue(app.staticTexts["lock.title"].waitForExistence(timeout: 5))
+    app.buttons["lock.unlock"].tap()
+    XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10))
   }
 
   func testBackgroundingLocksBeforeContentCanReturn() {

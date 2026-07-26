@@ -6,6 +6,7 @@ struct SettingsView: View {
   @EnvironmentObject private var persistenceController: PersistenceController
   @EnvironmentObject private var lockController: AppLockController
   @State private var showsArchiveConfirmation = false
+  @State private var passcodeSheetMode: AppPasscodeSetupView.Mode?
 
   var body: some View {
     NavigationStack {
@@ -60,6 +61,38 @@ struct SettingsView: View {
           }
           .accessibilityIdentifier("settings.autoLockInterval")
 
+          if lockController.hasAppPasscode {
+            Button {
+              passcodeSheetMode = .change
+            } label: {
+              Label(
+                L10n.string(.appPasscodeChange, language: languageSettings.uiLocale),
+                systemImage: "key"
+              )
+            }
+            .accessibilityIdentifier("settings.passcode.change")
+
+            Button(role: .destructive) {
+              passcodeSheetMode = .remove
+            } label: {
+              Label(
+                L10n.string(.appPasscodeRemove, language: languageSettings.uiLocale),
+                systemImage: "trash"
+              )
+            }
+            .accessibilityIdentifier("settings.passcode.remove")
+          } else {
+            Button {
+              passcodeSheetMode = .set
+            } label: {
+              Label(
+                L10n.string(.appPasscodeSet, language: languageSettings.uiLocale),
+                systemImage: "key"
+              )
+            }
+            .accessibilityIdentifier("settings.passcode.set")
+          }
+
           Button {
             lockController.lock(cause: .manual)
           } label: {
@@ -74,6 +107,10 @@ struct SettingsView: View {
         } footer: {
           Text(L10n.string(.secureAccessFooter, language: languageSettings.uiLocale))
         }
+
+        #if RENEWAL_BRIDGE_ENABLED
+          RenewalBridgeSettingsSection()
+        #endif
 
         persistenceSection
 
@@ -102,6 +139,9 @@ struct SettingsView: View {
       }
       .navigationTitle(AppSection.settings.title(language: languageSettings.uiLocale))
       .accessibilityIdentifier(AppSection.settings.screenIdentifier)
+    }
+    .sheet(item: $passcodeSheetMode) { mode in
+      AppPasscodeSetupView(mode: mode)
     }
   }
 

@@ -36,13 +36,43 @@ Approved Phase 13 can optionally compare a committed typed or learner-approved r
 
 This build includes only an on-device deterministic provider and makes no assessment network request. Cloud policy controls describe a future extension but do not activate a provider. Any future cloud assessment requires an explicit provider/data disclosure and fresh per-assessment consent; sensitive content defaults to local-only. Assessment audit metadata excludes prompt, response, reference answer, feedback, correction, and evidence text. It stores only linkage identifiers, provider/version/route, sensitivity, timestamps, validation version, optional consent-receipt identifier, and an identifier-only fingerprint. No assessment content enters telemetry or generic behavior logs.
 
+Approved Phase 14 adds an optional development-only local connection between the iPad and a
+trusted Mac for Personal Team renewal. The iPad stores only its local signing identity, the trusted
+helper's public pairing record, bounded pending-renewal evidence, and safe audit history. It does not
+store or receive an Apple Account credential, signing private key, Personal Team identifier,
+registered device identifier, repository path, provisioning-profile copy, or tool output. The Mac
+keeps its fixed allowlist and paired-device material in Keychain and retains a local mode-0600 audit
+containing only time, result, authorization kind, build, and optional expiry.
+
+The signed request includes only the installed profile's expiry and a one-way SHA-256 fingerprint,
+not the profile itself. During safe early renewal, the Mac may temporarily move only the matching
+Xcode-managed cached profile into a mode-0700 local recovery directory with a mode-0600 manifest.
+It restores that cache after failure or interruption and removes the recovery copy after a proven
+newer profile is produced. This process remains on the trusted Mac and does not expose profile
+contents or local paths to the iPad or audit log.
+
+Local notification permission is optional and is used only for 72-, 24-, and 6-hour signing-expiry
+warnings. Renewal audit preferences remain inside the existing authenticated encrypted settings
+payload. The bridge does not read, transmit, duplicate, or log profile names, LearningPacks,
+answers, ink, assessment results, or progress. Removing the Mac pairing deletes the trusted pairing
+record; disabling warnings removes pending expiry notifications. Release builds do not compile the
+iPad bridge client or include its local-network discovery declaration.
+
 An explicit synthetic-test action can create a protected local SQLite snapshot for recovery verification. The snapshot remains encrypted with the same device key, stays inside the protected app container, is never uploaded, and can be removed from Settings with its synthetic checkpoint. Portable user export and full-data deletion interfaces remain required later-phase work.
 
 ## Authentication
 
-Initial releases use local secure access through Face ID, Touch ID, or device passcode. They do not require a remote email/password account. If synchronization or multi-device accounts are introduced later, that system requires a separate privacy and security review.
+Initial releases use local secure access through Face ID, Touch ID, or device passcode. The Phase
+14 candidate also permits an optional six-digit app passcode as an additional local unlock route.
+It does not require a remote email/password account. If synchronization or multi-device accounts
+are introduced later, that system requires a separate privacy and security review.
 
 Authentication is performed by the operating system. The application receives only success or a safe failure category; it does not receive, store, or transmit biometric data or the device passcode. The unlocked state exists only in memory and is discarded on backgrounding or relaunch. An app-switcher privacy shield hides application content while the app is inactive.
+
+The optional app passcode is never stored in plaintext. The app stores only a random salt, a
+bounded-work PBKDF2-HMAC-SHA256 derived value, and retry/lockout state in a non-synchronizing,
+device-only Keychain item. The passcode and derived record are never transmitted, synchronized,
+logged, or included in exports. Removing the app passcode deletes that Keychain record.
 
 ## AI policy
 

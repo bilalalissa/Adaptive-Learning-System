@@ -2,6 +2,33 @@
 
 This help file describes the planned user workflow. It will be updated after every approved phase so that it always matches the currently installable build.
 
+## Approved Phase 14 — development renewal
+
+This surface exists only in development builds. First open the `RenewalBridgeMac` scheme on the
+trusted Mac. Choose this repository, enter the Personal Team and registered iPad identifiers, and
+save the fixed allowlist in Keychain. The helper never asks for an Apple password and never sends
+those identifiers to the iPad. Optionally enable **Open helper at login**.
+
+On MPad, open **Settings → Development renewal**. Compare the iPad fingerprint with the pending
+fingerprint shown on the Mac, enter the Mac's six-digit code, and approve the match on the Mac.
+Then compare the Mac fingerprint shown on both devices and confirm the trusted Mac on the iPad.
+After pairing, the iPad shows its real installed build and signing expiry. **Renew now** asks the Mac
+to build, verify, install over the current app, verify the installed build, and relaunch it. The Mac
+must be awake, unlocked, on the same local network, and able to reach the paired iPad. The cable
+button on the Mac runs the same fixed pipeline when wireless renewal is unavailable.
+
+Safe early renewal does not accept Xcode merely reusing the current profile. The helper privately
+stages only this app's matching Xcode-managed cached profile, restores it if refresh fails, and
+installs only after both the profile fingerprint changes and the expiry moves later. Manual and
+unrelated provisioning profiles are left untouched.
+
+Expiry warnings at 72, 24, and 6 hours are optional local notifications. Standing authorization is
+also optional and attempts at most once per 24 hours while a warning remains active. After any
+renewal, confirm the app relaunches, the signing expiry or profile changes, the safe audit appears,
+and imported packs, settings, session history, and an in-progress draft remain intact. Remove the
+pairing at any time from iPad Settings. Do not rely on warnings until one safe early renewal has
+passed on the real device.
+
 ## Approved Phase 12 handwriting recognition
 
 Choose **Handwriting** in recall to use PencilKit pen, vector eraser, lasso, undo, redo, and confirmed clear. Native ink and a bounded preview remain inside the authenticated encrypted checkpoint and recover after lock, force-close, or relaunch without revealing the reference answer.
@@ -129,6 +156,7 @@ The approved secure-access layer supports:
 
 - Face ID or Touch ID where available;
 - device passcode fallback through Apple system authentication;
+- an optional six-digit app passcode that can be set, changed, or removed independently;
 - automatic locking after 30 seconds, 1 minute, 5 minutes, or 15 minutes of inactivity;
 - immediate manual lock from Settings;
 - immediate lock after the app enters the background;
@@ -141,10 +169,15 @@ To use secure access:
 
 1. Open the app and complete the Apple authentication prompt.
 2. If the prompt is cancelled or fails, use **Unlock** on the lock screen to try again.
-3. Open **Settings → Secure access** to select the inactivity interval.
-4. Choose **Lock now** to hide the app immediately.
+3. Optionally open **Settings → Secure access → Set app passcode**, enter six digits, and confirm
+   them. The lock screen then offers both the app passcode and Face ID/Touch ID/device passcode.
+4. Use **Change app passcode** or **Remove app passcode** only after entering the current code.
+5. Open **Settings → Secure access** to select the inactivity interval.
+6. Choose **Lock now** to hide the app immediately.
 
-Authentication results and the unlocked state are not persisted. Closing and reopening the app always begins locked.
+Authentication results and the unlocked state are not persisted. Closing and reopening the app
+always begins locked. Five incorrect app-passcode attempts temporarily disable that route; Apple
+device-owner authentication remains available.
 
 ## Main areas
 
