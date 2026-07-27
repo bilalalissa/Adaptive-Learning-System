@@ -134,6 +134,9 @@ Only after the import phase is tested and approved may Codex implement:
 - `PracticeEvent` export from the iPad app;
 - optional import of practice summaries into the imported Learning Boost copy;
 - explicit local transfer or approved local API integration.
+- the Mac Adaptive Learner application as the sole user-facing Mac host, with the development-only
+  renewal engine migrated from the transitional Phase 14 target after its pairing/configuration
+  migration and rollback plan is verified.
 
 ## Required failure behavior
 

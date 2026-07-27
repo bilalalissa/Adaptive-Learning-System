@@ -57,7 +57,8 @@ It does not diagnose a medical condition, measure brain activity, or promise inc
 ### Platforms
 
 - **iPadOS:** primary product, study sessions, and Apple Pencil input.
-- **macOS:** companion target/content tools and Personal Team renewal helper during development.
+- **macOS:** one Mac Adaptive Learner companion application for content management and, in
+  development builds only, Personal Team renewal.
 - **Later iPhone companion:** short reviews and notifications.
 
 ### Technical foundation
@@ -221,18 +222,25 @@ Persists plan, step, item, completion, pause, resume, and close state.
 
 Persists drawing, preview, recognition candidates, selected text, confidence, languages, and retention policy.
 
-## 17. Personal Team Renewal Bridge
+## 17. Personal Team Renewal
 
 Development-only:
 
 - display signature expiry and schedule warnings;
 - one-tap renewal request from iPad;
-- signed request to a paired trusted Mac helper;
+- signed request to the paired Mac Adaptive Learner application;
 - fixed repository/scheme/bundle/team/device build using Xcode automatic signing;
 - verified install and relaunch attempt;
 - no signing or Apple credentials on iPad;
 - optional standing authorization before expiry;
 - excluded or disabled in production builds.
+
+Phase 14's standalone `RenewalBridgeMac` target is a transitional implementation. After the
+protected Learning Boost import, Phase 17 moves the same bounded renewal engine, pairing UI, menu
+status, and cable fallback into the single Mac Adaptive Learner application. The migration must
+preserve or explicitly migrate existing Keychain configuration, trusted pairing, replay state, and
+audit history. The old target and login item may be retired only after the integrated Mac
+application passes wireless and cable renewal tests and no longer depends on a temporary path.
 
 ## 18. Learning Boost integration
 
@@ -246,7 +254,10 @@ Before any modification:
 6. make and publish all integration changes only in the new repository;
 7. preserve license and notices.
 
-Then implement LearningPack/PracticeEvent contracts and local integration. Follow `LEARNING_BOOST_INTEGRATION_SAFETY.md`.
+During the import phase, identify the imported Mac application target, bundle/signing boundary, and
+the safest host point for the renewal feature without modifying the original repository. Then
+implement LearningPack/PracticeEvent contracts and local integration. Follow
+`LEARNING_BOOST_INTEGRATION_SAFETY.md`.
 
 ## 19. Privacy, accessibility, and quality
 
@@ -268,7 +279,9 @@ PencilKit, ink persistence, recognition/review, and initial drawing/equation han
 
 ### 1.0
 
-Adaptive scheduling, complete progress indicators, Learning Boost integration, stable renewal helper, accessibility, privacy, hardening, and complete export.
+Adaptive scheduling, complete progress indicators, Learning Boost integration, one Mac Adaptive
+Learner application with an integrated development-renewal feature, accessibility, privacy,
+hardening, and complete export.
 
 ## 21. Execution phases
 

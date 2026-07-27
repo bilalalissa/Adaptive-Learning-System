@@ -198,6 +198,11 @@ Optional login helper, Keychain device pairing, short-lived signed requests, fix
 
 Test unpaired device, replay, offline/locked Mac, build failure, data preservation after reinstall, and expiry parsing. Perform a safe early renewal test before relying on expiry warnings.
 
+The standalone Phase 14 Mac target is transitional. Do not treat it as the final user-facing Mac
+product or install it permanently under a separate product identity after the developer's accepted
+Mac-app consolidation decision. Preserve its security boundary and tests for migration into the Mac
+Adaptive Learner application in Phase 17.
+
 ---
 
 # Phase 15 — Hardening, accessibility, privacy, and export
@@ -210,19 +215,30 @@ Implement VoiceOver, Dynamic Type, reduced motion, high contrast, keyboard navig
 
 Do not begin until prior phases are approved and the developer explicitly requests integration.
 
-Follow `docs/LEARNING_BOOST_INTEGRATION_SAFETY.md` exactly: inspect without modification; make and verify full timestamped local backup; create separate working clone; disable old push; import tracked history via subtree into `Integrations/LearningBoost/`; preserve MIT/NOTICE; reject vault data/secrets; publish only to the new repository after phase approval. Build/test imported Learning Boost and reinstall the current iPad app to ensure the monorepo import did not break it.
+Follow `docs/LEARNING_BOOST_INTEGRATION_SAFETY.md` exactly: inspect without modification; make and verify full timestamped local backup; create separate working clone; disable old push; import tracked history via subtree into `Integrations/LearningBoost/`; preserve MIT/NOTICE; reject vault data/secrets; publish only to the new repository after phase approval. Build/test imported Learning Boost and reinstall the current iPad app to ensure the monorepo import did not break it. Record the imported Mac application's target, bundle ID, signing boundary, startup model, and source layout so Phase 17 can host renewal inside that application without modifying the original repository or silently losing existing pairing/configuration.
 
 ---
 
 # Phase 17 — Two-way Learning Boost integration
 
-Implement evidence-backed LearningPack export with stable IDs/checksum/schema; idempotent iPad import; PracticeEvent export; optional safe summary import into the imported Learning Boost copy without modifying human notes; Files/AirDrop first, then approved local API/share integration; conflict/revision/rollback handling. Run end-to-end source → pack → iPad session → practice event → imported Learning Boost verification. Install and test both applications.
+Implement evidence-backed LearningPack export with stable IDs/checksum/schema; idempotent iPad import; PracticeEvent export; optional safe summary import into the imported Learning Boost copy without modifying human notes; Files/AirDrop first, then approved local API/share integration; conflict/revision/rollback handling.
+
+Establish the imported Mac application as the single user-facing **Adaptive Learner** Mac app and
+move the Phase 14 renewal engine into it as a development-only feature. Preserve the fixed
+allowlist, no-shell execution boundary, local-network authentication, cable fallback, and Release
+gating. Add an explicit one-time migration or verified re-pairing path for the old helper's Keychain
+configuration, trusted-device record, replay ledger, audit history, and login registration. Do not
+retire the standalone target until the integrated app passes stable-path launch, login, wireless
+renewal, cable renewal, data-preservation, rollback, and Release-exclusion tests.
+
+Run end-to-end source → pack → iPad session → practice event → imported Learning Boost verification.
+Install and test the iPad app and the single Mac Adaptive Learner app.
 
 ---
 
 # Phase 18 — 1.0 release candidate
 
-Perform full security/privacy/license audit, warning/dead-code/feature-flag cleanup, release migrations and backup rehearsal, final bilingual docs/help/privacy/license/notice/changelog, Arabic/English/RTL/Pencil/offline/renewal/integration test matrix, and Personal Team install package/documentation. Document future TestFlight/App Store path but do not publish there without a separate request.
+Perform full security/privacy/license audit, warning/dead-code/feature-flag cleanup, release migrations and backup rehearsal, final bilingual docs/help/privacy/license/notice/changelog, Arabic/English/RTL/Pencil/offline/renewal/integration test matrix, and Personal Team install package/documentation. Package one Mac Adaptive Learner application; remove the transitional standalone renewal product and stale login registration only after migration acceptance. Document future TestFlight/App Store path but do not publish there without a separate request.
 
 ## Start now
 

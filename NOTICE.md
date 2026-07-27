@@ -21,6 +21,13 @@ Third-party dependencies and visual assets must be recorded here with their vers
 
 - XcodeGen 2.44.1 (MIT License, <https://github.com/yonaskolb/XcodeGen>) generates `AdaptiveLearningSystem.xcodeproj` from `project.yml`. XcodeGen is not linked into or distributed with the application.
 
+## Phase 16 Learning Boost import
+
+- LLM Agent Learning Boost was imported with Git history from <https://github.com/bilalalissa/LLM-Agent-Learning-Boost> public `main` commit `4087e64ed81a25c8e76056890b75c13123f16d2e`.
+- Its source is retained under `Integrations/LearningBoost/`.
+- The imported project is Copyright (c) 2026 Bilal Alissa and licensed under the MIT License retained at `Integrations/LearningBoost/LICENSE`.
+- The import provenance, safety audit, and Mac application boundary are recorded in `docs/LEARNING_BOOST_IMPORT_PROVENANCE.md`.
+
 ## Phase 05 platform components
 
 - SQLite is linked from Apple's iPadOS system SDK as `libsqlite3.tbd`; no SQLite source or binary is redistributed by this repository.
