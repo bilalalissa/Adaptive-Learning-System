@@ -6,6 +6,25 @@ The project uses phase-gated development. Unapproved local work is not an offici
 
 ## Unreleased
 
+## Phase 16 — 2026-07-27
+
+- Created and verified a timestamped, self-contained recovery backup of the original Learning Boost
+  repository without modifying it, then created an isolated working clone whose legacy remote
+  cannot accept pushes.
+- Audited tracked source and history for secrets, private vault/runtime data, databases, signing
+  material, credentials, and generated artifacts; imported only public tracked history into
+  `Integrations/LearningBoost/` through Git subtree.
+- Preserved the imported MIT license, attribution, authorship, and source history; added provenance
+  and notice records and normalized developer-specific public path examples.
+- Recorded the imported native Mac application's target, executable, bundle identifier, signing
+  boundary, startup model, source layout, and the Phase 17 migration boundary for integrating
+  development renewal into the single Mac Adaptive Learner application.
+- Passed all 189 imported Learning Boost tests, repository/learning checks, Mac build/signature/
+  launch verification, renewal-helper tests, iPad target builds, backup integrity verification, and
+  real-MPad install, launch, and manual acceptance.
+- Removed generated verification artifacts after testing, preserved the installed iPad data
+  container, and received explicit Phase 16 publication approval.
+
 ## Phase 15 — 2026-07-26
 
 - Added a bilingual Privacy & Data screen with offline/telemetry/storage and live accessibility

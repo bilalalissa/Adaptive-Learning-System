@@ -57,5 +57,5 @@ assets, provisioning profiles, device identifiers, or generated application bund
 Learning Boost pushes are disabled in the isolated working clone, and publication is restricted to
 the new Adaptive Learning System repository after explicit approval.
 
-Waiting for: Manual real-iPad acceptance passed on 2026-07-27. Phase 16 is not approved or published
-yet; wait for the exact instruction `APPROVE AND PUBLISH PHASE 16`.
+Waiting for: Phase 16 was explicitly approved with `APPROVE AND PUBLISH PHASE 16` on 2026-07-27.
+After verified publication, stop before Phase 17 and wait for `START PHASE 17`.
